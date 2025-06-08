@@ -1,7 +1,6 @@
 package adapter
 
 import (
-	"context"
 	"path"
 	"strings"
 	"testing"
@@ -10,10 +9,11 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"aft/backend/internal/domain"
+	"aft/shared"
 )
 
 func TestTemplateArchiveAdapter_ExtractArchive(t *testing.T) {
-	ctx := context.Background()
+	ctx := shared.Logger.WithContext(t.Context())
 	factory := new(domain.Factory)
 	template := factory.Template()
 
