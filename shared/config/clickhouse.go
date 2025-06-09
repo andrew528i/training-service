@@ -22,3 +22,7 @@ type Clickhouse struct {
 func (s *Clickhouse) Address() string {
 	return fmt.Sprintf("%s:%d", s.Host, s.Port)
 }
+
+func (s *Clickhouse) Dsn() string {
+	return fmt.Sprintf("tcp://%s:%s@%s:%d/%s", s.Username, s.Password, s.Host, s.Port, s.Database)
+}
