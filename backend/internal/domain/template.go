@@ -55,3 +55,7 @@ func (s *Template) StaticPath(staticFilePath string) (templatePath string, err e
 type TemplateArchiveAdapter interface {
 	ExtractArchive(ctx context.Context, data []byte) (*Template, error)
 }
+
+type TemplateStorage interface {
+	CreateTemplate(ctx context.Context, template *Template) error
+}

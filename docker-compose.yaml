@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: always
+    env_file:
+      - ./docker/postgres.env
+    ports:
+      - "55432:5432"
+    volumes:
+      - ./docker/postgres:/var/lib/postgresql/docker
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:25.5-alpine
+    restart: always
+    env_file:
+      - ./docker/clickhouse.env
+    ports:
+      - "58123:8123"
+      - "59000:9000"
+    volumes:
+      - ./docker/clickhouse:/var/lib/clickhouse

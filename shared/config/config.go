@@ -10,6 +10,9 @@ import (
 	"github.com/knadh/koanf/providers/file"
 )
 
+const defaultEnvPrefix = "APP"
+const defaultFilename = "config.yaml"
+
 type Config[S any] struct {
 	Logger     *Logger     `koanf:"logger"`
 	Postgres   *Postgres   `koanf:"postgres"`
@@ -21,6 +24,18 @@ func Load[S any](envPrefix string, filename string) (*Config[S], error) {
 	var cfg Config[S]
 
 	k := koanf.New(".")
+
+	if envPrefix == "" {
+		envPrefix = defaultEnvPrefix
+	}
+
+	if !strings.HasSuffix(envPrefix, "_") {
+		envPrefix += "_"
+	}
+
+	if filename == "" {
+		filename = defaultFilename
+	}
 
 	if _, err := os.Stat(filename); !os.IsNotExist(err) {
 		if err = k.Load(file.Provider(filename), yaml.Parser()); err != nil {
@@ -35,8 +50,7 @@ func Load[S any](envPrefix string, filename string) (*Config[S], error) {
 			result := parts[0] + "." + strings.Join(parts[1:], "_")
 			return result
 		}
-		result := strings.Replace(key, "_", ".", -1)
-		return result
+		return strings.Replace(key, "_", ".", -1)
 	}), nil)
 	if err != nil {
 		return nil, err
