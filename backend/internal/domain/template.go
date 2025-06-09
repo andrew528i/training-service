@@ -56,6 +56,11 @@ type TemplateArchiveAdapter interface {
 	ExtractArchive(ctx context.Context, data []byte) (*Template, error)
 }
 
+type QueryTemplatesRequest struct {
+	Title string
+}
+
 type TemplateStorage interface {
 	CreateTemplate(ctx context.Context, template *Template) error
+	QueryTemplates(ctx context.Context) ([]*Template, error)
 }
