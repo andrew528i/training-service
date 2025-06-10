@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"time"
 
-	"github.com/Masterminds/squirrel"
+	sq "github.com/Masterminds/squirrel"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/jellydator/ttlcache/v3"
 
@@ -15,7 +15,7 @@ import (
 func NewTemplateStorage(pool *pgxpool.Pool) domain.TemplateStorage {
 	return &templateStorage{
 		pool: pool,
-		psql: squirrel.StatementBuilder.PlaceholderFormat(squirrel.Dollar),
+		psql: sq.StatementBuilder.PlaceholderFormat(sq.Dollar),
 		cache: ttlcache.New[struct{}, []*domain.Template](
 			ttlcache.WithTTL[struct{}, []*domain.Template](time.Hour),
 		),
@@ -24,7 +24,7 @@ func NewTemplateStorage(pool *pgxpool.Pool) domain.TemplateStorage {
 
 type templateStorage struct {
 	pool  *pgxpool.Pool
-	psql  squirrel.StatementBuilderType
+	psql  sq.StatementBuilderType
 	cache *ttlcache.Cache[struct{}, []*domain.Template]
 }
 
@@ -71,7 +71,7 @@ func (s *templateStorage) QueryTemplates(ctx context.Context) ([]*domain.Templat
 
 	query := s.psql.Select("id", "metadata", "content", "archived_at").
 		From("template").
-		Where(squirrel.Eq{"archived_at": nil}).
+		Where(sq.Eq{"archived_at": nil}).
 		OrderBy("id")
 
 	sql, args, err := query.ToSql()

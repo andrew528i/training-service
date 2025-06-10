@@ -84,7 +84,7 @@ func (s *Suite[S]) startPostgres() {
 		postgres.WithPassword(postgresPassword),
 		testcontainers.WithWaitStrategy(
 			wait.ForLog("database system is ready to accept connections").
-				WithStartupTimeout(25*time.Second),
+				WithStartupTimeout(10*time.Second),
 			wait.ForListeningPort("5432/tcp")),
 	)
 	s.Require().NoError(err)
@@ -140,22 +140,6 @@ func (s *Suite[S]) startClickhouse() {
 	s.NoError(os.Setenv("TESTCONTAINERS_RYUK_DISABLED", "true"))
 
 	var err error
-	//s.ClickhouseContainer, err = clickhouse.Run(
-	//	s.Ctx,
-	//	clickhouseImage,
-	//	clickhouse.WithUsername(clickhouseUsername),
-	//	clickhouse.WithPassword(clickhousePassword),
-	//	clickhouse.WithDatabase(clickhouseDatabase),
-	//	testcontainers.WithWaitStrategy(
-	//		wait.ForAll(
-	//			wait.ForLog("Logging errors to").
-	//				WithStartupTimeout(25*time.Second),
-	//			wait.ForListeningPort("9000/tcp"),
-	//			wait.ForListeningPort("8123/tcp"),
-	//			wait.ForExposedPort(),
-	//		)),
-	//)
-	//s.Require().NoError(err)
 	containerRequest := testcontainers.ContainerRequest{
 		Image:        clickhouseImage,
 		ExposedPorts: []string{"9000/tcp", "8123/tcp"},
@@ -164,7 +148,7 @@ func (s *Suite[S]) startClickhouse() {
 			"CLICKHOUSE_USER":     clickhouseUsername,
 			"CLICKHOUSE_PASSWORD": clickhousePassword,
 		},
-		WaitingFor: wait.ForLog("Ready for connections").WithStartupTimeout(25 * time.Second),
+		WaitingFor: wait.ForLog("Ready for connections").WithStartupTimeout(10 * time.Second),
 	}
 
 	// Start the container
@@ -195,8 +179,6 @@ func (s *Suite[S]) startClickhouse() {
 		Str("host", s.Config.Clickhouse.Host).
 		Int("port", s.Config.Clickhouse.Port).
 		Msg("clickhouse up")
-
-	//time.Sleep(time.Second * 5)
 
 	s.ClickhouseConn, err = ConnectClickhouse(s.Ctx, s.Config.Clickhouse)
 	s.Require().NoError(err)

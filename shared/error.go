@@ -1,5 +1,12 @@
 package shared
 
-import "fmt"
+import (
+	"errors"
+)
 
-var ErrMigrationDirectoryNotFound = fmt.Errorf("migration directory not found")
+var (
+	ErrMigrationDirectoryNotFound = errors.New("migration directory not found")
+
+	ErrLicenseValidation   = errors.New("license validation")
+	ErrLicenseVerification = errors.New("license verification")
+)
