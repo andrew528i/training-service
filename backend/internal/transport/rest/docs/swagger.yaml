@@ -1,0 +1,1206 @@
+basePath: /
+definitions:
+  ClientSignInRequest:
+    properties:
+      external_id:
+        example: client_app_12345
+        type: string
+    required:
+    - external_id
+    type: object
+  ClientSignInResponse:
+    properties:
+      external_id:
+        example: client_app_12345
+        type: string
+      token:
+        example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        type: string
+    type: object
+  ConfirmUserPasswordRequest:
+    properties:
+      new_password:
+        example: newSecurePassword123
+        type: string
+      one_time_token:
+        example: abc123def456ghi789
+        type: string
+    required:
+    - new_password
+    - one_time_token
+    type: object
+  CreateUserRequest:
+    properties:
+      email:
+        example: jane.doe@example.com
+        type: string
+      ldap_dn:
+        example: cn=jane.doe,ou=users,dc=example,dc=com
+        type: string
+      password:
+        example: password123
+        type: string
+      username:
+        example: jane_doe
+        type: string
+    required:
+    - email
+    - password
+    - username
+    type: object
+  ErrorResponse:
+    description: Standard error response format
+    properties:
+      error:
+        example: Invalid input data
+        type: string
+    type: object
+  JournalEntriesResponse:
+    properties:
+      entries:
+        items:
+          $ref: '#/definitions/JournalEntry'
+        type: array
+      pagination:
+        $ref: '#/definitions/Pagination'
+    type: object
+  JournalEntry:
+    properties:
+      action:
+        example: CREATE
+        type: string
+      created_at:
+        example: "2024-01-01T12:00:00Z"
+        type: string
+      description:
+        example: User john_doe created new template 'Phishing Training'
+        type: string
+      entity:
+        example: USER
+        type: string
+      id:
+        example: 123e4567-e89b-12d3-a456-426614174000
+        type: string
+      metadata:
+        additionalProperties: {}
+        type: object
+      user:
+        $ref: '#/definitions/User'
+    type: object
+  LdapUser:
+    properties:
+      email:
+        example: john.doe@example.com
+        type: string
+      ldap_dn:
+        example: cn=john.doe,ou=users,dc=example,dc=com
+        type: string
+      username:
+        example: john_doe
+        type: string
+    type: object
+  License:
+    properties:
+      capacity:
+        example: 1000
+        type: integer
+      comment:
+        example: Enterprise license for company XYZ
+        type: string
+      contract:
+        example: CONTRACT-2024-001
+        type: string
+      created_at:
+        example: "2024-01-01T00:00:00Z"
+        type: string
+      expires_at:
+        example: "2025-01-01T00:00:00Z"
+        type: string
+      grace_period:
+        example: 720h
+        type: string
+      id:
+        example: 123e4567-e89b-12d3-a456-426614174000
+        type: string
+      modules:
+        items:
+          $ref: '#/definitions/LicenseModule'
+        type: array
+      signature:
+        type: string
+      starts_at:
+        example: "2024-01-01T00:00:00Z"
+        type: string
+      type:
+        example: enterprise
+        type: string
+    type: object
+  LicenseModule:
+    properties:
+      args:
+        items:
+          type: integer
+        type: array
+      code:
+        example: PHISHING_AWARENESS
+        type: string
+      description:
+        example: Interactive phishing awareness training module
+        type: string
+      module_id:
+        example: 456e7890-e89b-12d3-a456-426614174000
+        type: string
+      name:
+        example: Phishing Awareness Training
+        type: string
+      version:
+        example: 2
+        type: integer
+    type: object
+  LicensesResponse:
+    properties:
+      active:
+        $ref: '#/definitions/License'
+      licenses:
+        items:
+          $ref: '#/definitions/License'
+        type: array
+    type: object
+  Metric:
+    properties:
+      action_timestamp:
+        example: "2024-01-01T12:02:30Z"
+        type: string
+      app_version:
+        example: 1.2.3
+        type: string
+      completion_status:
+        description: Session metrics
+        example: completed
+        type: string
+      created_at:
+        example: "2024-01-01T12:00:00Z"
+        type: string
+      device_info:
+        example: iPhone 14 Pro
+        type: string
+      element_id:
+        description: Interactive element metrics
+        example: button_next
+        type: string
+      element_type:
+        example: button
+        type: string
+      entry_timestamp:
+        example: "2024-01-01T12:00:00Z"
+        type: string
+      event_timestamp:
+        example: "2024-01-01T12:00:00Z"
+        type: string
+      event_type:
+        example: SCREEN_VIEW
+        type: string
+      exit_timestamp:
+        example: "2024-01-01T12:05:00Z"
+        type: string
+      from_screen_id:
+        example: screen_intro
+        type: string
+      id:
+        example: metric_123456
+        type: string
+      interaction_result:
+        example: success
+        type: string
+      interaction_type:
+        example: click
+        type: string
+      is_complete:
+        example: true
+        type: boolean
+      media_id:
+        description: Media metrics
+        example: video_training_001
+        type: string
+      media_type:
+        example: video
+        type: string
+      navigation_timestamp:
+        example: "2024-01-01T12:05:00Z"
+        type: string
+      navigation_type:
+        description: Navigation metrics
+        example: FORWARD
+        type: string
+      platform:
+        example: android
+        type: string
+      playback_completed:
+        example: "2024-01-01T12:08:00Z"
+        type: string
+      playback_duration:
+        example: 300
+        type: integer
+      playback_started:
+        example: "2024-01-01T12:03:00Z"
+        type: string
+      screen_id:
+        description: Screen usage metrics
+        example: screen_intro
+        type: string
+      screen_type:
+        example: training
+        type: string
+      session_id:
+        example: session_abc123
+        type: string
+      template_id:
+        example: template_def456
+        type: string
+      time_spent:
+        example: 300
+        type: integer
+      time_to_interact:
+        example: 15
+        type: integer
+      to_screen_id:
+        example: screen_quiz
+        type: string
+      user_id:
+        example: user_789
+        type: string
+    required:
+    - event_type
+    - user_id
+    type: object
+  MetricsResponse:
+    properties:
+      metrics:
+        items:
+          $ref: '#/definitions/Metric'
+        type: array
+      pagination:
+        $ref: '#/definitions/Pagination'
+    type: object
+  Pagination:
+    description: Pagination details for paginated responses
+    properties:
+      page:
+        example: 1
+        type: integer
+      size:
+        example: 10
+        type: integer
+    type: object
+  ResetUserPasswordRequest:
+    properties:
+      email:
+        example: john.doe@example.com
+        type: string
+    required:
+    - email
+    type: object
+  SearchLdapUsersRequest:
+    properties:
+      login:
+        example: john
+        type: string
+    required:
+    - login
+    type: object
+  SearchLdapUsersResponse:
+    properties:
+      users:
+        items:
+          $ref: '#/definitions/LdapUser'
+        type: array
+    type: object
+  Template:
+    properties:
+      archived_at:
+        example: false
+        type: boolean
+      content:
+        $ref: '#/definitions/TemplateContent'
+      id:
+        example: 123e4567-e89b-12d3-a456-426614174000
+        type: string
+      metadata:
+        $ref: '#/definitions/TemplateMetadata'
+      statistics:
+        $ref: '#/definitions/TemplateStatistics'
+    type: object
+  TemplateContent:
+    properties:
+      android_screens:
+        example:
+        - screen1.jpg
+        - screen2.jpg
+        items:
+          type: string
+        type: array
+      image_url:
+        example: https://example.com/images/template1.jpg
+        type: string
+      ios_screens:
+        example:
+        - screen1.jpg
+        - screen2.jpg
+        items:
+          type: string
+        type: array
+      thumbnail_image_url:
+        example: https://example.com/thumbnails/template1.jpg
+        type: string
+    type: object
+  TemplateMetadata:
+    properties:
+      button_text:
+        example: Start Training
+        type: string
+      description:
+        example: Interactive training module for phishing awareness
+        type: string
+      sub_title:
+        example: Learn to identify phishing attempts
+        type: string
+      title:
+        example: Phishing Awareness Training
+        type: string
+    type: object
+  TemplateStatistics:
+    properties:
+      completed_count:
+        example: 120
+        type: integer
+      started_count:
+        example: 150
+        type: integer
+    type: object
+  TemplatesResponse:
+    properties:
+      templates:
+        items:
+          $ref: '#/definitions/Template'
+        type: array
+    type: object
+  UpdateTemplateRequest:
+    properties:
+      active:
+        example: true
+        type: boolean
+      content:
+        $ref: '#/definitions/TemplateContent'
+      metadata:
+        $ref: '#/definitions/TemplateMetadata'
+    type: object
+  UpdateUserRequest:
+    properties:
+      active:
+        example: true
+        type: boolean
+      email:
+        example: john.doe.updated@example.com
+        type: string
+      ldap_dn:
+        example: cn=john.doe,ou=users,dc=example,dc=com
+        type: string
+      password:
+        example: newpassword123
+        type: string
+      username:
+        example: john_doe_updated
+        type: string
+    type: object
+  User:
+    properties:
+      active:
+        example: true
+        type: boolean
+      email:
+        example: john.doe@example.com
+        type: string
+      id:
+        example: 123e4567-e89b-12d3-a456-426614174000
+        type: string
+      ldap_dn:
+        example: cn=john.doe,ou=users,dc=example,dc=com
+        type: string
+      username:
+        example: john_doe
+        type: string
+    type: object
+  UserRefreshTokenRequest:
+    properties:
+      refresh_token:
+        example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        type: string
+    required:
+    - refresh_token
+    type: object
+  UserSignInRequest:
+    properties:
+      login:
+        example: john_doe
+        type: string
+      password:
+        example: password123
+        type: string
+    required:
+    - login
+    - password
+    type: object
+  UserSignInResponse:
+    properties:
+      refresh_token:
+        example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        type: string
+      token:
+        example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        type: string
+      user:
+        $ref: '#/definitions/User'
+    type: object
+  UsersResponse:
+    properties:
+      pagination:
+        $ref: '#/definitions/Pagination'
+      users:
+        items:
+          $ref: '#/definitions/User'
+        type: array
+    type: object
+host: localhost:8888
+info:
+  contact:
+    name: API Support
+  description: |-
+    This is an API for the Anti-Phishing system.
+
+    ## Authentication
+    Most endpoints require JWT authentication. Include the JWT token in the Authorization header:
+    `Authorization: Bearer <your-jwt-token>`
+  title: Anti-Phishing API
+  version: "1.0"
+paths:
+  /api/v1/admin/analytics/metrics:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve detailed analytics metrics for user behavior analysis,
+        training effectiveness, and system usage patterns. Supports extensive filtering
+        by user, session, template, event type, platform, and date ranges for comprehensive
+        analytics reporting.
+      parameters:
+      - default: 1
+        description: Page number for pagination
+        in: query
+        minimum: 1
+        name: page
+        type: integer
+      - default: 10
+        description: Number of metrics per page
+        in: query
+        maximum: 100
+        minimum: 1
+        name: size
+        type: integer
+      - description: Filter by specific user ID
+        example: '"user_789"'
+        in: query
+        name: user_id
+        type: string
+      - description: Filter by session ID
+        example: '"session_abc123"'
+        in: query
+        name: session_id
+        type: string
+      - description: Filter by template ID
+        example: '"template_def456"'
+        in: query
+        name: template_id
+        type: string
+      - description: Filter by event type
+        example: '"SCREEN_VIEW"'
+        in: query
+        name: event_type
+        type: string
+      - description: Filter by platform
+        example: '"android"'
+        in: query
+        name: platform
+        type: string
+      - description: Filter by screen ID
+        example: '"screen_intro"'
+        in: query
+        name: screen_id
+        type: string
+      - description: Filter by element type
+        example: '"button"'
+        in: query
+        name: element_type
+        type: string
+      - description: Filter by completion status
+        example: '"completed"'
+        in: query
+        name: completion_status
+        type: string
+      - description: Filter metrics from this date (ISO 8601)
+        example: '"2024-01-01T00:00:00Z"'
+        in: query
+        name: from_date
+        type: string
+      - description: Filter metrics to this date (ISO 8601)
+        example: '"2024-12-31T23:59:59Z"'
+        in: query
+        name: to_date
+        type: string
+      - default: false
+        description: Return aggregated metrics instead of individual entries
+        in: query
+        name: aggregate
+        type: boolean
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Analytics metrics retrieved successfully with applied filters
+            and pagination
+          schema:
+            $ref: '#/definitions/MetricsResponse'
+        "400":
+          description: Bad request - invalid pagination parameters, date format, or
+            filter values
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get analytics metrics
+      tags:
+      - Admin - Analytics Management
+  /api/v1/admin/client/sign-in:
+    post:
+      consumes:
+      - application/json
+      description: Authenticate client applications (mobile apps, web clients, etc.)
+        using external identifiers and return JWT tokens for API access. This endpoint
+        is designed for programmatic access by client applications rather than human
+        users.
+      parameters:
+      - description: Client application credentials
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/ClientSignInRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Client authentication successful, returns external ID and access
+            token
+          schema:
+            $ref: '#/definitions/ClientSignInResponse'
+        "400":
+          description: Bad request - invalid external ID format or missing required
+            fields
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      summary: Client application sign-in
+      tags:
+      - Client Authentication
+  /api/v1/admin/journal:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve a paginated list of audit log entries with optional filtering
+        by action type, entity type, user, and date range. This endpoint provides
+        comprehensive audit trail functionality for system administrators.
+      parameters:
+      - default: 1
+        description: Page number for pagination
+        in: query
+        minimum: 1
+        name: page
+        type: integer
+      - default: 10
+        description: Number of entries per page
+        in: query
+        maximum: 100
+        minimum: 1
+        name: size
+        type: integer
+      - description: Filter by action type
+        example: '"CREATE"'
+        in: query
+        name: action
+        type: string
+      - description: Filter by entity type
+        example: '"USER"'
+        in: query
+        name: entity
+        type: string
+      - description: Filter by user ID
+        format: uuid
+        in: query
+        name: user_id
+        type: string
+      - description: Filter entries from this date (ISO 8601)
+        example: '"2024-01-01T00:00:00Z"'
+        in: query
+        name: from_date
+        type: string
+      - description: Filter entries to this date (ISO 8601)
+        example: '"2024-12-31T23:59:59Z"'
+        in: query
+        name: to_date
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Journal entries retrieved successfully with pagination and
+            filtering applied
+          schema:
+            $ref: '#/definitions/JournalEntriesResponse'
+        "400":
+          description: Bad request - invalid pagination parameters, date format, or
+            filter values
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get journal entries
+      tags:
+      - Admin - Journal Management
+  /api/v1/admin/journal/download:
+    get:
+      consumes:
+      - application/json
+      description: Export audit log entries as a CSV or JSON file with optional date
+        range filtering. This endpoint is useful for compliance reporting and external
+        audit requirements.
+      parameters:
+      - default: '"csv"'
+        description: Export format (csv or json)
+        in: query
+        name: format
+        type: string
+      - description: Export entries from this date (ISO 8601)
+        example: '"2024-01-01T00:00:00Z"'
+        in: query
+        name: from_date
+        type: string
+      - description: Export entries to this date (ISO 8601)
+        example: '"2024-12-31T23:59:59Z"'
+        in: query
+        name: to_date
+        type: string
+      - description: Filter by action type
+        example: '"CREATE"'
+        in: query
+        name: action
+        type: string
+      - description: Filter by entity type
+        example: '"USER"'
+        in: query
+        name: entity
+        type: string
+      produces:
+      - application/octet-stream
+      responses:
+        "200":
+          description: Journal entries file download (CSV format)
+          schema:
+            type: file
+        "400":
+          description: Bad request - invalid date format, unsupported export format,
+            or filter values
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Download journal entries
+      tags:
+      - Admin - Journal Management
+  /api/v1/admin/license:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve a list of all licenses in the system with their details,
+        including status, expiration dates, and available modules.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: List of licenses retrieved successfully
+          schema:
+            $ref: '#/definitions/LicensesResponse'
+        "400":
+          description: Bad request - invalid parameters
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get licenses list
+      tags:
+      - Admin - License Management
+    post:
+      consumes:
+      - multipart/form-data
+      description: Upload a new license file as a JSON file. The license file should
+        contain all necessary license information including modules, expiration dates,
+        and signature.
+      parameters:
+      - description: JSON file containing license data
+        in: formData
+        name: file
+        required: true
+        type: file
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: License uploaded and processed successfully
+          schema:
+            $ref: '#/definitions/License'
+        "400":
+          description: Bad request - invalid file format, missing file, or invalid
+            license data
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Upload license file
+      tags:
+      - Admin - License Management
+  /api/v1/admin/template:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve a paginated list of all templates with their metadata,
+        content information, and usage statistics. Supports filtering and pagination.
+      parameters:
+      - default: false
+        description: Filter by archived status
+        in: query
+        name: archived
+        type: boolean
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: List of templates with pagination information
+          schema:
+            $ref: '#/definitions/TemplatesResponse'
+        "400":
+          description: Bad request - invalid pagination parameters
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get templates list
+      tags:
+      - Admin - Template Management
+  /api/v1/admin/template/{id}:
+    put:
+      consumes:
+      - application/json
+      description: Update template information including metadata, content URLs, and
+        active status. All fields are optional and only provided fields will be updated.
+      parameters:
+      - description: Template ID
+        format: uuid
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Template update information
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/UpdateTemplateRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Template updated successfully
+          schema:
+            $ref: '#/definitions/Template'
+        "400":
+          description: Bad request - invalid template ID, malformed request body,
+            or validation errors
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Update template
+      tags:
+      - Admin - Template Management
+  /api/v1/admin/template/{id}/archive:
+    delete:
+      consumes:
+      - application/json
+      description: Archive or unarchive a template. Archived templates are hidden
+        from regular listings but can still be accessed by direct ID. This is a soft
+        delete operation.
+      parameters:
+      - description: Template ID
+        format: uuid
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Archive status - true to archive, false to unarchive
+        in: query
+        name: archived
+        required: true
+        type: boolean
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Template archive status updated successfully
+          schema:
+            $ref: '#/definitions/Template'
+        "400":
+          description: Bad request - invalid template ID or archive status parameter
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Archive/unarchive template
+      tags:
+      - Admin - Template Management
+  /api/v1/admin/template/upload:
+    post:
+      consumes:
+      - multipart/form-data
+      description: Upload a new template bundle as a zip file. The zip file should
+        contain all template assets including images, metadata, and configuration
+        files.
+      parameters:
+      - description: Bundle with template zip file containing all template assets
+        in: formData
+        name: file
+        required: true
+        type: file
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Template uploaded and created successfully
+          schema:
+            $ref: '#/definitions/Template'
+        "400":
+          description: Bad request - invalid file format, missing file, or corrupted
+            zip
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Upload template bundle
+      tags:
+      - Admin - Template Management
+  /api/v1/admin/user:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve a paginated list of all users in the system. Supports
+        pagination through query parameters.
+      parameters:
+      - default: 1
+        description: Page number for pagination
+        in: query
+        minimum: 1
+        name: page
+        type: integer
+      - default: 10
+        description: Number of items per page
+        in: query
+        maximum: 100
+        minimum: 1
+        name: size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Users retrieved successfully with pagination information
+          schema:
+            $ref: '#/definitions/UsersResponse'
+        "400":
+          description: Bad request - invalid pagination parameters (page/size out
+            of range)
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get users list
+      tags:
+      - Admin - User Management
+    post:
+      consumes:
+      - application/json
+      description: Create a new user with username, email, password, and optional
+        LDAP DN. Username and email must be unique.
+      parameters:
+      - description: New user information (username, email, password required)
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/CreateUserRequest'
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: User created successfully - returns created user information
+          schema:
+            $ref: '#/definitions/User'
+        "400":
+          description: Bad request - invalid input data or missing required fields
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Create new user
+      tags:
+      - Admin - User Management
+  /api/v1/admin/user/{user_id}:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve detailed information about a specific user using their
+        unique identifier.
+      parameters:
+      - description: User unique identifier
+        format: uuid
+        in: path
+        name: user_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: User information retrieved successfully
+          schema:
+            $ref: '#/definitions/User'
+        "400":
+          description: Bad request - invalid user ID format (must be valid UUID)
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Not found - user with specified ID does not exist
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get user by ID
+      tags:
+      - Admin - User Management
+    put:
+      consumes:
+      - application/json
+      description: Update user information including username, email, LDAP DN, password,
+        and active status. All fields are optional - only provided fields will be
+        updated.
+      parameters:
+      - description: User unique identifier
+        format: uuid
+        in: path
+        name: user_id
+        required: true
+        type: string
+      - description: User fields to update (all fields optional)
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/UpdateUserRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: User updated successfully - returns updated user information
+          schema:
+            $ref: '#/definitions/User'
+        "400":
+          description: Bad request - invalid user ID format or invalid field values
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Not found - user with specified ID does not exist
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "409":
+          description: Conflict - username or email already exists for another user
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Update user
+      tags:
+      - Admin - User Management
+  /api/v1/admin/user/ldap:
+    post:
+      consumes:
+      - application/json
+      description: Search for users in the configured LDAP directory by login pattern.
+        This is used to find LDAP users before linking them to local accounts.
+      parameters:
+      - description: Search criteria for finding LDAP users
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/SearchLdapUsersRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: LDAP search completed successfully - returns matching users
+          schema:
+            $ref: '#/definitions/SearchLdapUsersResponse'
+        "400":
+          description: Bad request - invalid search criteria or missing required fields
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Search LDAP users
+      tags:
+      - Admin - User Management
+  /api/v1/admin/user/password/confirm:
+    post:
+      consumes:
+      - application/json
+      description: Complete the password reset process using the one-time token received
+        via email and set a new password. This endpoint does not require authentication.
+      parameters:
+      - description: One-time token and new password
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/ConfirmUserPasswordRequest'
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: Password reset completed successfully
+        "400":
+          description: Bad request - invalid token, expired token, or invalid password
+            format
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      summary: Confirm password reset
+      tags:
+      - User Authentication
+  /api/v1/admin/user/password/reset:
+    post:
+      consumes:
+      - application/json
+      description: Initiate a password reset process by sending a one-time token to
+        the user's email address. This endpoint does not require authentication and
+        can be used when a user has forgotten their password.
+      parameters:
+      - description: Email address for password reset
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/ResetUserPasswordRequest'
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: Password reset email sent successfully
+        "400":
+          description: Bad request - invalid email format or missing email field
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      summary: Request password reset
+      tags:
+      - User Authentication
+  /api/v1/admin/user/sign-in:
+    post:
+      consumes:
+      - application/json
+      description: Authenticate a user with username/email and password. This endpoint
+        does not require authentication and is the entry point for obtaining JWT tokens.
+      parameters:
+      - description: User credentials for authentication
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/UserSignInRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Authentication successful, returns user info and tokens
+          schema:
+            $ref: '#/definitions/UserSignInResponse'
+        "400":
+          description: Bad request - invalid input format or missing required fields
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      summary: User sign-in
+      tags:
+      - User Authentication
+  /api/v1/admin/user/token/refresh:
+    post:
+      consumes:
+      - application/json
+      description: Generate new access and refresh tokens using a valid refresh token.
+        Use this when the access token has expired.
+      parameters:
+      - description: Valid refresh token to generate new tokens
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/UserRefreshTokenRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: New tokens generated successfully
+          schema:
+            $ref: '#/definitions/UserSignInResponse'
+        "400":
+          description: Bad request - invalid input format or missing refresh token
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      summary: Refresh JWT token
+      tags:
+      - User Authentication
+  /api/v1/admin/user/token/verify:
+    post:
+      consumes:
+      - application/json
+      description: Verify if the provided JWT token in Authorization header is valid
+        and not expired. Returns user information if token is valid.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Token is valid - returns authenticated user information
+          schema:
+            $ref: '#/definitions/User'
+      security:
+      - BearerAuth: []
+      summary: Verify JWT token
+      tags:
+      - User Authentication
+securityDefinitions:
+  BearerAuth:
+    description: Type "Bearer" followed by a space and JWT token.
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

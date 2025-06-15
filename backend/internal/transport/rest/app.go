@@ -1,0 +1,90 @@
+// Package rest provides REST API transport layer
+// @title Anti-Phishing API
+// @version 1.0
+// @description This is an API for the Anti-Phishing system.
+// @description
+// @description ## Authentication
+// @description Most endpoints require JWT authentication. Include the JWT token in the Authorization header:
+// @description `Authorization: Bearer <your-jwt-token>`
+// @contact.name API Support
+//
+// @host localhost:8888
+// @BasePath /
+//
+// @securityDefinitions.apikey BearerAuth
+// @in header
+// @name Authorization
+// @description Type "Bearer" followed by a space and JWT token.
+//
+// @tag.name User Authentication
+// @tag.description Operations related to user authentication and token management
+//
+// @tag.name Admin - User Management
+// @tag.description Administrative operations for managing users, including CRUD operations and LDAP integration
+//
+// @tag.name Admin - Template Management
+// @tag.description Administrative operations for managing phishing training templates
+//
+// @tag.name Admin - License Management
+// @tag.description Administrative operations for managing system licenses and modules
+//
+// @tag.name Admin - Journal Management
+// @tag.description Administrative operations for viewing and exporting system audit logs
+//
+// @tag.name Admin - Analytics Management
+// @tag.description Administrative operations for retrieving and analyzing user behavior metrics and system usage analytics
+//
+// @tag.name Client Authentication
+// @tag.description Authentication operations for client applications and external systems
+package rest
+
+import (
+	"github.com/Flussen/swagger-fiber-v3"
+	"github.com/gofiber/fiber/v3"
+
+	_ "aft/backend/internal/transport/rest/docs"
+)
+
+// New creates and configures a new Fiber application with all routes
+func New() *fiber.App {
+	app := fiber.New()
+	app.Get("/docs/*", swagger.HandlerDefault)
+
+	v1 := app.Group("/api/v1")
+
+	admin := v1.Group("/admin")
+
+	user := admin.Group("/user")
+	user.Post("sign-in", signInUser)
+	user.Post("token/verify", verifyUserToken)
+	user.Post("token/refresh", refreshUserToken)
+	user.Post("ldap", searchLdapUsers)
+	user.Get("", getUsers)
+	user.Get(":user_id", getUser)
+	user.Put(":user_id", updateUser)
+	user.Post("", createUser)
+	user.Post("password/reset", resetUserPassword)
+	user.Post("password/confirm", confirmUserPassword)
+
+	template := admin.Group("template")
+	template.Post("", uploadTemplate)
+	template.Get("", getTemplates)
+	template.Put(":template_id", updateTemplate)
+	template.Delete(":template_id", archiveTemplate)
+
+	license := admin.Group("license")
+	license.Post("", uploadLicense)
+	license.Get("", getLicenses)
+
+	journal := admin.Group("journal")
+	journal.Get("", getJournalEntries)
+	journal.Get("download", downloadJournalEntries)
+
+	analytics := admin.Group("analytics")
+	analytics.Get("metrics", getMetrics)
+
+	client := admin.Group("client")
+	client.Post("/sign-in", clientSignIn)
+
+	return app
+}

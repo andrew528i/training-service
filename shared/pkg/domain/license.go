@@ -14,6 +14,11 @@ import (
 	"aft/shared"
 )
 
+type LicenseStorage interface {
+	CreateLicense(ctx context.Context, license *License) error
+	QueryLicenses(ctx context.Context) ([]*License, error)
+}
+
 type License struct {
 	Id          uuid.UUID
 	Capacity    int
@@ -27,7 +32,7 @@ type License struct {
 	StartsAt  time.Time
 	ExpiresAt time.Time
 
-	Modules   []Module
+	Modules   []ModuleInstance
 	Signature []byte
 }
 
