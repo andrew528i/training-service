@@ -1,0 +1,88 @@
+package rest
+
+// SmtpSettings represents SMTP server configuration
+// @Description SMTP settings for email delivery
+type SmtpSettings struct {
+	// SMTP server hostname
+	// @Description SMTP server hostname or IP address
+	// @Example smtp.example.com
+	Hostname string `json:"hostname" validate:"required" example:"smtp.example.com"`
+
+	// SMTP server port
+	// @Description SMTP server port number
+	// @Example 587
+	Port int `json:"port" validate:"required" example:"587"`
+
+	// SSL/TLS enabled
+	// @Description Whether to use SSL/TLS encryption
+	// @Example true
+	Ssl bool `json:"ssl" example:"true"`
+
+	// SMTP username
+	// @Description Username for SMTP authentication
+	// @Example user@example.com
+	Username string `json:"username" validate:"required" example:"user@example.com"`
+
+	// SMTP password
+	// @Description Password for SMTP authentication
+	// @Example password123
+	Password string `json:"password" validate:"required" example:"password123"`
+
+	// From email address
+	// @Description Default sender email address
+	// @Example noreply@example.com
+	From string `json:"from" validate:"required" example:"noreply@example.com"`
+} // @name SmtpSettings
+
+// LdapSettings represents LDAP server configuration
+// @Description LDAP settings for user authentication
+type LdapSettings struct {
+	// LDAP server hostname
+	// @Description LDAP server hostname or IP address
+	// @Example ldap.example.com
+	Hostname string `json:"hostname" validate:"required" example:"ldap.example.com"`
+
+	// LDAP server port
+	// @Description LDAP server port number
+	// @Example 389
+	Port int `json:"port" validate:"required" example:"389"`
+
+	// SSL configuration
+	// @Description SSL/TLS configuration (none, ssl, tls)
+	// @Example tls
+	Ssl string `json:"ssl" validate:"required" example:"tls"`
+
+	// LDAP domain
+	// @Description LDAP domain for authentication
+	// @Example example.com
+	Domain string `json:"domain" validate:"required" example:"example.com"`
+
+	// LDAP username
+	// @Description Username for LDAP binding
+	// @Example admin@example.com
+	Username string `json:"username" validate:"required" example:"admin@example.com"`
+
+	// LDAP password
+	// @Description Password for LDAP binding
+	// @Example qwerty123
+	Password string `json:"password" validate:"required" example:"qwerty123"`
+} // @name LdapSettings
+
+// SystemSettings represents general system configuration
+// @Description System-wide configuration settings
+type SystemSettings struct {
+	// LDAP enabled
+	// @Description Whether LDAP authentication is enabled
+	// @Example true
+	Ldap bool `json:"ldap" example:"true"`
+
+	// Static base URL
+	// @Description Base URL for static content delivery
+	// @Example https://static.example.com
+	StaticBaseUrl string `json:"static_base_url" validate:"required" example:"https://static.example.com"`
+
+	// Static volume path
+	// @Description File system path for static content storage
+	// @Example /var/www/static
+	StaticVolumePath string `json:"static_volume_path" validate:"required" example:"/var/www/static"`
+} // @name SystemSettings

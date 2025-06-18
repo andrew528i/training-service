@@ -28,3 +28,7 @@ import "github.com/gofiber/fiber/v3"
 func getMetrics(ctx fiber.Ctx) error {
 	return nil
 }
+
+func saveMetrics(ctx fiber.Ctx) error {
+	return nil
+}

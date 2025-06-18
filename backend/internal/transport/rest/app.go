@@ -52,6 +52,7 @@ func New() *fiber.App {
 
 	v1 := app.Group("/api/v1")
 
+	// admin routes
 	admin := v1.Group("/admin")
 
 	user := admin.Group("/user")
@@ -80,11 +81,28 @@ func New() *fiber.App {
 	journal.Get("", getJournalEntries)
 	journal.Get("download", downloadJournalEntries)
 
-	analytics := admin.Group("analytics")
-	analytics.Get("metrics", getMetrics)
+	settings := admin.Group("settings")
+	settings.Get("smtp", getSmtpSettings)
+	settings.Put("smtp", updateSmtpSettings)
+	settings.Get("ldap", getLdapSettings)
+	settings.Put("ldap", updateLdapSettings)
+	settings.Get("system", getSystemSettings)
+	settings.Put("system", updateSystemSettings)
 
-	client := admin.Group("client")
+	adminAnalytics := admin.Group("analytics")
+	adminAnalytics.Get("metrics", getMetrics)
+
+	// client routes
+	client := v1.Group("client")
 	client.Post("/sign-in", clientSignIn)
+
+	training := v1.Group("training")
+	training.Get("", getTrainings)
+	training.Post("", startTraining)
+	training.Put(":training_id", updateTraining)
+
+	clientAnalytics := v1.Group("analytics")
+	clientAnalytics.Post("metrics", saveMetrics)
 
 	return app
 }
