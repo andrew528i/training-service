@@ -687,7 +687,7 @@
                         "BearerAuth": []
                     }
                 ],
-                "description": "Upload a new template bundle as a zip file. The zip file should contain all template assets including images, metadata, and configuration files.",
+                "description": "Upload multiple template bundles as zip files. Each zip file should contain all template assets including images, metadata, and configuration files.",
                 "consumes": [
                     "multipart/form-data"
                 ],
@@ -697,25 +697,32 @@
                 "tags": [
                     "Admin - Template Management"
                 ],
-                "summary": "Upload template bundle",
+                "summary": "Upload template bundles",
                 "parameters": [
                     {
-                        "type": "file",
-                        "description": "Bundle with template zip file containing all template assets",
-                        "name": "file",
+                        "type": "array",
+                        "items": {
+                            "type": "file"
+                        },
+                        "collectionFormat": "csv",
+                        "description": "Array of zip files containing template bundles",
+                        "name": "files",
                         "in": "formData",
                         "required": true
                     }
                 ],
                 "responses": {
                     "200": {
-                        "description": "Template uploaded and created successfully",
+                        "description": "Templates uploaded and created successfully",
                         "schema": {
-                            "$ref": "#/definitions/Template"
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/Template"
+                            }
                         }
                     },
                     "400": {
-                        "description": "Bad request - invalid file format, missing file, or corrupted zip",
+                        "description": "Bad request - invalid file format, missing files, or corrupted zip archives",
                         "schema": {
                             "$ref": "#/definitions/ErrorResponse"
                         }
@@ -774,9 +781,7 @@
                         }
                     }
                 }
-            }
-        },
-        "/api/v1/admin/template/{id}/archive": {
+            },
             "delete": {
                 "security": [
                     {

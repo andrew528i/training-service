@@ -68,7 +68,7 @@ func New() *fiber.App {
 	user.Post("password/confirm", confirmUserPassword)
 
 	template := admin.Group("template")
-	template.Post("", uploadTemplate)
+	template.Post("", uploadTemplates)
 	template.Get("", getTemplates)
 	template.Put(":template_id", updateTemplate)
 	template.Delete(":template_id", archiveTemplate)

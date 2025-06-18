@@ -2,18 +2,18 @@ package rest
 
 import "github.com/gofiber/fiber/v3"
 
-// uploadTemplate uploads a new template bundle
-// @Summary Upload template bundle
-// @Description Upload a new template bundle as a zip file. The zip file should contain all template assets including images, metadata, and configuration files.
+// uploadTemplates uploads multiple template bundles
+// @Summary Upload template bundles
+// @Description Upload multiple template bundles as zip files. Each zip file should contain all template assets including images, metadata, and configuration files.
 // @Tags Admin - Template Management
 // @Accept multipart/form-data
 // @Produce json
-// @Param file formData file true "Bundle with template zip file containing all template assets"
-// @Success 200 {object} Template "Template uploaded and created successfully"
-// @Failure 400 {object} ErrorResponse "Bad request - invalid file format, missing file, or corrupted zip"
+// @Param files formData []file true "Array of zip files containing template bundles"
+// @Success 200 {array} Template "Templates uploaded and created successfully"
+// @Failure 400 {object} ErrorResponse "Bad request - invalid file format, missing files, or corrupted zip archives"
 // @Security BearerAuth
 // @Router /api/v1/admin/template/upload [post]
-func uploadTemplate(ctx fiber.Ctx) error {
+func uploadTemplates(ctx fiber.Ctx) error {
 	return nil
 }
 
@@ -59,7 +59,7 @@ func updateTemplate(ctx fiber.Ctx) error {
 // @Success 200 {object} Template "Template archive status updated successfully"
 // @Failure 400 {object} ErrorResponse "Bad request - invalid template ID or archive status parameter"
 // @Security BearerAuth
-// @Router /api/v1/admin/template/{id}/archive [delete]
+// @Router /api/v1/admin/template/{id} [delete]
 func archiveTemplate(ctx fiber.Ctx) error {
 	return nil
 }

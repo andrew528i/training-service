@@ -1136,6 +1136,40 @@ paths:
       tags:
       - Admin - Template Management
   /api/v1/admin/template/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Archive or unarchive a template. Archived templates are hidden
+        from regular listings but can still be accessed by direct ID. This is a soft
+        delete operation.
+      parameters:
+      - description: Template ID
+        format: uuid
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Archive status - true to archive, false to unarchive
+        in: query
+        name: archived
+        required: true
+        type: boolean
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Template archive status updated successfully
+          schema:
+            $ref: '#/definitions/Template'
+        "400":
+          description: Bad request - invalid template ID or archive status parameter
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Archive/unarchive template
+      tags:
+      - Admin - Template Management
     put:
       consumes:
       - application/json
@@ -1171,69 +1205,39 @@ paths:
       summary: Update template
       tags:
       - Admin - Template Management
-  /api/v1/admin/template/{id}/archive:
-    delete:
-      consumes:
-      - application/json
-      description: Archive or unarchive a template. Archived templates are hidden
-        from regular listings but can still be accessed by direct ID. This is a soft
-        delete operation.
-      parameters:
-      - description: Template ID
-        format: uuid
-        in: path
-        name: id
-        required: true
-        type: string
-      - description: Archive status - true to archive, false to unarchive
-        in: query
-        name: archived
-        required: true
-        type: boolean
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: Template archive status updated successfully
-          schema:
-            $ref: '#/definitions/Template'
-        "400":
-          description: Bad request - invalid template ID or archive status parameter
-          schema:
-            $ref: '#/definitions/ErrorResponse'
-      security:
-      - BearerAuth: []
-      summary: Archive/unarchive template
-      tags:
-      - Admin - Template Management
   /api/v1/admin/template/upload:
     post:
       consumes:
       - multipart/form-data
-      description: Upload a new template bundle as a zip file. The zip file should
+      description: Upload multiple template bundles as zip files. Each zip file should
         contain all template assets including images, metadata, and configuration
         files.
       parameters:
-      - description: Bundle with template zip file containing all template assets
+      - collectionFormat: csv
+        description: Array of zip files containing template bundles
         in: formData
-        name: file
+        items:
+          type: file
+        name: files
         required: true
-        type: file
+        type: array
       produces:
       - application/json
       responses:
         "200":
-          description: Template uploaded and created successfully
+          description: Templates uploaded and created successfully
           schema:
-            $ref: '#/definitions/Template'
+            items:
+              $ref: '#/definitions/Template'
+            type: array
         "400":
-          description: Bad request - invalid file format, missing file, or corrupted
-            zip
+          description: Bad request - invalid file format, missing files, or corrupted
+            zip archives
           schema:
             $ref: '#/definitions/ErrorResponse'
       security:
       - BearerAuth: []
-      summary: Upload template bundle
+      summary: Upload template bundles
       tags:
       - Admin - Template Management
   /api/v1/admin/user:
