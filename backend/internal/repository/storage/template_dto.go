@@ -54,12 +54,6 @@ func (dto *templateDto) toDomain() (*domain.Template, error) {
 		}
 	}
 
-	// Initialize statistics (not stored in database, computed on demand)
-	template.Statistics = &domain.TemplateStatistics{
-		StartedCount:   0,
-		CompletedCount: 0,
-	}
-
 	return template, nil
 }
 

@@ -32,17 +32,12 @@ func (s *Factory) Template() *Template {
 			AndroidScreens:    []string{gofakeit.ImageURL(480, 640)},
 			IosScreens:        []string{gofakeit.ImageURL(480, 640)},
 		},
-		Statistics: &TemplateStatistics{
-			StartedCount:   gofakeit.Number(1, 10),
-			CompletedCount: gofakeit.Number(1, 10),
-		},
 	}
 }
 
 func (s *Factory) TemplateArchive(template *Template) ([]byte, error) {
 	buf := new(bytes.Buffer)
 	archiveWriter := zip.NewWriter(buf)
-	template.Statistics = nil
 
 	writeFile := func(filename string, content []byte) error {
 		file, err := archiveWriter.Create(filename)
