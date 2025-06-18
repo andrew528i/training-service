@@ -39,7 +39,7 @@ func (dto *licenseDto) toDomain() (*domain.License, error) {
 	}
 
 	if len(dto.Modules) > 0 {
-		var modules []domain.Module
+		var modules []domain.ModuleInstance
 		if err := json.Unmarshal(dto.Modules, &modules); err != nil {
 			return nil, err
 		}

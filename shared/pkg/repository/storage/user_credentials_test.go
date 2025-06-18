@@ -1,0 +1,121 @@
+package storage
+
+import (
+	"testing"
+
+	"github.com/brianvoe/gofakeit"
+	"github.com/stretchr/testify/suite"
+
+	"aft/shared"
+	"aft/shared/pkg/domain"
+)
+
+type UserCredentialsStorageSuite struct {
+	shared.Suite[any]
+	storage     domain.UserCredentialsStorage
+	userStorage domain.UserStorage
+}
+
+func (s *UserCredentialsStorageSuite) SetupSuite() {
+	s.PostgresEnabled = true
+	s.Suite.SetupSuite()
+	s.storage = NewUserCredentialsStorage(s.PostgresConn)
+	s.userStorage = NewUserStorage(s.PostgresConn)
+}
+
+func (s *UserCredentialsStorageSuite) TestCreateUserCredentials_GetUserCredentials() {
+	user1 := new(domain.Factory).User()
+	password1 := gofakeit.Password(true, true, true, false, false, 32)
+	user2 := new(domain.Factory).User()
+	password2 := gofakeit.Password(true, true, true, false, false, 16)
+
+	s.Run("create users first", func() {
+		err := s.userStorage.CreateUser(s.Ctx, user1)
+		s.Require().NoError(err)
+
+		err = s.userStorage.CreateUser(s.Ctx, user2)
+		s.Require().NoError(err)
+	})
+
+	credentials1 := new(domain.Factory).UserCredentials(user1.Id)
+	credentials1.UserId = user1.Id
+	s.Require().NoError(credentials1.SetPassword(s.Ctx, password1))
+
+	credentials2 := new(domain.Factory).UserCredentials(user2.Id)
+	credentials2.UserId = user2.Id
+	s.Require().NoError(credentials2.SetPassword(s.Ctx, password2))
+	credentials2.Username = "special_user"
+	credentials2.Email = "special@example.com"
+
+	s.Run("create user credentials", func() {
+		id, err := s.storage.CreateUserCredentials(s.Ctx, *credentials1)
+		s.Require().NoError(err)
+		s.Equal(credentials1.Id, id)
+
+		id, err = s.storage.CreateUserCredentials(s.Ctx, *credentials2)
+		s.Require().NoError(err)
+		s.Equal(credentials2.Id, id)
+	})
+
+	s.Run("get user credentials by id", func() {
+		req := &domain.GetUserCredentialsRequest{
+			Id: credentials1.Id,
+		}
+		result, err := s.storage.GetUserCredentials(s.Ctx, req)
+		s.Require().NoError(err)
+		s.Equal(credentials1.Id, result.Id)
+		s.Equal(credentials1.Username, result.Username)
+
+		s.Run("get cached user credentials", func() {
+			result, err = s.storage.GetUserCredentials(s.Ctx, req)
+			s.Require().NoError(err)
+			s.Equal(credentials1.Id, result.Id)
+		})
+	})
+
+	s.Run("get user credentials by user_id", func() {
+		req := &domain.GetUserCredentialsRequest{
+			UserId: credentials1.UserId,
+		}
+		result, err := s.storage.GetUserCredentials(s.Ctx, req)
+		s.Require().NoError(err)
+		s.Equal(credentials1.UserId, result.UserId)
+	})
+
+	s.Run("get user credentials by username", func() {
+		req := &domain.GetUserCredentialsRequest{
+			Username: "special_user",
+		}
+		result, err := s.storage.GetUserCredentials(s.Ctx, req)
+		s.Require().NoError(err)
+		s.Equal(credentials2.Username, result.Username)
+	})
+
+	s.Run("get user credentials by email", func() {
+		req := &domain.GetUserCredentialsRequest{
+			Email: "special@example.com",
+		}
+		result, err := s.storage.GetUserCredentials(s.Ctx, req)
+		s.Require().NoError(err)
+		s.Equal(credentials2.Email, result.Email)
+	})
+
+	s.Run("rotate one time token", func() {
+		req := &domain.GetUserCredentialsRequest{
+			Id: credentials1.Id,
+		}
+
+		originalToken := credentials1.OneTimeToken
+
+		err := s.storage.RotateOneTimeToken(s.Ctx, req)
+		s.Require().NoError(err)
+
+		result, err := s.storage.GetUserCredentials(s.Ctx, req)
+		s.Require().NoError(err)
+		s.NotEqual(originalToken, result.OneTimeToken)
+	})
+}
+
+func TestUserCredentialsStorageSuite(t *testing.T) {
+	suite.Run(t, new(UserCredentialsStorageSuite))
+}

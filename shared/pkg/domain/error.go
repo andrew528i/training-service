@@ -1,0 +1,12 @@
+package domain
+
+import "errors"
+
+var (
+	ErrUserVerifyToken  = errors.New("user verify token")
+	ErrUserAuthenticate = errors.New("user authenticate")
+
+	ErrUserCredentialsValidation  = errors.New("user credentials validation")
+	ErrUserCredentialsSetPassword = errors.New("user credentials ldap is already active")
+	ErrUserCredentialsVerify      = errors.New("user credentials verify")
+)

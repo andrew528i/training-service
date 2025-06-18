@@ -24,3 +24,23 @@ func (s *Factory) License() *License {
 		Modules:     nil, // TODO: add modules
 	}
 }
+
+func (s *Factory) User() *User {
+	return &User{
+		Id:            uuid.New(),
+		Authenticator: gofakeit.Word(),
+		Active:        gofakeit.Bool(),
+		CreatedAt:     time.Now(),
+	}
+}
+
+func (s *Factory) UserCredentials(userId uuid.UUID) *UserCredentials {
+	return &UserCredentials{
+		Id:           uuid.New(),
+		UserId:       userId,
+		OneTimeToken: uuid.New(),
+		LdapDn:       "",
+		Username:     gofakeit.Username(),
+		Email:        gofakeit.Email(),
+	}
+}
