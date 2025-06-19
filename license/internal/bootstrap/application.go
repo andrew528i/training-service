@@ -12,7 +12,7 @@ type Application struct {
 	Ctx    context.Context
 	Cancel context.CancelFunc
 
-	Config *sharedConfig.Config[serviceConfig.Config]
+	Config *sharedConfig.Config[serviceConfig.Service]
 
 	// repository
 	UserStorage    sharedDomain.UserStorage

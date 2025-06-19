@@ -44,3 +44,33 @@ func (s *Factory) UserCredentials(userId uuid.UUID) *UserCredentials {
 		Email:        gofakeit.Email(),
 	}
 }
+
+func (s *Factory) SmtpSettings() *SmtpSettings {
+	return &SmtpSettings{
+		Hostname: gofakeit.DomainName(),
+		Port:     gofakeit.Number(1, 65535),
+		Ssl:      gofakeit.Bool(),
+		Username: gofakeit.Username(),
+		Password: gofakeit.Password(true, true, true, true, false, 12),
+		From:     gofakeit.Email(),
+	}
+}
+
+func (s *Factory) LdapSettings() *LdapSettings {
+	return &LdapSettings{
+		Hostname: gofakeit.DomainName(),
+		Port:     gofakeit.Number(1, 65535),
+		Ssl:      []string{"none", "tls", "ssl"}[gofakeit.Number(0, 2)],
+		Domain:   gofakeit.DomainName(),
+		Username: gofakeit.Username(),
+		Password: gofakeit.Password(true, true, true, true, false, 12),
+	}
+}
+
+func (s *Factory) SystemSettings() *SystemSettings {
+	return &SystemSettings{
+		Ldap:             gofakeit.Bool(),
+		StaticBaseUrl:    gofakeit.URL(),
+		StaticVolumePath: "/var/lib/" + gofakeit.Word(),
+	}
+}

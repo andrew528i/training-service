@@ -1,7 +1,6 @@
 package config
 
-import "aft/shared/config"
-
-type Config struct {
-	ListenAddress *config.ListenAddress
+type Service struct {
+	Host string `koanf:"host"`
+	Port int    `koanf:"port"`
 }

@@ -8,12 +8,13 @@ import (
 
 	serviceConfig "aft/backend/internal/config"
 	"aft/backend/internal/domain"
-	"aft/backend/internal/repository/adapter"
 	"aft/backend/internal/repository/storage"
+	service2 "aft/backend/internal/service"
 	"aft/shared"
 	sharedConfig "aft/shared/config"
 	sharedDomain "aft/shared/pkg/domain"
 	sharedStorage "aft/shared/pkg/repository/storage"
+	"aft/shared/pkg/service"
 )
 
 const (
@@ -36,13 +37,14 @@ type Application struct {
 	ClickhouseConnection driver.Conn
 
 	// repository
-	UserStorage            sharedDomain.UserStorage
-	TemplateStorage        domain.TemplateStorage
-	TemplateArchiveAdapter domain.TemplateArchiveAdapter
-	LicenseStorage         sharedDomain.LicenseStorage
+	UserStorage     sharedDomain.UserStorage
+	TemplateStorage domain.TemplateStorage
+	LicenseStorage  sharedDomain.LicenseStorage
+	SettingsStorage sharedDomain.SettingsStorage
 
 	// service
-	UserService sharedDomain.UserService
+	UserService            sharedDomain.UserService
+	TemplateArchiveService domain.TemplateArchiveService
 }
 
 func (s *Application) Initialize() error {
@@ -52,6 +54,8 @@ func (s *Application) Initialize() error {
 		return err
 	}
 	s.Config = config
+
+	// TODO: validate config
 
 	s.PostgresConnection, err = shared.ConnectPostgres(s.Ctx, s.Config.Postgres)
 	if err != nil {
@@ -65,5 +69,16 @@ func (s *Application) Initialize() error {
 
 	s.UserStorage = sharedStorage.NewUserStorage(s.PostgresConnection)
 	s.TemplateStorage = storage.NewTemplateStorage(s.PostgresConnection)
-	s.TemplateArchiveAdapter = adapter.NewTemplateArchiveAdapter()
+	s.LicenseStorage = sharedStorage.NewLicenseStorage(s.PostgresConnection)
+	s.SettingsStorage = sharedStorage.NewSettingsStorage(s.PostgresConnection)
+
+	// service
+	jwtSecret, err := s.Config.Service.JwtSecretBytes()
+	if err != nil {
+		return err
+	}
+	s.UserService = service.NewUserService(jwtSecret, s.UserStorage)
+	s.TemplateArchiveService = service2.NewTemplateArchiveService(s.SettingsStorage)
+
+	return nil
 }

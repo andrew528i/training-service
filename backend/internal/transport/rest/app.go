@@ -43,6 +43,7 @@ import (
 	"github.com/gofiber/fiber/v3"
 
 	_ "aft/backend/internal/transport/rest/docs"
+	rest2 "aft/shared/pkg/transport/rest"
 )
 
 // New creates and configures a new Fiber application with all routes
@@ -82,12 +83,12 @@ func New() *fiber.App {
 	journal.Get("download", downloadJournalEntries)
 
 	settings := admin.Group("settings")
-	settings.Get("smtp", getSmtpSettings)
-	settings.Put("smtp", updateSmtpSettings)
-	settings.Get("ldap", getLdapSettings)
-	settings.Put("ldap", updateLdapSettings)
-	settings.Get("system", getSystemSettings)
-	settings.Put("system", updateSystemSettings)
+	settings.Get("smtp", rest2.getSmtpSettings)
+	settings.Put("smtp", rest2.updateSmtpSettings)
+	settings.Get("ldap", rest2.getLdapSettings)
+	settings.Put("ldap", rest2.updateLdapSettings)
+	settings.Get("system", rest2.getSystemSettings)
+	settings.Put("system", rest2.updateSystemSettings)
 
 	adminAnalytics := admin.Group("analytics")
 	adminAnalytics.Get("metrics", getMetrics)

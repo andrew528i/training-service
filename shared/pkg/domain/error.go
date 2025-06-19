@@ -9,4 +9,6 @@ var (
 	ErrUserCredentialsValidation  = errors.New("user credentials validation")
 	ErrUserCredentialsSetPassword = errors.New("user credentials ldap is already active")
 	ErrUserCredentialsVerify      = errors.New("user credentials verify")
+
+	ErrSettingsValidation = errors.New("settings validation")
 )

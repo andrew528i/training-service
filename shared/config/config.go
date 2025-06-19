@@ -50,7 +50,7 @@ func Load[S any](envPrefix string, filename string) (*Config[S], error) {
 			result := parts[0] + "." + strings.Join(parts[1:], "_")
 			return result
 		}
-		return strings.Replace(key, "_", ".", -1)
+		return strings.Replace(key, "_", ".", -1) // TODO: make robust implementation
 	}), nil)
 	if err != nil {
 		return nil, err

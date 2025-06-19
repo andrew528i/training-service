@@ -52,7 +52,7 @@ func (s *Template) StaticPath(staticFilePath string) (templatePath string, err e
 	return
 }
 
-type TemplateArchiveAdapter interface {
+type TemplateArchiveService interface {
 	ExtractArchive(ctx context.Context, data []byte) (*Template, error)
 }
 

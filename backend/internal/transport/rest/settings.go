@@ -1,6 +1,8 @@
 package rest
 
-import "github.com/gofiber/fiber/v3"
+import (
+	"github.com/gofiber/fiber/v3"
+)
 
 // getSmtpSettings retrieves SMTP configuration
 // @Summary Get SMTP settings

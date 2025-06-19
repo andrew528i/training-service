@@ -1,4 +1,4 @@
-package adapter
+package service
 
 import (
 	"archive/zip"
@@ -13,21 +13,22 @@ import (
 	"github.com/rs/zerolog"
 
 	"aft/backend/internal/domain"
+	sharedDomain "aft/shared/pkg/domain"
 )
 
 const metaFilename = "meta.json"
 
-func NewTemplateArchiveAdapter(staticFilePath string) domain.TemplateArchiveAdapter {
-	return &templateArchiveAdapter{
-		staticFilePath: staticFilePath,
+func NewTemplateArchiveService(settingsStorage sharedDomain.SettingsStorage) domain.TemplateArchiveService {
+	return &templateArchiveService{
+		settingsStorage: settingsStorage,
 	}
 }
 
-type templateArchiveAdapter struct {
-	staticFilePath string
+type templateArchiveService struct {
+	settingsStorage sharedDomain.SettingsStorage
 }
 
-func (s *templateArchiveAdapter) ExtractArchive(ctx context.Context, data []byte) (*domain.Template, error) {
+func (s *templateArchiveService) ExtractArchive(ctx context.Context, data []byte) (*domain.Template, error) {
 	reader := bytes.NewReader(data)
 	zipReader, err := zip.NewReader(reader, int64(len(data)))
 	if err != nil {
@@ -46,7 +47,7 @@ func (s *templateArchiveAdapter) ExtractArchive(ctx context.Context, data []byte
 	return template, nil
 }
 
-func (s *templateArchiveAdapter) handleMeta(ctx context.Context, reader *zip.Reader) (*domain.Template, error) {
+func (s *templateArchiveService) handleMeta(ctx context.Context, reader *zip.Reader) (*domain.Template, error) {
 	for _, file := range reader.File {
 		if file.Name != metaFilename {
 			continue
@@ -76,8 +77,17 @@ func (s *templateArchiveAdapter) handleMeta(ctx context.Context, reader *zip.Rea
 	return nil, domain.ErrTemplateArchiveMetaNotFound
 }
 
-func (s *templateArchiveAdapter) handleFiles(ctx context.Context, template *domain.Template, reader *zip.Reader) error {
-	templatePath := path.Join(s.staticFilePath, template.Id.String())
+func (s *templateArchiveService) handleFiles(ctx context.Context, template *domain.Template, reader *zip.Reader) error {
+	systemSettings, err := s.settingsStorage.SystemSettings(ctx)
+	if err != nil {
+		return err
+	}
+
+	if err = systemSettings.Validate(); err != nil {
+		return err
+	}
+
+	templatePath := path.Join(systemSettings.StaticVolumePath, template.Id.String())
 
 	// clean old template
 	if _, err := os.Stat(templatePath); !os.IsNotExist(err) {

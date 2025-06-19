@@ -85,3 +85,10 @@ func (s *Factory) TemplateArchive(template *Template) ([]byte, error) {
 
 	return archiveData, nil
 }
+
+func (s *Factory) Training(templateId uuid.UUID, userId uuid.UUID) *Training {
+	return &Training{
+		TemplateId: templateId,
+		UserId:     userId,
+	}
+}
