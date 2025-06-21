@@ -4,8 +4,6 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/google/uuid"
-
 	"aft/shared/pkg/domain"
 )
 
@@ -43,12 +41,7 @@ func (s *userAuthenticatorService) VerifyCredentials(ctx context.Context) error 
 	return nil
 }
 
-func (s *userAuthenticatorService) UserId(ctx context.Context) (uuid.UUID, error) {
+func (s *userAuthenticatorService) UserCredentials(ctx context.Context) (*domain.UserCredentials, error) {
 	credentialsReq := &domain.GetUserCredentialsRequest{Username: s.username}
-	credentials, err := s.userCredentialsStorage.GetUserCredentials(ctx, credentialsReq)
-	if err != nil {
-		return uuid.Nil, err
-	}
-
-	return credentials.UserId, nil
+	return s.userCredentialsStorage.GetUserCredentials(ctx, credentialsReq)
 }

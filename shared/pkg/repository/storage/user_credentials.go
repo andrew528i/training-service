@@ -16,8 +16,8 @@ func NewUserCredentialsStorage(pool *pgxpool.Pool) domain.UserCredentialsStorage
 	return &userCredentialsStorage{
 		pool: pool,
 		psql: sq.StatementBuilder.PlaceholderFormat(sq.Dollar),
-		cache: ttlcache.New[domain.CacheKey, domain.UserCredentials](
-			ttlcache.WithTTL[domain.CacheKey, domain.UserCredentials](time.Hour),
+		cache: ttlcache.New[domain.CacheKey, *domain.UserCredentials](
+			ttlcache.WithTTL[domain.CacheKey, *domain.UserCredentials](time.Hour),
 		),
 	}
 }
@@ -25,19 +25,19 @@ func NewUserCredentialsStorage(pool *pgxpool.Pool) domain.UserCredentialsStorage
 type userCredentialsStorage struct {
 	pool  *pgxpool.Pool
 	psql  sq.StatementBuilderType
-	cache *ttlcache.Cache[domain.CacheKey, domain.UserCredentials]
+	cache *ttlcache.Cache[domain.CacheKey, *domain.UserCredentials]
 }
 
-func (s *userCredentialsStorage) CreateUserCredentials(ctx context.Context, credentials *domain.UserCredentials) (uuid.UUID, error) {
+func (s *userCredentialsStorage) CreateUserCredentials(ctx context.Context, credentials *domain.UserCredentials) error {
 	s.cache.DeleteAll()
 
 	if err := credentials.Validate(); err != nil {
-		return uuid.Nil, err
+		return err
 	}
 
 	dto, err := toUserCredentialsDto(credentials)
 	if err != nil {
-		return uuid.Nil, err
+		return err
 	}
 
 	query := s.psql.Insert("user_credentials").
@@ -46,18 +46,18 @@ func (s *userCredentialsStorage) CreateUserCredentials(ctx context.Context, cred
 
 	sql, args, err := query.ToSql()
 	if err != nil {
-		return uuid.Nil, err
+		return err
 	}
 
 	_, err = s.pool.Exec(ctx, sql, args...)
 	if err != nil {
-		return uuid.Nil, err
+		return err
 	}
 
-	return credentials.Id, nil
+	return nil
 }
 
-func (s *userCredentialsStorage) GetUserCredentials(ctx context.Context, req *domain.GetUserCredentialsRequest) (domain.UserCredentials, error) {
+func (s *userCredentialsStorage) GetUserCredentials(ctx context.Context, req *domain.GetUserCredentialsRequest) (*domain.UserCredentials, error) {
 	s.cache.DeleteExpired()
 
 	if cacheCredentials := s.cache.Get(req.CacheKey()); cacheCredentials != nil {
@@ -87,7 +87,7 @@ func (s *userCredentialsStorage) GetUserCredentials(ctx context.Context, req *do
 
 	sql, args, err := query.ToSql()
 	if err != nil {
-		return domain.UserCredentials{}, err
+		return nil, err
 	}
 
 	row := s.pool.QueryRow(ctx, sql, args...)
@@ -95,17 +95,17 @@ func (s *userCredentialsStorage) GetUserCredentials(ctx context.Context, req *do
 	var dto userCredentialsDto
 	err = row.Scan(&dto.Id, &dto.UserId, &dto.OneTimeToken, &dto.LdapDn, &dto.Username, &dto.Email, &dto.PasswordHash, &dto.PasswordSalt)
 	if err != nil {
-		return domain.UserCredentials{}, err
+		return nil, err
 	}
 
 	credentials, err := dto.toDomain()
 	if err != nil {
-		return domain.UserCredentials{}, err
+		return nil, err
 	}
 
-	s.cache.Set(req.CacheKey(), *credentials, ttlcache.DefaultTTL)
+	s.cache.Set(req.CacheKey(), credentials, ttlcache.DefaultTTL)
 
-	return *credentials, nil
+	return credentials, nil
 }
 
 func (s *userCredentialsStorage) RotateOneTimeToken(ctx context.Context, req *domain.GetUserCredentialsRequest) error {

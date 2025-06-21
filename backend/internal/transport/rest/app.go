@@ -44,11 +44,11 @@ import (
 
 	_ "aft/backend/internal/transport/rest/docs"
 	"aft/shared"
+	"aft/shared/pkg/domain"
 	"aft/shared/pkg/transport/rest"
 )
 
-// New creates and configures a new Fiber application with all routes
-func New() *fiber.App {
+func New(userAppService domain.UserAppService) *fiber.App {
 	app := fiber.New()
 	app.Use(rest.LoggerMiddleware(shared.Logger))
 	app.Get("/docs/*", swagger.HandlerDefault)
@@ -58,17 +58,18 @@ func New() *fiber.App {
 	// admin routes
 	admin := v1.Group("/admin")
 
-	user := admin.Group("/user")
-	user.Post("sign-in", signInUser)
-	user.Post("token/verify", verifyUserToken)
-	user.Post("token/refresh", refreshUserToken)
-	user.Post("ldap", searchLdapUsers)
-	user.Get("", getUsers)
-	user.Get(":user_id", getUser)
-	user.Put(":user_id", updateUser)
-	user.Post("", createUser)
-	user.Post("password/reset", resetUserPassword)
-	user.Post("password/confirm", confirmUserPassword)
+	user := newUserHandler(userAppService)
+	admin.Group("/user").
+		Post("sign-in", user.signInUser).
+		Post("token/verify", user.verifyUserToken).
+		Post("token/refresh", user.refreshUserToken).
+		Post("ldap", user.searchLdapUsers).
+		Get("", user.getUsers).
+		Get(":user_id", user.getUser).
+		Put(":user_id", user.updateUser).
+		Post("", user.createUser).
+		Post("password/reset", user.resetUserPassword).
+		Post("password/confirm", user.confirmUserPassword)
 
 	template := admin.Group("template")
 	template.Post("", uploadTemplates)

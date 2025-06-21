@@ -33,6 +33,17 @@ type UserService interface {
 	VerifyUserToken(ctx context.Context, token string) (*User, error)
 }
 
+type UserSession struct {
+	User            *User
+	UserCredentials *UserCredentials
+	Token           string
+	RefreshToken    string
+}
+
+type UserAppService interface {
+	SignInUser(ctx context.Context, login string, password string) (*UserSession, error)
+}
+
 type GetUsersRequest struct {
 	Ids           []uuid.UUID
 	Authenticator string

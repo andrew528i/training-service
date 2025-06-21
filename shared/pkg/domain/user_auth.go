@@ -116,13 +116,15 @@ func (s *GetUserCredentialsRequest) CacheKey() CacheKey {
 }
 
 type UserCredentialsStorage interface {
-	CreateUserCredentials(ctx context.Context, credentials *UserCredentials) (uuid.UUID, error)
-	GetUserCredentials(ctx context.Context, req *GetUserCredentialsRequest) (UserCredentials, error)
+	CreateUserCredentials(ctx context.Context, credentials *UserCredentials) error
+	GetUserCredentials(ctx context.Context, req *GetUserCredentialsRequest) (*UserCredentials, error)
 	RotateOneTimeToken(ctx context.Context, req *GetUserCredentialsRequest) error
 }
+
+type UserAuthenticatorServiceFactory = func(username string, password string) UserAuthenticatorService
 
 type UserAuthenticatorService interface {
 	Authenticator() string
 	VerifyCredentials(ctx context.Context) error
-	UserId(ctx context.Context) (uuid.UUID, error)
+	UserCredentials(ctx context.Context) (*UserCredentials, error)
 }

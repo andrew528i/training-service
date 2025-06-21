@@ -38,7 +38,10 @@ type userService struct {
 }
 
 func (s *userService) CreateInitialUser(ctx context.Context) error {
-	usersReq := &domain.GetUsersRequest{Limit: 1}
+	usersReq := &domain.GetUsersRequest{
+		Authenticator: domain.AuthenticatorUser,
+		Limit:         1,
+	}
 	usersResp, err := s.userStorage.GetUsers(ctx, usersReq)
 	if err != nil {
 		return err
@@ -77,7 +80,7 @@ func (s *userService) CreateInitialUser(ctx context.Context) error {
 	if err = s.userStorage.CreateUser(ctx, user); err != nil {
 		return err
 	}
-	if _, err = s.userCredentialsStorage.CreateUserCredentials(ctx, userCredentials); err != nil {
+	if err = s.userCredentialsStorage.CreateUserCredentials(ctx, userCredentials); err != nil {
 		return err
 	}
 
@@ -142,12 +145,12 @@ func (s *userService) AuthenticateUser(ctx context.Context, authenticator domain
 		return nil, fmt.Errorf("%w: %w", domain.ErrUserAuthenticate, err)
 	}
 
-	userId, err := authenticator.UserId(ctx)
+	userCredentials, err := authenticator.UserCredentials(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("%w: %w", domain.ErrUserAuthenticate, err)
 	}
 
-	usersReq := &domain.GetUsersRequest{Ids: []uuid.UUID{userId}}
+	usersReq := &domain.GetUsersRequest{Ids: []uuid.UUID{userCredentials.UserId}}
 	users, err := s.userStorage.GetUsers(ctx, usersReq)
 	if err != nil {
 		return nil, fmt.Errorf("%w: %w", domain.ErrUserAuthenticate, err)

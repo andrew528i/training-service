@@ -19,6 +19,7 @@ import (
 	"aft/backend/internal/transport/rest"
 	"aft/shared"
 	sharedConfig "aft/shared/config"
+	"aft/shared/pkg/application"
 	sharedDomain "aft/shared/pkg/domain"
 	sharedStorage "aft/shared/pkg/repository/storage"
 	sharedService "aft/shared/pkg/service"
@@ -37,7 +38,7 @@ type Application struct {
 	Ctx    context.Context
 	Cancel context.CancelFunc
 
-	Config *sharedConfig.Config[serviceConfig.Config]
+	Config *sharedConfig.Config[serviceConfig.Service]
 	Logger zerolog.Logger
 
 	// database connection
@@ -52,17 +53,21 @@ type Application struct {
 	TemplateStorage        domain.TemplateStorage
 	TrainingStorage        domain.TrainingStorage
 
-	// sharedService
+	// service
 	UserService            sharedDomain.UserService
 	TemplateArchiveService domain.TemplateArchiveService
 
+	// application service
+	UserAppService sharedDomain.UserAppService
+
 	// transport
-	RestServer *fiber.App
+	RestServer                      *fiber.App
+	UserAuthenticatorServiceFactory sharedDomain.UserAuthenticatorServiceFactory
 }
 
 func (s *Application) Initialize() error {
 	s.Ctx, s.Cancel = context.WithCancel(context.Background())
-	config, err := sharedConfig.Load[serviceConfig.Config](EnvPrefix, ConfigFilename)
+	config, err := sharedConfig.Load[serviceConfig.Service](EnvPrefix, ConfigFilename)
 	if err != nil {
 		return err
 	}
@@ -91,16 +96,20 @@ func (s *Application) Initialize() error {
 	s.TemplateStorage = storage.NewTemplateStorage(s.PostgresConnection)
 	s.TrainingStorage = storage.NewTrainingStorage(s.PostgresConnection)
 
-	// sharedService
+	// service
 	jwtSecret, err := s.Config.Service.JwtSecretBytes()
 	if err != nil {
 		return err
 	}
 	s.UserService = sharedService.NewUserService(jwtSecret, s.UserStorage, s.UserCredentialsStorage)
+	s.UserAuthenticatorServiceFactory = sharedService.NewUserAuthenticatorServiceFactory(s.UserCredentialsStorage)
 	s.TemplateArchiveService = service.NewTemplateArchiveService(s.SettingsStorage)
 
+	// application service
+	s.UserAppService = application.NewUserAppService(s.UserService, s.UserAuthenticatorServiceFactory)
+
 	// transport
-	s.RestServer = rest.New()
+	s.RestServer = rest.New(s.UserAppService)
 
 	s.Logger.Info().Msg("application initialized")
 
@@ -115,16 +124,16 @@ func (s *Application) Start() error {
 	if err := shared.ApplyMigrations(s.Config.Postgres); err != nil {
 		return err
 	}
-	//if err := shared.ApplyMigrations(s.Config.Clickhouse); err != nil {
+	//if err := shared.ApplyMigrations(s.Service.Clickhouse); err != nil {
 	//	return err
 	//}
 
-	// create initial user if needed
+	// create initial user once if needed
 	if err := s.UserService.CreateInitialUser(s.Ctx); err != nil {
 		return err
 	}
 
-	// run the application
+	// start the application
 	var eg errgroup.Group
 
 	eg.Go(func() error {
@@ -134,7 +143,8 @@ func (s *Application) Start() error {
 			Msg("rest server started")
 
 		return s.RestServer.Listen(s.Config.Service.RestListenAddress(), fiber.ListenConfig{
-			GracefulContext: s.Ctx,
+			GracefulContext:       s.Ctx,
+			DisableStartupMessage: true,
 		})
 	})
 
@@ -147,5 +157,12 @@ func (s *Application) Start() error {
 
 	s.Logger.Info().Msg("application started")
 
-	return eg.Wait()
+	level := zerolog.InfoLevel
+	err := eg.Wait()
+	if err != nil {
+		level = zerolog.ErrorLevel
+	}
+
+	s.Logger.WithLevel(level).Err(err).Msg("application stopped")
+	return err
 }
