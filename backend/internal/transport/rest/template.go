@@ -13,7 +13,7 @@ import "github.com/gofiber/fiber/v3"
 // @Failure 400 {object} ErrorResponse "Bad request - invalid file format, missing files, or corrupted zip archives"
 // @Security BearerAuth
 // @Router /api/v1/admin/template/upload [post]
-func uploadTemplates(ctx fiber.Ctx) error {
+func uploadTemplates(c fiber.Ctx) error {
 	return nil
 }
 
@@ -28,7 +28,7 @@ func uploadTemplates(ctx fiber.Ctx) error {
 // @Failure 400 {object} ErrorResponse "Bad request - invalid pagination parameters"
 // @Security BearerAuth
 // @Router /api/v1/admin/template [get]
-func getTemplates(ctx fiber.Ctx) error {
+func getTemplates(c fiber.Ctx) error {
 	return nil
 }
 
@@ -44,7 +44,7 @@ func getTemplates(ctx fiber.Ctx) error {
 // @Failure 400 {object} ErrorResponse "Bad request - invalid template ID, malformed request body, or validation errors"
 // @Security BearerAuth
 // @Router /api/v1/admin/template/{id} [put]
-func updateTemplate(ctx fiber.Ctx) error {
+func updateTemplate(c fiber.Ctx) error {
 	return nil
 }
 
@@ -60,6 +60,6 @@ func updateTemplate(ctx fiber.Ctx) error {
 // @Failure 400 {object} ErrorResponse "Bad request - invalid template ID or archive status parameter"
 // @Security BearerAuth
 // @Router /api/v1/admin/template/{id} [delete]
-func archiveTemplate(ctx fiber.Ctx) error {
+func archiveTemplate(c fiber.Ctx) error {
 	return nil
 }

@@ -7,20 +7,20 @@ import (
 // getSmtpSettings retrieves SMTP configuration
 // @Summary Get SMTP settings
 // @Description Retrieves the current SMTP server configuration
-// @Tags Settings
+// @Tags Admin - Settings Management
 // @Security BearerAuth
 // @Produce json
 // @Success 200 {object} SmtpSettings "SMTP settings retrieved successfully"
 // @Failure 400 {object} ErrorResponse "Bad request"
 // @Router /admin/settings/smtp [get]
-func getSmtpSettings(ctx fiber.Ctx) error {
+func getSmtpSettings(c fiber.Ctx) error {
 	return nil
 }
 
 // updateSmtpSettings updates SMTP configuration
 // @Summary Update SMTP settings
 // @Description Updates the SMTP server configuration
-// @Tags Settings
+// @Tags Admin - Settings Management
 // @Security BearerAuth
 // @Accept json
 // @Produce json
@@ -28,27 +28,27 @@ func getSmtpSettings(ctx fiber.Ctx) error {
 // @Success 200 {object} SmtpSettings "SMTP settings updated successfully"
 // @Failure 400 {object} ErrorResponse "Bad request or validation error"
 // @Router /admin/settings/smtp [put]
-func updateSmtpSettings(ctx fiber.Ctx) error {
+func updateSmtpSettings(c fiber.Ctx) error {
 	return nil
 }
 
 // getLdapSettings retrieves LDAP configuration
 // @Summary Get LDAP settings
 // @Description Retrieves the current LDAP server configuration
-// @Tags Settings
+// @Tags Admin - Settings Management
 // @Security BearerAuth
 // @Produce json
 // @Success 200 {object} LdapSettings "LDAP settings retrieved successfully"
 // @Failure 400 {object} ErrorResponse "Bad request"
 // @Router /admin/settings/ldap [get]
-func getLdapSettings(ctx fiber.Ctx) error {
+func getLdapSettings(c fiber.Ctx) error {
 	return nil
 }
 
 // updateLdapSettings updates LDAP configuration
 // @Summary Update LDAP settings
 // @Description Updates the LDAP server configuration
-// @Tags Settings
+// @Tags Admin - Settings Management
 // @Security BearerAuth
 // @Accept json
 // @Produce json
@@ -56,27 +56,27 @@ func getLdapSettings(ctx fiber.Ctx) error {
 // @Success 200 {object} LdapSettings "LDAP settings updated successfully"
 // @Failure 400 {object} ErrorResponse "Bad request or validation error"
 // @Router /admin/settings/ldap [put]
-func updateLdapSettings(ctx fiber.Ctx) error {
+func updateLdapSettings(c fiber.Ctx) error {
 	return nil
 }
 
 // getSystemSettings retrieves system configuration
 // @Summary Get system settings
 // @Description Retrieves the current system-wide configuration
-// @Tags Settings
+// @Tags Admin - Settings Management
 // @Security BearerAuth
 // @Produce json
 // @Success 200 {object} SystemSettings "System settings retrieved successfully"
 // @Failure 400 {object} ErrorResponse "Bad request"
 // @Router /admin/settings/system [get]
-func getSystemSettings(ctx fiber.Ctx) error {
+func getSystemSettings(c fiber.Ctx) error {
 	return nil
 }
 
 // updateSystemSettings updates system configuration
 // @Summary Update system settings
 // @Description Updates the system-wide configuration
-// @Tags Settings
+// @Tags Admin - Settings Management
 // @Security BearerAuth
 // @Accept json
 // @Produce json
@@ -84,6 +84,6 @@ func getSystemSettings(ctx fiber.Ctx) error {
 // @Success 200 {object} SystemSettings "System settings updated successfully"
 // @Failure 400 {object} ErrorResponse "Bad request or validation error"
 // @Router /admin/settings/system [put]
-func updateSystemSettings(ctx fiber.Ctx) error {
+func updateSystemSettings(c fiber.Ctx) error {
 	return nil
 }

@@ -696,7 +696,7 @@ paths:
       - BearerAuth: []
       summary: Get LDAP settings
       tags:
-      - Settings
+      - Admin - Settings Management
     put:
       consumes:
       - application/json
@@ -723,7 +723,7 @@ paths:
       - BearerAuth: []
       summary: Update LDAP settings
       tags:
-      - Settings
+      - Admin - Settings Management
   /admin/settings/smtp:
     get:
       description: Retrieves the current SMTP server configuration
@@ -742,7 +742,7 @@ paths:
       - BearerAuth: []
       summary: Get SMTP settings
       tags:
-      - Settings
+      - Admin - Settings Management
     put:
       consumes:
       - application/json
@@ -769,7 +769,7 @@ paths:
       - BearerAuth: []
       summary: Update SMTP settings
       tags:
-      - Settings
+      - Admin - Settings Management
   /admin/settings/system:
     get:
       description: Retrieves the current system-wide configuration
@@ -788,7 +788,7 @@ paths:
       - BearerAuth: []
       summary: Get system settings
       tags:
-      - Settings
+      - Admin - Settings Management
     put:
       consumes:
       - application/json
@@ -815,7 +815,7 @@ paths:
       - BearerAuth: []
       summary: Update system settings
       tags:
-      - Settings
+      - Admin - Settings Management
   /api/v1/admin/analytics/metrics:
     get:
       consumes:
@@ -911,37 +911,6 @@ paths:
       summary: Get analytics metrics
       tags:
       - Admin - Analytics Management
-  /api/v1/admin/client/sign-in:
-    post:
-      consumes:
-      - application/json
-      description: Authenticate client applications (mobile apps, web clients, etc.)
-        using external identifiers and return JWT tokens for API access. This endpoint
-        is designed for programmatic access by client applications rather than human
-        users.
-      parameters:
-      - description: Client application credentials
-        in: body
-        name: request
-        required: true
-        schema:
-          $ref: '#/definitions/ClientSignInRequest'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: Client authentication successful, returns external ID and access
-            token
-          schema:
-            $ref: '#/definitions/ClientSignInResponse'
-        "400":
-          description: Bad request - invalid external ID format or missing required
-            fields
-          schema:
-            $ref: '#/definitions/ErrorResponse'
-      summary: Client application sign-in
-      tags:
-      - Client Authentication
   /api/v1/admin/journal:
     get:
       consumes:
@@ -1534,6 +1503,37 @@ paths:
       summary: Verify JWT token
       tags:
       - User Authentication
+  /api/v1/client/sign-in:
+    post:
+      consumes:
+      - application/json
+      description: Authenticate client applications (mobile apps, web clients, etc.)
+        using external identifiers and return JWT tokens for API access. This endpoint
+        is designed for programmatic access by client applications rather than human
+        users.
+      parameters:
+      - description: Client application credentials
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/ClientSignInRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Client authentication successful, returns external ID and access
+            token
+          schema:
+            $ref: '#/definitions/ClientSignInResponse'
+        "400":
+          description: Bad request - invalid external ID format or missing required
+            fields
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      summary: Client application sign-in
+      tags:
+      - Client Authentication
   /training:
     get:
       description: Retrieves a list of all training sessions

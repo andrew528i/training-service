@@ -21,7 +21,7 @@ import (
 // @Success 200 {object} JournalEntriesResponse "Journal entries retrieved successfully with pagination and filtering applied"
 // @Failure 400 {object} ErrorResponse "Bad request - invalid pagination parameters, date format, or filter values"
 // @Router /api/v1/admin/journal [get]
-func getJournalEntries(ctx fiber.Ctx) error {
+func getJournalEntries(c fiber.Ctx) error {
 	return nil
 }
 
@@ -40,6 +40,6 @@ func getJournalEntries(ctx fiber.Ctx) error {
 // @Success 200 {file} file "Journal entries file download (CSV format)"
 // @Failure 400 {object} ErrorResponse "Bad request - invalid date format, unsupported export format, or filter values"
 // @Router /api/v1/admin/journal/download [get]
-func downloadJournalEntries(ctx fiber.Ctx) error {
+func downloadJournalEntries(c fiber.Ctx) error {
 	return nil
 }

@@ -15,7 +15,7 @@ import (
 // @Failure 400 {object} ErrorResponse "Bad request - invalid file format, missing file, or invalid license data"
 // @Security BearerAuth
 // @Router /api/v1/admin/license [post]
-func uploadLicense(ctx fiber.Ctx) error {
+func uploadLicense(c fiber.Ctx) error {
 	return nil
 }
 
@@ -29,6 +29,6 @@ func uploadLicense(ctx fiber.Ctx) error {
 // @Failure 400 {object} ErrorResponse "Bad request - invalid parameters"
 // @Security BearerAuth
 // @Router /api/v1/admin/license [get]
-func getLicenses(ctx fiber.Ctx) error {
+func getLicenses(c fiber.Ctx) error {
 	return nil
 }

@@ -1,6 +1,8 @@
 package rest
 
 import (
+	"net/http"
+
 	"github.com/gofiber/fiber/v3"
 )
 
@@ -14,7 +16,9 @@ import (
 // @Success 200 {object} UserSignInResponse "Authentication successful, returns user info and tokens"
 // @Failure 400 {object} ErrorResponse "Bad request - invalid input format or missing required fields"
 // @Router /api/v1/admin/user/sign-in [post]
-func signInUser(ctx fiber.Ctx) error {
+func signInUser(c fiber.Ctx) error {
+	c.Status(http.StatusInternalServerError)
+	c.SendString("wrong password")
 	return nil
 }
 
@@ -27,7 +31,7 @@ func signInUser(ctx fiber.Ctx) error {
 // @Security BearerAuth
 // @Success 200 {object} User "Token is valid - returns authenticated user information"
 // @Router /api/v1/admin/user/token/verify [post]
-func verifyUserToken(ctx fiber.Ctx) error {
+func verifyUserToken(c fiber.Ctx) error {
 	return nil
 }
 
@@ -41,7 +45,7 @@ func verifyUserToken(ctx fiber.Ctx) error {
 // @Success 200 {object} UserSignInResponse "New tokens generated successfully"
 // @Failure 400 {object} ErrorResponse "Bad request - invalid input format or missing refresh token"
 // @Router /api/v1/admin/user/token/refresh [post]
-func refreshUserToken(ctx fiber.Ctx) error {
+func refreshUserToken(c fiber.Ctx) error {
 	return nil
 }
 
@@ -56,7 +60,7 @@ func refreshUserToken(ctx fiber.Ctx) error {
 // @Success 200 {object} SearchLdapUsersResponse "LDAP search completed successfully - returns matching users"
 // @Failure 400 {object} ErrorResponse "Bad request - invalid search criteria or missing required fields"
 // @Router /api/v1/admin/user/ldap [post]
-func searchLdapUsers(ctx fiber.Ctx) error {
+func searchLdapUsers(c fiber.Ctx) error {
 	return nil
 }
 
@@ -72,7 +76,7 @@ func searchLdapUsers(ctx fiber.Ctx) error {
 // @Success 200 {object} UsersResponse "Users retrieved successfully with pagination information"
 // @Failure 400 {object} ErrorResponse "Bad request - invalid pagination parameters (page/size out of range)"
 // @Router /api/v1/admin/user [get]
-func getUsers(ctx fiber.Ctx) error {
+func getUsers(c fiber.Ctx) error {
 	return nil
 }
 
@@ -88,7 +92,7 @@ func getUsers(ctx fiber.Ctx) error {
 // @Failure 400 {object} ErrorResponse "Bad request - invalid user ID format (must be valid UUID)"
 // @Failure 404 {object} ErrorResponse "Not found - user with specified ID does not exist"
 // @Router /api/v1/admin/user/{user_id} [get]
-func getUser(ctx fiber.Ctx) error {
+func getUser(c fiber.Ctx) error {
 	return nil
 }
 
@@ -106,7 +110,7 @@ func getUser(ctx fiber.Ctx) error {
 // @Failure 404 {object} ErrorResponse "Not found - user with specified ID does not exist"
 // @Failure 409 {object} ErrorResponse "Conflict - username or email already exists for another user"
 // @Router /api/v1/admin/user/{user_id} [put]
-func updateUser(ctx fiber.Ctx) error {
+func updateUser(c fiber.Ctx) error {
 	return nil
 }
 
@@ -121,7 +125,7 @@ func updateUser(ctx fiber.Ctx) error {
 // @Success 204 {object} User "User created successfully - returns created user information"
 // @Failure 400 {object} ErrorResponse "Bad request - invalid input data or missing required fields"
 // @Router /api/v1/admin/user [post]
-func createUser(ctx fiber.Ctx) error {
+func createUser(c fiber.Ctx) error {
 	return nil
 }
 
@@ -135,7 +139,7 @@ func createUser(ctx fiber.Ctx) error {
 // @Success 204 "Password reset email sent successfully"
 // @Failure 400 {object} ErrorResponse "Bad request - invalid email format or missing email field"
 // @Router /api/v1/admin/user/password/reset [post]
-func resetUserPassword(ctx fiber.Ctx) error {
+func resetUserPassword(c fiber.Ctx) error {
 	return nil
 }
 
@@ -149,6 +153,6 @@ func resetUserPassword(ctx fiber.Ctx) error {
 // @Success 204 "Password reset completed successfully"
 // @Failure 400 {object} ErrorResponse "Bad request - invalid token, expired token, or invalid password format"
 // @Router /api/v1/admin/user/password/confirm [post]
-func confirmUserPassword(ctx fiber.Ctx) error {
+func confirmUserPassword(c fiber.Ctx) error {
 	return nil
 }

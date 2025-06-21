@@ -1,8 +1,16 @@
 package main
 
-import "aft/backend/internal/transport/rest"
+import (
+	"aft/backend/internal/bootstrap"
+	"aft/shared"
+)
 
 func main() {
-	restApi := rest.New()
-	restApi.Listen(":8888")
+	app := bootstrap.NewApp()
+	if err := app.Initialize(); err != nil {
+		shared.Logger.Fatal().Err(err).Msg("app initialize")
+	}
+	if err := app.Start(); err != nil {
+		shared.Logger.Fatal().Err(err).Msg("app start")
+	}
 }

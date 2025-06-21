@@ -29,7 +29,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "Settings"
+                    "Admin - Settings Management"
                 ],
                 "summary": "Get LDAP settings",
                 "responses": {
@@ -61,7 +61,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "Settings"
+                    "Admin - Settings Management"
                 ],
                 "summary": "Update LDAP settings",
                 "parameters": [
@@ -103,7 +103,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "Settings"
+                    "Admin - Settings Management"
                 ],
                 "summary": "Get SMTP settings",
                 "responses": {
@@ -135,7 +135,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "Settings"
+                    "Admin - Settings Management"
                 ],
                 "summary": "Update SMTP settings",
                 "parameters": [
@@ -177,7 +177,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "Settings"
+                    "Admin - Settings Management"
                 ],
                 "summary": "Get system settings",
                 "responses": {
@@ -209,7 +209,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "Settings"
+                    "Admin - Settings Management"
                 ],
                 "summary": "Update system settings",
                 "parameters": [
@@ -362,46 +362,6 @@ const docTemplate = `{
                     },
                     "400": {
                         "description": "Bad request - invalid pagination parameters, date format, or filter values",
-                        "schema": {
-                            "$ref": "#/definitions/ErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/api/v1/admin/client/sign-in": {
-            "post": {
-                "description": "Authenticate client applications (mobile apps, web clients, etc.) using external identifiers and return JWT tokens for API access. This endpoint is designed for programmatic access by client applications rather than human users.",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "Client Authentication"
-                ],
-                "summary": "Client application sign-in",
-                "parameters": [
-                    {
-                        "description": "Client application credentials",
-                        "name": "request",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/ClientSignInRequest"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Client authentication successful, returns external ID and access token",
-                        "schema": {
-                            "$ref": "#/definitions/ClientSignInResponse"
-                        }
-                    },
-                    "400": {
-                        "description": "Bad request - invalid external ID format or missing required fields",
                         "schema": {
                             "$ref": "#/definitions/ErrorResponse"
                         }
@@ -1267,6 +1227,46 @@ const docTemplate = `{
                     },
                     "409": {
                         "description": "Conflict - username or email already exists for another user",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/client/sign-in": {
+            "post": {
+                "description": "Authenticate client applications (mobile apps, web clients, etc.) using external identifiers and return JWT tokens for API access. This endpoint is designed for programmatic access by client applications rather than human users.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Client Authentication"
+                ],
+                "summary": "Client application sign-in",
+                "parameters": [
+                    {
+                        "description": "Client application credentials",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/ClientSignInRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Client authentication successful, returns external ID and access token",
+                        "schema": {
+                            "$ref": "#/definitions/ClientSignInResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request - invalid external ID format or missing required fields",
                         "schema": {
                             "$ref": "#/definitions/ErrorResponse"
                         }

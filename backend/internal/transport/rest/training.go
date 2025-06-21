@@ -11,7 +11,7 @@ import "github.com/gofiber/fiber/v3"
 // @Success 200 {array} Training "Training sessions retrieved successfully"
 // @Failure 400 {object} ErrorResponse "Bad request"
 // @Router /training [get]
-func getTrainings(ctx fiber.Ctx) error {
+func getTrainings(c fiber.Ctx) error {
 	return nil
 }
 
@@ -26,7 +26,7 @@ func getTrainings(ctx fiber.Ctx) error {
 // @Success 201 {object} Training "Training session started successfully"
 // @Failure 400 {object} ErrorResponse "Bad request or validation error"
 // @Router /training [post]
-func startTraining(ctx fiber.Ctx) error {
+func startTraining(c fiber.Ctx) error {
 	return nil
 }
 
@@ -42,6 +42,6 @@ func startTraining(ctx fiber.Ctx) error {
 // @Success 200 {object} Training "Training session updated successfully"
 // @Failure 400 {object} ErrorResponse "Bad request or validation error"
 // @Router /training/{training_id} [put]
-func updateTraining(ctx fiber.Ctx) error {
+func updateTraining(c fiber.Ctx) error {
 	return nil
 }

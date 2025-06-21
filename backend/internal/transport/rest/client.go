@@ -13,7 +13,7 @@ import (
 // @Param request body ClientSignInRequest true "Client application credentials"
 // @Success 200 {object} ClientSignInResponse "Client authentication successful, returns external ID and access token"
 // @Failure 400 {object} ErrorResponse "Bad request - invalid external ID format or missing required fields"
-// @Router /api/v1/admin/client/sign-in [post]
-func clientSignIn(ctx fiber.Ctx) error {
+// @Router /api/v1/client/sign-in [post]
+func clientSignIn(c fiber.Ctx) error {
 	return nil
 }

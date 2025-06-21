@@ -25,10 +25,10 @@ import "github.com/gofiber/fiber/v3"
 // @Success 200 {object} MetricsResponse "Analytics metrics retrieved successfully with applied filters and pagination"
 // @Failure 400 {object} ErrorResponse "Bad request - invalid pagination parameters, date format, or filter values"
 // @Router /api/v1/admin/analytics/metrics [get]
-func getMetrics(ctx fiber.Ctx) error {
+func getMetrics(c fiber.Ctx) error {
 	return nil
 }
 
-func saveMetrics(ctx fiber.Ctx) error {
+func saveMetrics(c fiber.Ctx) error {
 	return nil
 }
