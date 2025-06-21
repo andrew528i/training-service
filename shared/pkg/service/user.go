@@ -2,26 +2,91 @@ package service
 
 import (
 	"context"
+	"crypto/rand"
+	"encoding/base64"
 	"fmt"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
+	"github.com/rs/zerolog"
 
 	"aft/shared/pkg/domain"
 )
 
-func NewUserService(secret []byte, userStorage domain.UserStorage) domain.UserService {
+const (
+	initialUsername = "admin"
+)
+
+func NewUserService(
+	secret []byte,
+	userStorage domain.UserStorage,
+	userCredentialsStorage domain.UserCredentialsStorage,
+) domain.UserService {
 	return &userService{
-		secret:      secret,
-		userStorage: userStorage,
+		secret:                 secret,
+		userStorage:            userStorage,
+		userCredentialsStorage: userCredentialsStorage,
 	}
 }
 
 type userService struct {
 	secret []byte // secret is used for issuing JWT tokens
 
-	userStorage domain.UserStorage
+	userStorage            domain.UserStorage
+	userCredentialsStorage domain.UserCredentialsStorage
+}
+
+func (s *userService) CreateInitialUser(ctx context.Context) error {
+	usersReq := &domain.GetUsersRequest{Limit: 1}
+	usersResp, err := s.userStorage.GetUsers(ctx, usersReq)
+	if err != nil {
+		return err
+	}
+
+	// users already exist
+	if len(usersResp) != 0 {
+		return nil
+	}
+
+	user := &domain.User{
+		Authenticator: domain.AuthenticatorUser,
+		Active:        true,
+	}
+	if err = user.Validate(); err != nil {
+		return err
+	}
+
+	// generate initial password
+	passwordBytes := make([]byte, 8)
+	_, err = rand.Read(passwordBytes)
+	if err != nil {
+		return err
+	}
+	password := base64.StdEncoding.EncodeToString(passwordBytes)
+
+	// save user credentials
+	userCredentials, err := domain.NewUserCredentials(ctx, user.Id, initialUsername, password)
+	if err != nil {
+		return err
+	}
+	if err = userCredentials.Validate(); err != nil {
+		return err
+	}
+
+	if err = s.userStorage.CreateUser(ctx, user); err != nil {
+		return err
+	}
+	if _, err = s.userCredentialsStorage.CreateUserCredentials(ctx, userCredentials); err != nil {
+		return err
+	}
+
+	zerolog.Ctx(ctx).Info().
+		Str("username", initialUsername).
+		Str("password", password).
+		Msg("initial user created")
+
+	return nil
 }
 
 func (s *userService) IssueUserToken(ctx context.Context, user *domain.User, lifetime time.Duration) (string, error) {

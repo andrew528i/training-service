@@ -13,7 +13,7 @@ import (
 // @Success 200 {object} SmtpSettings "SMTP settings retrieved successfully"
 // @Failure 400 {object} ErrorResponse "Bad request"
 // @Router /admin/settings/smtp [get]
-func GetSmtpSettings(ctx fiber.Ctx) error {
+func GetSmtpSettings(c fiber.Ctx) error {
 	return nil
 }
 
@@ -28,7 +28,7 @@ func GetSmtpSettings(ctx fiber.Ctx) error {
 // @Success 200 {object} SmtpSettings "SMTP settings updated successfully"
 // @Failure 400 {object} ErrorResponse "Bad request or validation error"
 // @Router /admin/settings/smtp [put]
-func UpdateSmtpSettings(ctx fiber.Ctx) error {
+func UpdateSmtpSettings(c fiber.Ctx) error {
 	return nil
 }
 
@@ -41,7 +41,7 @@ func UpdateSmtpSettings(ctx fiber.Ctx) error {
 // @Success 200 {object} LdapSettings "LDAP settings retrieved successfully"
 // @Failure 400 {object} ErrorResponse "Bad request"
 // @Router /admin/settings/ldap [get]
-func GetLdapSettings(ctx fiber.Ctx) error {
+func GetLdapSettings(c fiber.Ctx) error {
 	return nil
 }
 
@@ -56,7 +56,7 @@ func GetLdapSettings(ctx fiber.Ctx) error {
 // @Success 200 {object} LdapSettings "LDAP settings updated successfully"
 // @Failure 400 {object} ErrorResponse "Bad request or validation error"
 // @Router /admin/settings/ldap [put]
-func UpdateLdapSettings(ctx fiber.Ctx) error {
+func UpdateLdapSettings(c fiber.Ctx) error {
 	return nil
 }
 
@@ -69,7 +69,7 @@ func UpdateLdapSettings(ctx fiber.Ctx) error {
 // @Success 200 {object} SystemSettings "System settings retrieved successfully"
 // @Failure 400 {object} ErrorResponse "Bad request"
 // @Router /admin/settings/system [get]
-func GetSystemSettings(ctx fiber.Ctx) error {
+func GetSystemSettings(c fiber.Ctx) error {
 	return nil
 }
 
@@ -84,6 +84,6 @@ func GetSystemSettings(ctx fiber.Ctx) error {
 // @Success 200 {object} SystemSettings "System settings updated successfully"
 // @Failure 400 {object} ErrorResponse "Bad request or validation error"
 // @Router /admin/settings/system [put]
-func UpdateSystemSettings(ctx fiber.Ctx) error {
+func UpdateSystemSettings(c fiber.Ctx) error {
 	return nil
 }

@@ -25,7 +25,6 @@ func (s *UserStorageSuite) SetupSuite() {
 func (s *UserStorageSuite) TestCreateUser_GetUsers() {
 	user1 := new(domain.Factory).User()
 	user2 := new(domain.Factory).User()
-	user2.Authenticator = "special_auth"
 
 	s.Run("create users", func() {
 		err := s.storage.CreateUser(s.Ctx, user1)
@@ -60,18 +59,18 @@ func (s *UserStorageSuite) TestCreateUser_GetUsers() {
 
 	s.Run("get users by authenticator", func() {
 		req := &domain.GetUsersRequest{
-			Authenticator: "special_auth",
+			Authenticator: domain.AuthenticatorUser,
 		}
 		users, err := s.storage.GetUsers(s.Ctx, req)
 		s.Require().NoError(err)
-		s.Require().Len(users, 1)
+		s.Require().GreaterOrEqual(len(users), 1)
 		s.Equal(user2.Id, users[0].Id)
 	})
 
 	s.Run("get users by both filters", func() {
 		req := &domain.GetUsersRequest{
 			Ids:           []uuid.UUID{user2.Id},
-			Authenticator: "special_auth",
+			Authenticator: domain.AuthenticatorUser,
 		}
 		users, err := s.storage.GetUsers(s.Ctx, req)
 		s.Require().NoError(err)

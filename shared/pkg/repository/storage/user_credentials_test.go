@@ -48,11 +48,11 @@ func (s *UserCredentialsStorageSuite) TestCreateUserCredentials_GetUserCredentia
 	credentials2.Email = "special@example.com"
 
 	s.Run("create user credentials", func() {
-		id, err := s.storage.CreateUserCredentials(s.Ctx, *credentials1)
+		id, err := s.storage.CreateUserCredentials(s.Ctx, credentials1)
 		s.Require().NoError(err)
 		s.Equal(credentials1.Id, id)
 
-		id, err = s.storage.CreateUserCredentials(s.Ctx, *credentials2)
+		id, err = s.storage.CreateUserCredentials(s.Ctx, credentials2)
 		s.Require().NoError(err)
 		s.Equal(credentials2.Id, id)
 	})

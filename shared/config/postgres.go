@@ -30,3 +30,7 @@ func (s *Postgres) Dsn() string {
 		s.SslMode,
 	)
 }
+
+func (s *Postgres) Dialect() string {
+	return "postgres"
+}

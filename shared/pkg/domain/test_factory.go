@@ -28,7 +28,7 @@ func (s *Factory) License() *License {
 func (s *Factory) User() *User {
 	return &User{
 		Id:            uuid.New(),
-		Authenticator: gofakeit.Word(),
+		Authenticator: AuthenticatorUser,
 		Active:        gofakeit.Bool(),
 		CreatedAt:     time.Now(),
 	}

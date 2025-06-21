@@ -26,3 +26,7 @@ func (s *Clickhouse) Address() string {
 func (s *Clickhouse) Dsn() string {
 	return fmt.Sprintf("tcp://%s:%s@%s:%d/%s", s.Username, s.Password, s.Host, s.Port, s.Database)
 }
+
+func (s *Clickhouse) Dialect() string {
+	return "clickhouse"
+}

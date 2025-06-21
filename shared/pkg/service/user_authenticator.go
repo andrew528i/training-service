@@ -25,6 +25,10 @@ type userAuthenticatorService struct {
 	userCredentialsStorage domain.UserCredentialsStorage
 }
 
+func (s *userAuthenticatorService) Authenticator() string {
+	return domain.AuthenticatorUser
+}
+
 func (s *userAuthenticatorService) VerifyCredentials(ctx context.Context) error {
 	credentialsReq := &domain.GetUserCredentialsRequest{Username: s.username}
 	credentials, err := s.userCredentialsStorage.GetUserCredentials(ctx, credentialsReq)

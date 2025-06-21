@@ -28,14 +28,14 @@ type userCredentialsStorage struct {
 	cache *ttlcache.Cache[domain.CacheKey, domain.UserCredentials]
 }
 
-func (s *userCredentialsStorage) CreateUserCredentials(ctx context.Context, credentials domain.UserCredentials) (uuid.UUID, error) {
+func (s *userCredentialsStorage) CreateUserCredentials(ctx context.Context, credentials *domain.UserCredentials) (uuid.UUID, error) {
 	s.cache.DeleteAll()
 
 	if err := credentials.Validate(); err != nil {
 		return uuid.Nil, err
 	}
 
-	dto, err := toUserCredentialsDto(&credentials)
+	dto, err := toUserCredentialsDto(credentials)
 	if err != nil {
 		return uuid.Nil, err
 	}

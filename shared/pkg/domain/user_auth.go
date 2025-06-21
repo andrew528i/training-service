@@ -10,6 +10,17 @@ import (
 	"github.com/google/uuid"
 )
 
+func NewUserCredentials(ctx context.Context, userId uuid.UUID, username string, password string) (*UserCredentials, error) {
+	userCredentials := &UserCredentials{
+		UserId:   userId,
+		Username: username,
+	}
+	if err := userCredentials.SetPassword(ctx, password); err != nil {
+		return nil, err
+	}
+	return userCredentials, nil
+}
+
 type UserCredentials struct {
 	Id           uuid.UUID
 	UserId       uuid.UUID
@@ -105,12 +116,13 @@ func (s *GetUserCredentialsRequest) CacheKey() CacheKey {
 }
 
 type UserCredentialsStorage interface {
-	CreateUserCredentials(ctx context.Context, credentials UserCredentials) (uuid.UUID, error)
+	CreateUserCredentials(ctx context.Context, credentials *UserCredentials) (uuid.UUID, error)
 	GetUserCredentials(ctx context.Context, req *GetUserCredentialsRequest) (UserCredentials, error)
 	RotateOneTimeToken(ctx context.Context, req *GetUserCredentialsRequest) error
 }
 
 type UserAuthenticatorService interface {
+	Authenticator() string
 	VerifyCredentials(ctx context.Context) error
 	UserId(ctx context.Context) (uuid.UUID, error)
 }

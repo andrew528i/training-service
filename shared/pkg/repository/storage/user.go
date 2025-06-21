@@ -30,6 +30,10 @@ type userStorage struct {
 func (s *userStorage) CreateUser(ctx context.Context, user *domain.User) error {
 	s.cache.DeleteAll()
 
+	if err := user.Validate(); err != nil {
+		return err
+	}
+
 	dto, err := toUserDto(user)
 	if err != nil {
 		return err
@@ -50,6 +54,7 @@ func (s *userStorage) CreateUser(ctx context.Context, user *domain.User) error {
 
 func (s *userStorage) GetUsers(ctx context.Context, req *domain.GetUsersRequest) ([]*domain.User, error) {
 	s.cache.DeleteExpired()
+	req.Validate()
 
 	if cacheUsers := s.cache.Get(req.CacheKey()); cacheUsers != nil {
 		return cacheUsers.Value(), nil
@@ -66,7 +71,9 @@ func (s *userStorage) GetUsers(ctx context.Context, req *domain.GetUsersRequest)
 		query = query.Where(sq.Eq{"authenticator": req.Authenticator})
 	}
 
-	query = query.OrderBy("id")
+	query = query.OrderBy("id").
+		Limit(uint64(req.Limit)).
+		Offset(uint64(req.Offset))
 
 	sql, args, err := query.ToSql()
 	if err != nil {

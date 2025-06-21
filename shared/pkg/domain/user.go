@@ -4,6 +4,8 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/binary"
+	"fmt"
+	"slices"
 	"sort"
 	"time"
 
@@ -12,12 +14,20 @@ import (
 
 type CacheKey = [sha256.Size]byte
 
+type Authenticator = string
+
+const (
+	AuthenticatorUser   Authenticator = "user"
+	AuthenticatorClient               = "client"
+)
+
 type UserStorage interface {
 	CreateUser(ctx context.Context, user *User) error
 	GetUsers(ctx context.Context, req *GetUsersRequest) ([]*User, error)
 }
 
 type UserService interface {
+	CreateInitialUser(ctx context.Context) error
 	AuthenticateUser(ctx context.Context, authenticator UserAuthenticatorService) (*User, error)
 	IssueUserToken(ctx context.Context, user *User, lifetime time.Duration) (string, error)
 	VerifyUserToken(ctx context.Context, token string) (*User, error)
@@ -26,6 +36,14 @@ type UserService interface {
 type GetUsersRequest struct {
 	Ids           []uuid.UUID
 	Authenticator string
+	Limit         int
+	Offset        int
+}
+
+func (s *GetUsersRequest) Validate() {
+	if s.Limit == 0 {
+		s.Limit = 25
+	}
 }
 
 func (s *GetUsersRequest) CacheKey() CacheKey {
@@ -48,4 +66,17 @@ type User struct {
 	Authenticator string
 	Active        bool
 	CreatedAt     time.Time
+}
+
+func (s *User) Validate() error {
+	if s.Id == uuid.Nil {
+		s.Id = uuid.New()
+	}
+	if !slices.Contains([]string{AuthenticatorUser, AuthenticatorClient}, s.Authenticator) {
+		return fmt.Errorf("%w: invalid authenticator %s", ErrUserValidation, s.Authenticator)
+	}
+	if s.CreatedAt.IsZero() {
+		s.CreatedAt = time.Now()
+	}
+	return nil
 }
