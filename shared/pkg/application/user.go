@@ -8,10 +8,14 @@ import (
 )
 
 func NewUserAppService(
+	tokenLifetime time.Duration,
+	refreshTokenLifetime time.Duration,
 	userService domain.UserService,
 	userAuthenticatorServiceFactory domain.UserAuthenticatorServiceFactory,
 ) domain.UserAppService {
 	return &userAppService{
+		tokenLifetime:                   tokenLifetime,
+		refreshTokenLifetime:            refreshTokenLifetime,
 		userService:                     userService,
 		userAuthenticatorServiceFactory: userAuthenticatorServiceFactory,
 	}
@@ -30,11 +34,13 @@ func (s *userAppService) SignInUser(ctx context.Context, login string, password 
 	if err != nil {
 		return nil, err
 	}
+
 	userCredentials, err := userAuthenticator.UserCredentials(ctx)
 	token, err := s.userService.IssueUserToken(ctx, user, s.tokenLifetime)
 	if err != nil {
 		return nil, err
 	}
+
 	refreshToken, err := s.userService.IssueUserToken(ctx, user, s.refreshTokenLifetime)
 	if err != nil {
 		return nil, err

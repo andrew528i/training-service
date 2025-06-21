@@ -132,7 +132,7 @@ func (s *userService) VerifyUserToken(ctx context.Context, token string) (*domai
 		return nil, fmt.Errorf("%w: %w", domain.ErrUserVerifyToken, err)
 	}
 
-	if len(users) != 0 {
+	if len(users) != 1 {
 		return nil, fmt.Errorf("%w: expected one user: %v", domain.ErrUserVerifyToken, users)
 	}
 
