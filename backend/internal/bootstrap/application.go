@@ -106,10 +106,15 @@ func (s *Application) Initialize() error {
 	s.TemplateArchiveService = service.NewTemplateArchiveService(s.SettingsStorage)
 
 	// application service
-	s.UserAppService = application.NewUserAppService(s.UserService, s.UserAuthenticatorServiceFactory)
+	s.UserAppService = application.NewUserAppService(
+		s.Config.Service.TokenLifetime,
+		s.Config.Service.RefreshTokenLifetime,
+		s.UserService,
+		s.UserAuthenticatorServiceFactory,
+	)
 
 	// transport
-	s.RestServer = rest.New(s.UserAppService)
+	s.RestServer = rest.New(s.UserService, s.UserAppService)
 
 	s.Logger.Info().Msg("application initialized")
 

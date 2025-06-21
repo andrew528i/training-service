@@ -48,7 +48,10 @@ import (
 	"aft/shared/pkg/transport/rest"
 )
 
-func New(userAppService domain.UserAppService) *fiber.App {
+func New(
+	userService domain.UserService,
+	userAppService domain.UserAppService,
+) *fiber.App {
 	app := fiber.New()
 	app.Use(rest.LoggerMiddleware(shared.Logger))
 	app.Get("/docs/*", swagger.HandlerDefault)
@@ -61,8 +64,9 @@ func New(userAppService domain.UserAppService) *fiber.App {
 	user := newUserHandler(userAppService)
 	admin.Group("/user").
 		Post("sign-in", user.signInUser).
-		Post("token/verify", user.verifyUserToken).
-		Post("token/refresh", user.refreshUserToken).
+		Post("refresh", user.refreshUserToken).
+		Use(rest.AuthorizeMiddleware(userService)).
+		Post("verify", user.verifyUserToken).
 		Post("ldap", user.searchLdapUsers).
 		Get("", user.getUsers).
 		Get(":user_id", user.getUser).

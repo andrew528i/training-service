@@ -1,6 +1,8 @@
 package rest
 
 import (
+	"fmt"
+
 	"github.com/gofiber/fiber/v3"
 
 	sharedDomain "aft/shared/pkg/domain"
@@ -35,6 +37,8 @@ func (s *userHandler) signInUser(c fiber.Ctx) error {
 		return err
 	}
 
+	c.Set(fiber.HeaderAuthorization, "Bearer "+userSession.Token)
+
 	return c.JSON(UserSignInResponse{
 		User: &User{
 			Id:       userSession.User.Id,
@@ -56,7 +60,7 @@ func (s *userHandler) signInUser(c fiber.Ctx) error {
 // @Produce json
 // @Security BearerAuth
 // @Success 200 {object} User "Token is valid - returns authenticated user information"
-// @Router /api/v1/admin/user/token/verify [post]
+// @Router /api/v1/admin/user/verify [post]
 func (s *userHandler) verifyUserToken(c fiber.Ctx) error {
 	return nil
 }
@@ -70,7 +74,7 @@ func (s *userHandler) verifyUserToken(c fiber.Ctx) error {
 // @Param request body UserRefreshTokenRequest true "Valid refresh token to generate new tokens"
 // @Success 200 {object} UserSignInResponse "New tokens generated successfully"
 // @Failure 400 {object} ErrorResponse "Bad request - invalid input format or missing refresh token"
-// @Router /api/v1/admin/user/token/refresh [post]
+// @Router /api/v1/admin/user/refresh [post]
 func (s *userHandler) refreshUserToken(c fiber.Ctx) error {
 	return nil
 }
@@ -103,6 +107,8 @@ func (s *userHandler) searchLdapUsers(c fiber.Ctx) error {
 // @Failure 400 {object} ErrorResponse "Bad request - invalid pagination parameters (page/size out of range)"
 // @Router /api/v1/admin/user [get]
 func (s *userHandler) getUsers(c fiber.Ctx) error {
+	user := fiber.Locals[*sharedDomain.User](c, "user")
+	fmt.Println("user", user.Authenticator)
 	return nil
 }
 
