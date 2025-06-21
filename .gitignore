@@ -1,3 +1,4 @@
 .idea
 docker/postgres
 docker/clickhouse
+config.yaml
