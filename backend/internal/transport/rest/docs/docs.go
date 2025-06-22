@@ -756,50 +756,54 @@ const docTemplate = `{
                         }
                     }
                 }
-            },
-            "delete": {
+            }
+        },
+        "/api/v1/admin/template/{id}/archive": {
+            "post": {
                 "security": [
                     {
                         "BearerAuth": []
                     }
                 ],
-                "description": "Archive or unarchive a template. Archived templates are hidden from regular listings but can still be accessed by direct ID. This is a soft delete operation.",
-                "consumes": [
-                    "application/json"
-                ],
+                "description": "Archive a template by setting its archived timestamp",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
-                    "Admin - Template Management"
+                    "template"
                 ],
-                "summary": "Archive/unarchive template",
+                "summary": "Archive a template",
                 "parameters": [
                     {
                         "type": "string",
                         "format": "uuid",
-                        "description": "Template ID",
+                        "description": "Template UUID",
                         "name": "id",
                         "in": "path",
-                        "required": true
-                    },
-                    {
-                        "type": "boolean",
-                        "description": "Archive status - true to archive, false to unarchive",
-                        "name": "archived",
-                        "in": "query",
                         "required": true
                     }
                 ],
                 "responses": {
                     "200": {
-                        "description": "Template archive status updated successfully",
+                        "description": "Template archived successfully",
                         "schema": {
                             "$ref": "#/definitions/Template"
                         }
                     },
                     "400": {
-                        "description": "Bad request - invalid template ID or archive status parameter",
+                        "description": "Bad request - invalid UUID",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Template not found",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
                         "schema": {
                             "$ref": "#/definitions/ErrorResponse"
                         }
@@ -822,7 +826,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "Admin - User Management"
+                    "Admin - Client Management"
                 ],
                 "summary": "Get users list",
                 "parameters": [
@@ -873,7 +877,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "Admin - User Management"
+                    "Admin - Client Management"
                 ],
                 "summary": "Create new user",
                 "parameters": [
@@ -889,9 +893,9 @@ const docTemplate = `{
                 ],
                 "responses": {
                     "204": {
-                        "description": "User created successfully - returns created user information",
+                        "description": "Client created successfully - returns created user information",
                         "schema": {
-                            "$ref": "#/definitions/User"
+                            "$ref": "#/definitions/Client"
                         }
                     },
                     "400": {
@@ -918,7 +922,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "Admin - User Management"
+                    "Admin - Client Management"
                 ],
                 "summary": "Search LDAP users",
                 "parameters": [
@@ -958,7 +962,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "User Authentication"
+                    "Client Authentication"
                 ],
                 "summary": "Confirm password reset",
                 "parameters": [
@@ -995,7 +999,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "User Authentication"
+                    "Client Authentication"
                 ],
                 "summary": "Request password reset",
                 "parameters": [
@@ -1032,7 +1036,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "User Authentication"
+                    "Client Authentication"
                 ],
                 "summary": "Refresh JWT token",
                 "parameters": [
@@ -1072,12 +1076,12 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "User Authentication"
+                    "Client Authentication"
                 ],
-                "summary": "User sign-in",
+                "summary": "Client sign-in",
                 "parameters": [
                     {
-                        "description": "User credentials for authentication",
+                        "description": "Client credentials for authentication",
                         "name": "request",
                         "in": "body",
                         "required": true,
@@ -1117,14 +1121,14 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "User Authentication"
+                    "Client Authentication"
                 ],
                 "summary": "Verify JWT token",
                 "responses": {
                     "200": {
                         "description": "Token is valid - returns authenticated user information",
                         "schema": {
-                            "$ref": "#/definitions/User"
+                            "$ref": "#/definitions/Client"
                         }
                     }
                 }
@@ -1145,14 +1149,14 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "Admin - User Management"
+                    "Admin - Client Management"
                 ],
                 "summary": "Get user by ID",
                 "parameters": [
                     {
                         "type": "string",
                         "format": "uuid",
-                        "description": "User unique identifier",
+                        "description": "Client unique identifier",
                         "name": "user_id",
                         "in": "path",
                         "required": true
@@ -1160,9 +1164,9 @@ const docTemplate = `{
                 ],
                 "responses": {
                     "200": {
-                        "description": "User information retrieved successfully",
+                        "description": "Client information retrieved successfully",
                         "schema": {
-                            "$ref": "#/definitions/User"
+                            "$ref": "#/definitions/Client"
                         }
                     },
                     "400": {
@@ -1193,20 +1197,20 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "Admin - User Management"
+                    "Admin - Client Management"
                 ],
                 "summary": "Update user",
                 "parameters": [
                     {
                         "type": "string",
                         "format": "uuid",
-                        "description": "User unique identifier",
+                        "description": "Client unique identifier",
                         "name": "user_id",
                         "in": "path",
                         "required": true
                     },
                     {
-                        "description": "User fields to update (all fields optional)",
+                        "description": "Client fields to update (all fields optional)",
                         "name": "request",
                         "in": "body",
                         "required": true,
@@ -1217,9 +1221,9 @@ const docTemplate = `{
                 ],
                 "responses": {
                     "200": {
-                        "description": "User updated successfully - returns updated user information",
+                        "description": "Client updated successfully - returns updated user information",
                         "schema": {
-                            "$ref": "#/definitions/User"
+                            "$ref": "#/definitions/Client"
                         }
                     },
                     "400": {
@@ -1245,7 +1249,7 @@ const docTemplate = `{
         },
         "/api/v1/client/sign-in": {
             "post": {
-                "description": "Authenticate client applications (mobile apps, web clients, etc.) using external identifiers and return JWT tokens for API access. This endpoint is designed for programmatic access by client applications rather than human users.",
+                "description": "Authenticate a client using external ID and return session with tokens",
                 "consumes": [
                     "application/json"
                 ],
@@ -1253,12 +1257,12 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "Client Authentication"
+                    "client"
                 ],
-                "summary": "Client application sign-in",
+                "summary": "Client sign-in",
                 "parameters": [
                     {
-                        "description": "Client application credentials",
+                        "description": "Client sign-in credentials",
                         "name": "request",
                         "in": "body",
                         "required": true,
@@ -1269,13 +1273,19 @@ const docTemplate = `{
                 ],
                 "responses": {
                     "200": {
-                        "description": "Client authentication successful, returns external ID and access token",
+                        "description": "Client authenticated successfully",
                         "schema": {
-                            "$ref": "#/definitions/ClientSignInResponse"
+                            "$ref": "#/definitions/ClientSession"
                         }
                     },
                     "400": {
-                        "description": "Bad request - invalid external ID format or missing required fields",
+                        "description": "Bad request - invalid request body",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
                         "schema": {
                             "$ref": "#/definitions/ErrorResponse"
                         }
@@ -1414,6 +1424,35 @@ const docTemplate = `{
         }
     },
     "definitions": {
+        "Client": {
+            "type": "object",
+            "properties": {
+                "external_id": {
+                    "type": "string",
+                    "example": "client-123"
+                },
+                "id": {
+                    "type": "string",
+                    "example": "123e4567-e89b-12d3-a456-426614174000"
+                }
+            }
+        },
+        "ClientSession": {
+            "type": "object",
+            "properties": {
+                "client": {
+                    "$ref": "#/definitions/Client"
+                },
+                "refresh_token": {
+                    "type": "string",
+                    "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                },
+                "token": {
+                    "type": "string",
+                    "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                }
+            }
+        },
         "ClientSignInRequest": {
             "type": "object",
             "required": [
@@ -1422,20 +1461,7 @@ const docTemplate = `{
             "properties": {
                 "external_id": {
                     "type": "string",
-                    "example": "client_app_12345"
-                }
-            }
-        },
-        "ClientSignInResponse": {
-            "type": "object",
-            "properties": {
-                "external_id": {
-                    "type": "string",
-                    "example": "client_app_12345"
-                },
-                "token": {
-                    "type": "string",
-                    "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                    "example": "client-123"
                 }
             }
         },
@@ -1519,7 +1545,7 @@ const docTemplate = `{
                 },
                 "description": {
                     "type": "string",
-                    "example": "User john_doe created new template 'Phishing Training'"
+                    "example": "Client john_doe created new template 'Phishing Training'"
                 },
                 "entity": {
                     "type": "string",
@@ -1534,7 +1560,7 @@ const docTemplate = `{
                     "additionalProperties": {}
                 },
                 "user": {
-                    "$ref": "#/definitions/User"
+                    "$ref": "#/definitions/Client"
                 }
             }
         },
@@ -2174,7 +2200,7 @@ const docTemplate = `{
                 }
             }
         },
-        "User": {
+        "Client": {
             "type": "object",
             "properties": {
                 "active": {
@@ -2223,7 +2249,7 @@ const docTemplate = `{
                     "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
                 },
                 "user": {
-                    "$ref": "#/definitions/User"
+                    "$ref": "#/definitions/Client"
                 }
             }
         },
@@ -2253,7 +2279,7 @@ const docTemplate = `{
                 "users": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/User"
+                        "$ref": "#/definitions/Client"
                     }
                 }
             }

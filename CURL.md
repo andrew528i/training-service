@@ -1,4 +1,4 @@
-## Admin area
+## Admin Area
 
 ### User Sign In
 
@@ -40,4 +40,12 @@ curl -X PUT "http://localhost:8888/api/v1/admin/user/9893cc2e-b5d4-4d22-ada7-3fb
 
 ```bash
 curl -X POST "http://localhost:8888/api/v1/admin/user" -H "Content-Type: application/json" -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI5ODkzY2MyZS1iNWQ0LTRkMjItYWRhNy0zZmJmOTg4NGZiNzgiLCJleHAiOjE3NTA2MTEyMDgsImlhdCI6MTc1MDU4MjQwOH0.2KNVpkGbXLS8RDEV0WpxN6WRche9NB_-Y77ki0rZSnA" -d '{"username":"newuser123","password":"securepassword","email":"newuser@example.com"}'
+```
+
+---
+
+## Client Area
+
+```bash
+curl -X POST http:/localhost:8888/api/v1/client/sign-in -H "Content-Type: application/json" -d '{"external_id": "testing"}' | jq
 ```

@@ -48,23 +48,27 @@ type Application struct {
 	ClickhouseConnection driver.Conn
 
 	// repository
-	UserStorage            sharedDomain.UserStorage
-	UserCredentialsStorage sharedDomain.UserCredentialsStorage
-	LicenseStorage         sharedDomain.LicenseStorage
-	SettingsStorage        sharedDomain.SettingsStorage
-	TemplateStorage        domain.TemplateStorage
-	TrainingStorage        domain.TrainingStorage
+	UserStorage              sharedDomain.UserStorage
+	UserCredentialsStorage   sharedDomain.UserCredentialsStorage
+	LicenseStorage           sharedDomain.LicenseStorage
+	SettingsStorage          sharedDomain.SettingsStorage
+	TemplateStorage          domain.TemplateStorage
+	TrainingStorage          domain.TrainingStorage
+	ClientCredentialsStorage domain.ClientCredentialsStorage
 
 	// service
 	UserService            sharedDomain.UserService
+	ClientService          domain.ClientService
 	TemplateArchiveService domain.TemplateArchiveService
 
 	// application service
-	UserAppService sharedDomain.UserAppService
+	UserAppService   sharedDomain.UserAppService
+	ClientAppService domain.ClientAppService
 
 	// transport
-	RestServer                      *fiber.App
-	UserAuthenticatorServiceFactory sharedDomain.UserAuthenticatorServiceFactory
+	RestServer                        *fiber.App
+	UserAuthenticatorServiceFactory   sharedDomain.UserAuthenticatorServiceFactory
+	ClientAuthenticatorServiceFactory domain.ClientAuthenticatorServiceFactory
 
 	// new addition
 	TemplateAppService domain.TemplateAppService
@@ -100,6 +104,7 @@ func (s *Application) Initialize() error {
 	s.SettingsStorage = sharedStorage.NewSettingsStorage(s.PostgresConnection)
 	s.TemplateStorage = storage.NewTemplateStorage(s.PostgresConnection)
 	s.TrainingStorage = storage.NewTrainingStorage(s.PostgresConnection)
+	s.ClientCredentialsStorage = storage.NewClientCredentialsStorage(s.PostgresConnection)
 
 	// service
 	jwtSecret, err := s.Config.Service.JwtSecretBytes()
@@ -108,12 +113,18 @@ func (s *Application) Initialize() error {
 	}
 	s.UserService = sharedService.NewUserService(jwtSecret, s.UserStorage, s.UserCredentialsStorage)
 
+	s.ClientService = service.NewClientService(jwtSecret, s.ClientCredentialsStorage)
+
 	ldapAdapterFactory := sharedAdapter.NewLdapAdapterFactory(s.SettingsStorage)
 
 	s.UserAuthenticatorServiceFactory = sharedService.NewUserAuthenticatorServiceFactory(
 		s.UserCredentialsStorage,
 		s.SettingsStorage,
 		ldapAdapterFactory,
+	)
+	s.ClientAuthenticatorServiceFactory = service.NewClientAuthenticatorServiceFactory(
+		s.ClientCredentialsStorage,
+		s.UserStorage,
 	)
 	s.TemplateArchiveService = service.NewTemplateArchiveService(s.SettingsStorage)
 
@@ -128,13 +139,23 @@ func (s *Application) Initialize() error {
 		ldapAdapterFactory,
 	)
 
+	s.ClientAppService = internalApplication.NewClientAppService(
+		s.Config.Service.TokenLifetime,
+		s.Config.Service.RefreshTokenLifetime,
+		s.UserService,
+		s.ClientService,
+		s.UserStorage,
+		s.ClientCredentialsStorage,
+		s.ClientAuthenticatorServiceFactory,
+	)
+
 	s.TemplateAppService = internalApplication.NewTemplateAppService(
 		s.TemplateStorage,
 		s.TemplateArchiveService,
 	)
 
 	// transport
-	s.RestServer = rest.New(s.UserService, s.UserAppService, s.TemplateAppService)
+	s.RestServer = rest.New(s.UserService, s.UserAppService, s.TemplateAppService, s.ClientAppService)
 
 	s.Logger.Info().Msg("application initialized")
 

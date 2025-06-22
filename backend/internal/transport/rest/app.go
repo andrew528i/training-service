@@ -53,6 +53,7 @@ func New(
 	userService sharedDomain.UserService,
 	userAppService sharedDomain.UserAppService,
 	templateAppService domain.TemplateAppService,
+	clientAppService domain.ClientAppService,
 ) *fiber.App {
 	app := fiber.New()
 	app.Use(rest.LoggerMiddleware(shared.Logger))
@@ -86,6 +87,9 @@ func New(
 		Put(":template_id", template.updateTemplate).
 		Delete(":template_id", template.archiveTemplate)
 
+	clientHandler := NewClientHandler(clientAppService)
+	clientMiddleware := NewClientMiddleware(clientAppService)
+
 	license := admin.Group("license")
 	license.Post("", uploadLicense)
 	license.Get("", getLicenses)
@@ -107,14 +111,16 @@ func New(
 
 	// client routes
 	client := v1.Group("client")
-	client.Post("/sign-in", clientSignIn)
+	client.Post("/sign-in", clientHandler.clientSignIn)
 
 	training := v1.Group("training")
+	training.Use(clientMiddleware) // Protect training routes with client auth
 	training.Get("", getTrainings)
 	training.Post("", startTraining)
 	training.Put(":training_id", updateTraining)
 
 	clientAnalytics := v1.Group("analytics")
+	clientAnalytics.Use(clientMiddleware) // Protect analytics routes with client auth
 	clientAnalytics.Post("metrics", saveMetrics)
 
 	return app

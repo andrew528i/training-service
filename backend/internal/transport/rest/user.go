@@ -24,7 +24,7 @@ type userHandler struct {
 // @Tags User Authentication
 // @Accept json
 // @Produce json
-// @Param request body UserSignInRequest true "User credentials for authentication"
+// @Param request body UserSignInRequest true "Client credentials for authentication"
 // @Success 200 {object} UserSession "Authentication successful, returns user info and tokens"
 // @Failure 400 {object} ErrorResponse "Bad request - invalid input format or missing required fields"
 // @Router /api/v1/admin/user/sign-in [post]
@@ -54,7 +54,7 @@ func (s *userHandler) signInUser(c fiber.Ctx) error {
 // @Success 200 {object} User "Token is valid - returns authenticated user information"
 // @Router /api/v1/admin/user/verify [get]
 func (s *userHandler) verifyUserToken(c fiber.Ctx) error {
-	userSession := fiber.Locals[*sharedDomain.UserSession](c, "user")
+	userSession := sharedrest.GetUserSession(c)
 	return c.JSON(sharedrest.NewUser(userSession))
 }
 
@@ -146,8 +146,8 @@ func (s *userHandler) getUsers(c fiber.Ctx) error {
 // @Accept json
 // @Produce json
 // @Security BearerAuth
-// @Param user_id path string true "User unique identifier" format(uuid)
-// @Success 200 {object} User "User information retrieved successfully"
+// @Param user_id path string true "Client unique identifier" format(uuid)
+// @Success 200 {object} User "Client information retrieved successfully"
 // @Failure 400 {object} ErrorResponse "Bad request - invalid user ID format (must be valid UUID)"
 // @Failure 404 {object} ErrorResponse "Not found - user with specified ID does not exist"
 // @Router /api/v1/admin/user/{user_id} [get]
@@ -178,9 +178,9 @@ func (s *userHandler) getUser(c fiber.Ctx) error {
 // @Accept json
 // @Produce json
 // @Security BearerAuth
-// @Param user_id path string true "User unique identifier" format(uuid)
-// @Param request body UpdateUserRequest true "User fields to update (all fields optional)"
-// @Success 200 {object} User "User updated successfully - returns updated user information"
+// @Param user_id path string true "Client unique identifier" format(uuid)
+// @Param request body UpdateUserRequest true "Client fields to update (all fields optional)"
+// @Success 200 {object} User "Client updated successfully - returns updated user information"
 // @Failure 400 {object} ErrorResponse "Bad request - invalid user ID format or invalid field values"
 // @Failure 404 {object} ErrorResponse "Not found - user with specified ID does not exist"
 // @Failure 409 {object} ErrorResponse "Conflict - username or email already exists for another user"
@@ -223,7 +223,7 @@ func (s *userHandler) updateUser(c fiber.Ctx) error {
 // @Produce json
 // @Security BearerAuth
 // @Param request body CreateUserRequest true "New user information (username, email, password required)"
-// @Success 204 {object} User "User created successfully - returns created user information"
+// @Success 204 {object} User "Client created successfully - returns created user information"
 // @Failure 400 {object} ErrorResponse "Bad request - invalid input data or missing required fields"
 // @Router /api/v1/admin/user [post]
 func (s *userHandler) createUser(c fiber.Ctx) error {

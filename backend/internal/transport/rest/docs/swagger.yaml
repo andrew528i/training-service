@@ -1,21 +1,32 @@
 basePath: /
 definitions:
-  ClientSignInRequest:
+  Client:
     properties:
       external_id:
-        example: client_app_12345
+        example: client-123
         type: string
-    required:
-    - external_id
+      id:
+        example: 123e4567-e89b-12d3-a456-426614174000
+        type: string
     type: object
-  ClientSignInResponse:
+  ClientSession:
     properties:
-      external_id:
-        example: client_app_12345
+      client:
+        $ref: '#/definitions/Client'
+      refresh_token:
+        example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
         type: string
       token:
         example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
         type: string
+    type: object
+  ClientSignInRequest:
+    properties:
+      external_id:
+        example: client-123
+        type: string
+    required:
+    - external_id
     type: object
   ConfirmUserPasswordRequest:
     properties:
@@ -1105,40 +1116,6 @@ paths:
       tags:
       - Admin - Template Management
   /api/v1/admin/template/{id}:
-    delete:
-      consumes:
-      - application/json
-      description: Archive or unarchive a template. Archived templates are hidden
-        from regular listings but can still be accessed by direct ID. This is a soft
-        delete operation.
-      parameters:
-      - description: Template ID
-        format: uuid
-        in: path
-        name: id
-        required: true
-        type: string
-      - description: Archive status - true to archive, false to unarchive
-        in: query
-        name: archived
-        required: true
-        type: boolean
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: Template archive status updated successfully
-          schema:
-            $ref: '#/definitions/Template'
-        "400":
-          description: Bad request - invalid template ID or archive status parameter
-          schema:
-            $ref: '#/definitions/ErrorResponse'
-      security:
-      - BearerAuth: []
-      summary: Archive/unarchive template
-      tags:
-      - Admin - Template Management
     put:
       consumes:
       - application/json
@@ -1178,6 +1155,40 @@ paths:
       security:
       - BearerAuth: []
       summary: Update a template
+      tags:
+      - template
+  /api/v1/admin/template/{id}/archive:
+    post:
+      description: Archive a template by setting its archived timestamp
+      parameters:
+      - description: Template UUID
+        format: uuid
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Template archived successfully
+          schema:
+            $ref: '#/definitions/Template'
+        "400":
+          description: Bad request - invalid UUID
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Template not found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Archive a template
       tags:
       - template
   /api/v1/admin/template/upload:
@@ -1511,12 +1522,10 @@ paths:
     post:
       consumes:
       - application/json
-      description: Authenticate client applications (mobile apps, web clients, etc.)
-        using external identifiers and return JWT tokens for API access. This endpoint
-        is designed for programmatic access by client applications rather than human
-        users.
+      description: Authenticate a client using external ID and return session with
+        tokens
       parameters:
-      - description: Client application credentials
+      - description: Client sign-in credentials
         in: body
         name: request
         required: true
@@ -1526,18 +1535,20 @@ paths:
       - application/json
       responses:
         "200":
-          description: Client authentication successful, returns external ID and access
-            token
+          description: Client authenticated successfully
           schema:
-            $ref: '#/definitions/ClientSignInResponse'
+            $ref: '#/definitions/ClientSession'
         "400":
-          description: Bad request - invalid external ID format or missing required
-            fields
+          description: Bad request - invalid request body
           schema:
             $ref: '#/definitions/ErrorResponse'
-      summary: Client application sign-in
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      summary: Client sign-in
       tags:
-      - Client Authentication
+      - client
   /training:
     get:
       description: Retrieves a list of all training sessions

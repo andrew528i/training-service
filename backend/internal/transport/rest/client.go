@@ -2,18 +2,43 @@ package rest
 
 import (
 	"github.com/gofiber/fiber/v3"
+
+	"aft/backend/internal/domain"
 )
 
-// clientSignIn authenticates client applications and returns access tokens
-// @Summary Client application sign-in
-// @Description Authenticate client applications (mobile apps, web clients, etc.) using external identifiers and return JWT tokens for API access. This endpoint is designed for programmatic access by client applications rather than human users.
-// @Tags Client Authentication
+func NewClientHandler(clientAppService domain.ClientAppService) *clientHandler {
+	return &clientHandler{
+		clientAppService: clientAppService,
+	}
+}
+
+type clientHandler struct {
+	clientAppService domain.ClientAppService
+}
+
+// clientSignIn handles client authentication requests
+// @Summary Client sign-in
+// @Description Authenticate a client using external ID and return session with tokens
+// @Tags client
 // @Accept json
 // @Produce json
-// @Param request body ClientSignInRequest true "Client application credentials"
-// @Success 200 {object} ClientSignInResponse "Client authentication successful, returns external ID and access token"
-// @Failure 400 {object} ErrorResponse "Bad request - invalid external ID format or missing required fields"
+// @Param request body ClientSignInRequest true "Client sign-in credentials"
+// @Success 200 {object} ClientSession "Client authenticated successfully"
+// @Failure 400 {object} ErrorResponse "Bad request - invalid request body"
+// @Failure 500 {object} ErrorResponse "Internal server error"
 // @Router /api/v1/client/sign-in [post]
-func clientSignIn(c fiber.Ctx) error {
-	return nil
+func (s *clientHandler) clientSignIn(c fiber.Ctx) error {
+	var req ClientSignInRequest
+	if err := c.Bind().JSON(&req); err != nil {
+		return fiber.NewError(fiber.StatusBadRequest, err.Error())
+	}
+
+	clientSession, err := s.clientAppService.ClientSignIn(c.Context(), req.ToDomain())
+	if err != nil {
+		return fiber.NewError(fiber.StatusInternalServerError, err.Error())
+	}
+
+	c.Set(fiber.HeaderAuthorization, "Bearer "+clientSession.Token)
+
+	return c.JSON(NewClientSession(clientSession))
 }

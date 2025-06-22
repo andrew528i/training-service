@@ -8,6 +8,11 @@ import (
 	"aft/shared/pkg/domain"
 )
 
+const (
+	UserSessionKey = "user_session"
+	UserKey        = "user"
+)
+
 func AuthorizeMiddleware(userService domain.UserService) fiber.Handler {
 	return func(c fiber.Ctx) error {
 		token := strings.TrimPrefix(c.Get(fiber.HeaderAuthorization), "Bearer ")
@@ -18,7 +23,12 @@ func AuthorizeMiddleware(userService domain.UserService) fiber.Handler {
 		if err != nil {
 			return fiber.NewError(fiber.StatusUnauthorized, domain.ErrUserUnauthorized.Error())
 		}
-		c.Locals("user", userSession)
+		c.Locals(UserSessionKey, userSession)
+		c.Locals(UserKey, userSession.User)
 		return c.Next()
 	}
+}
+
+func GetUserSession(c fiber.Ctx) *domain.UserSession {
+	return fiber.Locals[*domain.UserSession](c, UserSessionKey)
 }

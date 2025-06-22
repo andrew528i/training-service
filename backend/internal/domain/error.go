@@ -7,4 +7,6 @@ var (
 	ErrNoTemplateArchiveFiles      = errors.New("no template archive files")
 
 	ErrTrainingValidate = errors.New("training validate")
+
+	ErrClientUnauthorized = errors.New("client unauthorized")
 )

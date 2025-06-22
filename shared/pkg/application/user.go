@@ -250,3 +250,7 @@ func (s *userAppService) SearchLdapUsers(ctx context.Context, req *domain.LdapSe
 	ldapAdapter := s.ldapAdapterFactory()
 	return ldapAdapter.SearchUsers(ctx, req)
 }
+
+func (s *userAppService) GetUserSession(ctx context.Context, token string) (*domain.UserSession, error) {
+	return s.userService.VerifyUserToken(ctx, token)
+}
