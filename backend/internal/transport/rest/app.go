@@ -42,15 +42,17 @@ import (
 	"github.com/Flussen/swagger-fiber-v3"
 	"github.com/gofiber/fiber/v3"
 
+	"aft/backend/internal/domain"
 	_ "aft/backend/internal/transport/rest/docs"
 	"aft/shared"
-	"aft/shared/pkg/domain"
+	sharedDomain "aft/shared/pkg/domain"
 	"aft/shared/pkg/transport/rest"
 )
 
 func New(
-	userService domain.UserService,
-	userAppService domain.UserAppService,
+	userService sharedDomain.UserService,
+	userAppService sharedDomain.UserAppService,
+	templateAppService domain.TemplateAppService,
 ) *fiber.App {
 	app := fiber.New()
 	app.Use(rest.LoggerMiddleware(shared.Logger))
@@ -76,11 +78,13 @@ func New(
 		Post("password/reset", user.resetUserPassword).
 		Post("password/confirm", user.confirmUserPassword)
 
-	template := admin.Group("template")
-	template.Post("", uploadTemplates)
-	template.Get("", getTemplates)
-	template.Put(":template_id", updateTemplate)
-	template.Delete(":template_id", archiveTemplate)
+	template := newTemplateHandler(templateAppService)
+	admin.Group("template").
+		Use(rest.AuthorizeMiddleware(userService)).
+		Post("upload", template.uploadTemplates).
+		Get("", template.getTemplates).
+		Put(":template_id", template.updateTemplate).
+		Delete(":template_id", template.archiveTemplate)
 
 	license := admin.Group("license")
 	license.Post("", uploadLicense)

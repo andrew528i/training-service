@@ -1,6 +1,20 @@
 package rest
 
-import "github.com/gofiber/fiber/v3"
+import (
+	"io"
+
+	"github.com/gofiber/fiber/v3"
+
+	"aft/backend/internal/domain"
+)
+
+func newTemplateHandler(templateAppService domain.TemplateAppService) *templateHandler {
+	return &templateHandler{templateAppService: templateAppService}
+}
+
+type templateHandler struct {
+	templateAppService domain.TemplateAppService
+}
 
 // uploadTemplates uploads multiple template bundles
 // @Summary Upload template bundles
@@ -9,12 +23,44 @@ import "github.com/gofiber/fiber/v3"
 // @Accept multipart/form-data
 // @Produce json
 // @Param files formData []file true "Array of zip files containing template bundles"
-// @Success 200 {array} Template "Templates uploaded and created successfully"
+// @Success 200 {object} TemplatesResponse "Templates uploaded and created successfully"
 // @Failure 400 {object} ErrorResponse "Bad request - invalid file format, missing files, or corrupted zip archives"
 // @Security BearerAuth
 // @Router /api/v1/admin/template/upload [post]
-func uploadTemplates(c fiber.Ctx) error {
-	return nil
+func (s *templateHandler) uploadTemplates(c fiber.Ctx) error {
+	form, err := c.MultipartForm()
+	if err != nil {
+		return fiber.NewError(fiber.StatusBadRequest, err.Error())
+	}
+
+	files := form.File["files"]
+	if len(files) == 0 {
+		return fiber.NewError(fiber.StatusBadRequest, domain.ErrNoTemplateArchiveFiles.Error())
+	}
+
+	var fileData [][]byte
+	for _, file := range files {
+		src, err := file.Open()
+		if err != nil {
+			return fiber.NewError(fiber.StatusBadRequest, err.Error())
+		}
+		defer src.Close()
+
+		data, err := io.ReadAll(src)
+		if err != nil {
+			return fiber.NewError(fiber.StatusBadRequest, err.Error())
+		}
+
+		fileData = append(fileData, data)
+	}
+
+	// Upload templates using service
+	templates, err := s.templateAppService.UploadTemplates(c.Context(), fileData)
+	if err != nil {
+		return fiber.NewError(fiber.StatusInternalServerError, err.Error())
+	}
+
+	return c.JSON(NewTemplatesResponse(templates))
 }
 
 // getTemplates retrieves a paginated list of templates
@@ -28,8 +74,13 @@ func uploadTemplates(c fiber.Ctx) error {
 // @Failure 400 {object} ErrorResponse "Bad request - invalid pagination parameters"
 // @Security BearerAuth
 // @Router /api/v1/admin/template [get]
-func getTemplates(c fiber.Ctx) error {
-	return nil
+func (s *templateHandler) getTemplates(c fiber.Ctx) error {
+	templates, err := s.templateAppService.GetTemplates(c.Context())
+	if err != nil {
+		return fiber.NewError(fiber.StatusInternalServerError, err.Error())
+	}
+
+	return c.JSON(NewTemplatesResponse(templates))
 }
 
 // updateTemplate updates an existing template
@@ -44,8 +95,8 @@ func getTemplates(c fiber.Ctx) error {
 // @Failure 400 {object} ErrorResponse "Bad request - invalid template ID, malformed request body, or validation errors"
 // @Security BearerAuth
 // @Router /api/v1/admin/template/{id} [put]
-func updateTemplate(c fiber.Ctx) error {
-	return nil
+func (s *templateHandler) updateTemplate(c fiber.Ctx) error {
+	return fiber.NewError(fiber.StatusNotImplemented, "not implemented yet")
 }
 
 // archiveTemplate archives or unarchives a template
@@ -60,6 +111,6 @@ func updateTemplate(c fiber.Ctx) error {
 // @Failure 400 {object} ErrorResponse "Bad request - invalid template ID or archive status parameter"
 // @Security BearerAuth
 // @Router /api/v1/admin/template/{id} [delete]
-func archiveTemplate(c fiber.Ctx) error {
-	return nil
+func (s *templateHandler) archiveTemplate(c fiber.Ctx) error {
+	return fiber.NewError(fiber.StatusNotImplemented, "not implemented yet")
 }

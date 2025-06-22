@@ -1,0 +1,47 @@
+package application
+
+import (
+	"context"
+
+	"aft/backend/internal/domain"
+)
+
+func NewTemplateAppService(
+	templateStorage domain.TemplateStorage,
+	templateArchiveService domain.TemplateArchiveService,
+) domain.TemplateAppService {
+	return &templateAppService{
+		templateStorage:        templateStorage,
+		templateArchiveService: templateArchiveService,
+	}
+}
+
+type templateAppService struct {
+	templateStorage        domain.TemplateStorage
+	templateArchiveService domain.TemplateArchiveService
+}
+
+func (s *templateAppService) UploadTemplates(ctx context.Context, files [][]byte) ([]*domain.Template, error) {
+	var templates []*domain.Template
+
+	for _, fileData := range files {
+		// Extract template from archive
+		template, err := s.templateArchiveService.ExtractArchive(ctx, fileData)
+		if err != nil {
+			return nil, err
+		}
+
+		// Save template to storage
+		if err := s.templateStorage.CreateTemplate(ctx, template); err != nil {
+			return nil, err
+		}
+
+		templates = append(templates, template)
+	}
+
+	return templates, nil
+}
+
+func (s *templateAppService) GetTemplates(ctx context.Context) ([]*domain.Template, error) {
+	return s.templateStorage.Templates(ctx)
+}

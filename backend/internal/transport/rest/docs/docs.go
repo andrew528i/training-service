@@ -681,10 +681,7 @@ const docTemplate = `{
                     "200": {
                         "description": "Templates uploaded and created successfully",
                         "schema": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/Template"
-                            }
+                            "$ref": "#/definitions/TemplatesResponse"
                         }
                     },
                     "400": {
@@ -1975,7 +1972,7 @@ const docTemplate = `{
         "Template": {
             "type": "object",
             "properties": {
-                "archived_at": {
+                "archived": {
                     "type": "boolean",
                     "example": false
                 },

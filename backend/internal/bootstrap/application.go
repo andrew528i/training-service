@@ -12,6 +12,7 @@ import (
 	"github.com/rs/zerolog"
 	"golang.org/x/sync/errgroup"
 
+	internalApplication "aft/backend/internal/application"
 	serviceConfig "aft/backend/internal/config"
 	"aft/backend/internal/domain"
 	"aft/backend/internal/repository/storage"
@@ -19,7 +20,7 @@ import (
 	"aft/backend/internal/transport/rest"
 	"aft/shared"
 	sharedConfig "aft/shared/config"
-	"aft/shared/pkg/application"
+	sharedApplication "aft/shared/pkg/application"
 	sharedDomain "aft/shared/pkg/domain"
 	sharedAdapter "aft/shared/pkg/repository/adapter"
 	sharedStorage "aft/shared/pkg/repository/storage"
@@ -64,6 +65,9 @@ type Application struct {
 	// transport
 	RestServer                      *fiber.App
 	UserAuthenticatorServiceFactory sharedDomain.UserAuthenticatorServiceFactory
+
+	// new addition
+	TemplateAppService domain.TemplateAppService
 }
 
 func (s *Application) Initialize() error {
@@ -114,7 +118,7 @@ func (s *Application) Initialize() error {
 	s.TemplateArchiveService = service.NewTemplateArchiveService(s.SettingsStorage)
 
 	// application service
-	s.UserAppService = application.NewUserAppService(
+	s.UserAppService = sharedApplication.NewUserAppService(
 		s.Config.Service.TokenLifetime,
 		s.Config.Service.RefreshTokenLifetime,
 		s.UserService,
@@ -124,8 +128,13 @@ func (s *Application) Initialize() error {
 		ldapAdapterFactory,
 	)
 
+	s.TemplateAppService = internalApplication.NewTemplateAppService(
+		s.TemplateStorage,
+		s.TemplateArchiveService,
+	)
+
 	// transport
-	s.RestServer = rest.New(s.UserService, s.UserAppService)
+	s.RestServer = rest.New(s.UserService, s.UserAppService, s.TemplateAppService)
 
 	s.Logger.Info().Msg("application initialized")
 

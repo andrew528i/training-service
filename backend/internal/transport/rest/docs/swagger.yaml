@@ -463,7 +463,7 @@ definitions:
     type: object
   Template:
     properties:
-      archived_at:
+      archived:
         example: false
         type: boolean
       content:
@@ -1196,9 +1196,7 @@ paths:
         "200":
           description: Templates uploaded and created successfully
           schema:
-            items:
-              $ref: '#/definitions/Template'
-            type: array
+            $ref: '#/definitions/TemplatesResponse'
         "400":
           description: Bad request - invalid file format, missing files, or corrupted
             zip archives

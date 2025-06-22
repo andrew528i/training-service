@@ -56,11 +56,12 @@ type TemplateArchiveService interface {
 	ExtractArchive(ctx context.Context, data []byte) (*Template, error)
 }
 
-type QueryTemplatesRequest struct {
-	Title string
-}
-
 type TemplateStorage interface {
 	CreateTemplate(ctx context.Context, template *Template) error
-	QueryTemplates(ctx context.Context) ([]*Template, error)
+	Templates(ctx context.Context) ([]*Template, error)
+}
+
+type TemplateAppService interface {
+	UploadTemplates(ctx context.Context, files [][]byte) ([]*Template, error)
+	GetTemplates(ctx context.Context) ([]*Template, error)
 }

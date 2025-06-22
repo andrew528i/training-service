@@ -2,6 +2,8 @@ package rest
 
 import (
 	"github.com/google/uuid"
+
+	"aft/backend/internal/domain"
 )
 
 // TemplateMetadata represents metadata information for a template
@@ -32,7 +34,7 @@ type Template struct {
 	Metadata   *TemplateMetadata   `json:"metadata" description:"Template metadata information"`
 	Content    *TemplateContent    `json:"content" description:"Template content and assets"`
 	Statistics *TemplateStatistics `json:"statistics" description:"Template usage statistics"`
-	Archived   bool                `json:"archived_at" example:"false" description:"Whether the template is archived"`
+	Archived   bool                `json:"archived" example:"false" description:"Whether the template is archived"`
 } // @name Template
 
 // UpdateTemplateRequest represents the request body for updating a template
@@ -44,5 +46,48 @@ type UpdateTemplateRequest struct {
 
 // TemplatesResponse represents the response containing a list of templates
 type TemplatesResponse struct {
-	Templates []Template `json:"templates" description:"List of templates"`
+	Templates []*Template `json:"templates" description:"List of templates"`
 } // @name TemplatesResponse
+
+func NewTemplate(domainTemplate *domain.Template) *Template {
+	template := &Template{
+		Id:       domainTemplate.Id,
+		Archived: domainTemplate.ArchivedAt != nil,
+	}
+
+	if domainTemplate.Metadata != nil {
+		template.Metadata = &TemplateMetadata{
+			Title:       domainTemplate.Metadata.Title,
+			SubTitle:    domainTemplate.Metadata.SubTitle,
+			Description: domainTemplate.Metadata.Description,
+			ButtonText:  domainTemplate.Metadata.ButtonText,
+		}
+	}
+
+	if domainTemplate.Content != nil {
+		template.Content = &TemplateContent{
+			ImageUrl:          domainTemplate.Content.ImageUrl,
+			ThumbnailImageUrl: domainTemplate.Content.ThumbnailImageUrl,
+			AndroidScreens:    domainTemplate.Content.AndroidScreens,
+			IosScreens:        domainTemplate.Content.IosScreens,
+		}
+	}
+
+	// TODO: Add statistics when available
+	template.Statistics = &TemplateStatistics{
+		StartedCount:   0,
+		CompletedCount: 0,
+	}
+
+	return template
+}
+
+func NewTemplatesResponse(domainTemplates []*domain.Template) *TemplatesResponse {
+	templates := make([]*Template, 0, len(domainTemplates))
+	for _, domainTemplate := range domainTemplates {
+		templates = append(templates, NewTemplate(domainTemplate))
+	}
+	return &TemplatesResponse{
+		Templates: templates,
+	}
+}

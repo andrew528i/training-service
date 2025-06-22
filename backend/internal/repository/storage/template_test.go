@@ -29,13 +29,13 @@ func (s *TemplateStorageSuite) TestCreateTemplate_QueryTemplates() {
 	})
 
 	s.Run("query templates", func() {
-		templates, err := s.storage.QueryTemplates(s.Ctx)
+		templates, err := s.storage.Templates(s.Ctx)
 		s.Require().NoError(err)
 		s.Require().Len(templates, 1)
 		s.Equal(template.Id, templates[0].Id)
 
 		s.Run("query cached templates", func() {
-			templates, err = s.storage.QueryTemplates(s.Ctx)
+			templates, err = s.storage.Templates(s.Ctx)
 			s.Require().NoError(err)
 			s.Require().Len(templates, 1)
 			s.Equal(template.Id, templates[0].Id)
