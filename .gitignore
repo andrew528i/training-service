@@ -1,4 +1,6 @@
 .idea
 docker/postgres
 docker/clickhouse
+docker/ldap
+docker/ldap-config
 config.yaml

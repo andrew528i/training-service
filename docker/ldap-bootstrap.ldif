@@ -1,0 +1,63 @@
+# Create organizational units
+dn: ou=users,dc=antiphishing,dc=local
+objectClass: organizationalUnit
+ou: users
+
+dn: ou=groups,dc=antiphishing,dc=local
+objectClass: organizationalUnit
+ou: groups
+
+# Create initial test user
+dn: cn=testuser,ou=users,dc=antiphishing,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+objectClass: shadowAccount
+cn: testuser
+sn: Test
+uid: testuser
+uidNumber: 1001
+gidNumber: 1001
+homeDirectory: /home/testuser
+loginShell: /bin/bash
+userPassword: {SSHA}testpass123
+mail: testuser@antiphishing.local
+
+# Create admin user
+dn: cn=admin,ou=users,dc=antiphishing,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+objectClass: shadowAccount
+cn: admin
+sn: Administrator
+uid: admin
+uidNumber: 1000
+gidNumber: 1000
+homeDirectory: /home/admin
+loginShell: /bin/bash
+userPassword: {SSHA}admin123
+mail: admin@antiphishing.local
+
+# Create john doe user for testing
+dn: cn=john.doe,ou=users,dc=antiphishing,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+objectClass: shadowAccount
+cn: john.doe
+sn: Doe
+givenName: John
+uid: john.doe
+uidNumber: 1002
+gidNumber: 1002
+homeDirectory: /home/john.doe
+loginShell: /bin/bash
+userPassword: {SSHA}password123
+mail: john.doe@antiphishing.local
+
+# Create users group
+dn: cn=users,ou=groups,dc=antiphishing,dc=local
+objectClass: posixGroup
+cn: users
+gidNumber: 1001
+memberUid: testuser
+memberUid: admin
+memberUid: john.doe 

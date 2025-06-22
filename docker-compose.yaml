@@ -19,3 +19,17 @@ services:
       - "59000:9000"
     volumes:
       - ./docker/clickhouse:/var/lib/clickhouse
+
+  ldap:
+    image: osixia/openldap:1.5.0
+    restart: always
+    env_file:
+      - ./docker/ldap.env
+    ports:
+      - "389:389"
+      - "636:636"
+    volumes:
+      - ./docker/ldap:/var/lib/ldap
+      - ./docker/ldap-config:/etc/ldap/slapd.d
+      - ./docker/ldap-bootstrap.ldif:/container/service/slapd/assets/config/bootstrap/ldif/50-bootstrap.ldif
+    command: --copy-service
