@@ -134,7 +134,7 @@ func (s *userHandler) getUsers(c fiber.Ctx) error {
 	if err != nil {
 		return fiber.NewError(fiber.StatusInternalServerError, err.Error())
 	}
-	return c.JSON(sharedrest.NewUsersResponse(users, pagination))
+	return c.JSON(sharedrest.NewUsersResponse(users, *pagination))
 }
 
 // getUser retrieves a specific user by ID
