@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/brianvoe/gofakeit"
 	"github.com/stretchr/testify/suite"
 
 	"aft/shared"
@@ -82,7 +83,7 @@ func (s *UserAuthenticatorSuite) TestPasswordAuthentication() {
 	savedCredentials, err := s.userCredentialsStorage.UserCredentials(s.Ctx, &domain.GetUserCredentialsRequest{Username: username})
 	s.Require().NoError(err)
 	s.Require().Len(savedCredentials, 1)
-	s.Equal("", savedCredentials[0].LdapDn, "LDAP DN should be empty for password authentication test")
+	s.Empty(savedCredentials[0].LdapDn)
 
 	authenticator := s.factory(username, password)
 	err = authenticator.VerifyCredentials(s.Ctx)
@@ -90,8 +91,8 @@ func (s *UserAuthenticatorSuite) TestPasswordAuthentication() {
 }
 
 func (s *UserAuthenticatorSuite) TestLdapAuthentication() {
-	username := "ldapuser"
-	password := "testpass"
+	username := gofakeit.Username()
+	password := gofakeit.Password(true, true, true, true, true, 16)
 
 	userDn := s.CreateLdapUser(username, password)
 
@@ -112,8 +113,8 @@ func (s *UserAuthenticatorSuite) TestLdapDisabled() {
 	err := s.settingsStorage.SetSystemSettings(s.Ctx, systemSettings)
 	s.Require().NoError(err)
 
-	username := "disableduser"
-	password := "testpass"
+	username := gofakeit.Username()
+	password := gofakeit.Password(true, true, true, true, true, 16)
 
 	credentials, err := domain.NewUserCredentials(s.Ctx, s.testUser.Id, username, password)
 	s.Require().NoError(err)

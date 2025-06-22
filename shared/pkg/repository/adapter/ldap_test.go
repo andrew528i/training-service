@@ -13,32 +13,35 @@ import (
 const (
 	ldapTestUsername    = "testuser"
 	ldapTestPassword    = "testpass"
-	ldapTestEmail       = "testuser@example.com"
-	ldapTestUserDn      = "uid=testuser,dc=example,dc=com"
 	ldapInvalidPassword = "invalidpass"
 )
 
 type LdapSuite struct {
 	shared.Suite[any]
-	adapter domain.LdapAdapter
+	adapter     domain.LdapAdapter
+	testUserDn  string
+	emailUserDn string
 }
 
 func (s *LdapSuite) SetupSuite() {
+	s.LdapEnabled = true
 	s.Suite.SetupSuite()
-	s.Suite.LdapEnabled = true
+
+	s.testUserDn = s.CreateLdapUser(ldapTestUsername, ldapTestPassword)
+	s.emailUserDn = s.CreateLdapUser("emailuser", ldapTestPassword)
 }
 
 func (s *LdapSuite) SetupTest() {
-	containerPort, err := s.Suite.LdapContainer.MappedPort(s.Ctx, "389")
+	containerPort, err := s.LdapContainer.MappedPort(s.Ctx, "389")
 	s.Require().NoError(err)
 
 	ldapSettings := &domain.LdapSettings{
 		Hostname: "localhost",
 		Port:     containerPort.Int(),
 		Ssl:      "none",
-		Domain:   s.Suite.LdapDomain,
-		Username: s.Suite.LdapUsername,
-		Password: s.Suite.LdapPassword,
+		Domain:   s.LdapDomain,
+		Username: s.LdapUsername,
+		Password: s.LdapPassword,
 	}
 	s.adapter = NewLdapAdapter(ldapSettings)
 }
@@ -57,19 +60,21 @@ func (s *LdapSuite) TestSearchUsers() {
 
 func (s *LdapSuite) TestSearchUsersByEmail() {
 	ctx := context.Background()
-	req := &domain.LdapSearchRequest{Login: ldapTestEmail}
+	// Search by email - the CreateLdapUser method creates email as username@domain
+	testEmail := "emailuser@" + s.LdapDomain
+	req := &domain.LdapSearchRequest{Login: testEmail}
 
 	users, err := s.adapter.SearchUsers(ctx, req)
 
 	s.Require().NoError(err)
 	s.Require().Len(users, 1)
-	s.Equal(ldapTestEmail, users[0].Email)
+	s.Equal(testEmail, users[0].Email)
 }
 
 func (s *LdapSuite) TestAuthenticateUser() {
 	ctx := context.Background()
 	req := &domain.LdapAuthenticateRequest{
-		LdapDn:   ldapTestUserDn,
+		LdapDn:   s.testUserDn,
 		Password: ldapTestPassword,
 	}
 
@@ -81,7 +86,7 @@ func (s *LdapSuite) TestAuthenticateUser() {
 func (s *LdapSuite) TestAuthenticateUserInvalidPassword() {
 	ctx := context.Background()
 	req := &domain.LdapAuthenticateRequest{
-		LdapDn:   ldapTestUserDn,
+		LdapDn:   s.testUserDn,
 		Password: ldapInvalidPassword,
 	}
 

@@ -34,11 +34,11 @@ func (s *LdapSettings) Url() string {
 }
 
 func (s *LdapSettings) BaseDn() string {
-	return fmt.Sprintf("dc=%s", s.Domain)
+	return fmt.Sprintf("dc=%s", strings.ReplaceAll(s.Domain, ".", ",dc="))
 }
 
 func (s *LdapSettings) BindDn() string {
-	return fmt.Sprintf("cn=%s,dc=%s", s.Username, s.Domain)
+	return fmt.Sprintf("cn=%s,dc=%s", s.Username, strings.ReplaceAll(s.Domain, ".", ",dc="))
 }
 
 func (s *LdapSettings) Validate() error {

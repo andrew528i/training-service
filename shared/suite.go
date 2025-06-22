@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/ClickHouse/clickhouse-go/v2/lib/driver"
+	"github.com/brianvoe/gofakeit"
 	"github.com/go-ldap/ldap/v3"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/pressly/goose/v3"
@@ -57,7 +58,7 @@ type Suite[S any] struct {
 	LdapUsername  string
 	LdapPassword  string
 	LdapConn      *ldap.Conn
-	LdapPort      string
+	LdapPort      int
 }
 
 func (s *Suite[S]) SetupSuite() {
@@ -69,7 +70,7 @@ func (s *Suite[S]) SetupSuite() {
 	// Initialize LDAP settings
 	s.LdapDomain = "example.com"
 	s.LdapUsername = "admin"
-	s.LdapPassword = "admin"
+	s.LdapPassword = gofakeit.Password(true, true, true, true, false, 12)
 
 	var err error
 	s.Config, err = config.Load[S]("", "")
@@ -264,10 +265,10 @@ func (s *Suite[S]) startLdap() {
 	// Get the mapped port and store it
 	containerPort, err := s.LdapContainer.MappedPort(s.Ctx, "389")
 	s.Require().NoError(err)
-	s.LdapPort = containerPort.Port()
+	s.LdapPort = containerPort.Int()
 
 	s.Logger.Info().
-		Str("port", s.LdapPort).
+		Int("port", s.LdapPort).
 		Msg("ldap up")
 
 	// Set up LDAP connection
@@ -275,7 +276,7 @@ func (s *Suite[S]) startLdap() {
 }
 
 func (s *Suite[S]) setupLdapConnection() {
-	ldapUrl := fmt.Sprintf("ldap://localhost:%s", s.LdapPort)
+	ldapUrl := fmt.Sprintf("ldap://localhost:%d", s.LdapPort)
 	var err error
 	s.LdapConn, err = ldap.DialURL(ldapUrl)
 	s.Require().NoError(err)
