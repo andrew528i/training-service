@@ -56,6 +56,12 @@ type SearchLdapUsersRequest struct {
 	Login string `json:"login" example:"john" description:"Login pattern to search for in LDAP" validate:"required"`
 } // @name SearchLdapUsersRequest
 
+func (r *SearchLdapUsersRequest) ToDomain() *domain.LdapSearchRequest {
+	return &domain.LdapSearchRequest{
+		Login: r.Login,
+	}
+}
+
 // LdapUser represents a user found in LDAP directory
 type LdapUser struct {
 	Username string `json:"username" example:"john_doe" description:"LDAP username"`
@@ -63,10 +69,28 @@ type LdapUser struct {
 	LdapDn   string `json:"ldap_dn" example:"cn=john.doe,ou=users,dc=example,dc=com" description:"LDAP Distinguished Name"`
 } // @name LdapUser
 
+func NewLdapUser(domainUser *domain.LdapUser) *LdapUser {
+	return &LdapUser{
+		Username: domainUser.Username,
+		Email:    domainUser.Email,
+		LdapDn:   domainUser.LdapDn,
+	}
+}
+
 // SearchLdapUsersResponse represents the response for LDAP user search
 type SearchLdapUsersResponse struct {
 	Users []*LdapUser `json:"users" description:"List of LDAP users found"`
 } // @name SearchLdapUsersResponse
+
+func NewSearchLdapUsersResponse(domainUsers []*domain.LdapUser) *SearchLdapUsersResponse {
+	users := make([]*LdapUser, 0, len(domainUsers))
+	for _, domainUser := range domainUsers {
+		users = append(users, NewLdapUser(domainUser))
+	}
+	return &SearchLdapUsersResponse{
+		Users: users,
+	}
+}
 
 // UpdateUserRequest represents the request body for updating a user
 type UpdateUserRequest struct {

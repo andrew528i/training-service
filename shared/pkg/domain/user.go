@@ -47,6 +47,7 @@ type UserAppService interface {
 	Users(ctx context.Context, req *GetUsersRequest) ([]*UserSession, error)
 	UpdateUser(ctx context.Context, req *UpdateUserRequest) (*UserSession, error)
 	CreateUser(ctx context.Context, req *CreateUserRequest) (*UserSession, error)
+	SearchLdapUsers(ctx context.Context, req *LdapSearchRequest) ([]*LdapUser, error)
 }
 
 type GetUsersRequest struct {

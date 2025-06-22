@@ -16,6 +16,7 @@ func NewUserAppService(
 	userAuthenticatorServiceFactory domain.UserAuthenticatorServiceFactory,
 	userStorage domain.UserStorage,
 	userCredentialsStorage domain.UserCredentialsStorage,
+	ldapAdapterFactory domain.LdapAdapterFactory,
 ) domain.UserAppService {
 	return &userAppService{
 		tokenLifetime:                   tokenLifetime,
@@ -24,6 +25,7 @@ func NewUserAppService(
 		userAuthenticatorServiceFactory: userAuthenticatorServiceFactory,
 		userStorage:                     userStorage,
 		userCredentialsStorage:          userCredentialsStorage,
+		ldapAdapterFactory:              ldapAdapterFactory,
 	}
 }
 
@@ -34,6 +36,7 @@ type userAppService struct {
 	userAuthenticatorServiceFactory domain.UserAuthenticatorServiceFactory
 	userStorage                     domain.UserStorage
 	userCredentialsStorage          domain.UserCredentialsStorage
+	ldapAdapterFactory              domain.LdapAdapterFactory
 }
 
 func (s *userAppService) SignInUser(ctx context.Context, login string, password string) (*domain.UserSession, error) {
@@ -241,4 +244,9 @@ func (s *userAppService) CreateUser(ctx context.Context, req *domain.CreateUserR
 		User:            user,
 		UserCredentials: credentials,
 	}, nil
+}
+
+func (s *userAppService) SearchLdapUsers(ctx context.Context, req *domain.LdapSearchRequest) ([]*domain.LdapUser, error) {
+	ldapAdapter := s.ldapAdapterFactory()
+	return ldapAdapter.SearchUsers(ctx, req)
 }

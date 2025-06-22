@@ -21,6 +21,7 @@ import (
 	sharedConfig "aft/shared/config"
 	"aft/shared/pkg/application"
 	sharedDomain "aft/shared/pkg/domain"
+	sharedAdapter "aft/shared/pkg/repository/adapter"
 	sharedStorage "aft/shared/pkg/repository/storage"
 	sharedService "aft/shared/pkg/service"
 )
@@ -102,7 +103,14 @@ func (s *Application) Initialize() error {
 		return err
 	}
 	s.UserService = sharedService.NewUserService(jwtSecret, s.UserStorage, s.UserCredentialsStorage)
-	s.UserAuthenticatorServiceFactory = sharedService.NewUserAuthenticatorServiceFactory(s.UserCredentialsStorage)
+
+	ldapAdapterFactory := sharedAdapter.NewLdapAdapterFactory(s.SettingsStorage)
+
+	s.UserAuthenticatorServiceFactory = sharedService.NewUserAuthenticatorServiceFactory(
+		s.UserCredentialsStorage,
+		s.SettingsStorage,
+		ldapAdapterFactory,
+	)
 	s.TemplateArchiveService = service.NewTemplateArchiveService(s.SettingsStorage)
 
 	// application service
@@ -113,6 +121,7 @@ func (s *Application) Initialize() error {
 		s.UserAuthenticatorServiceFactory,
 		s.UserStorage,
 		s.UserCredentialsStorage,
+		ldapAdapterFactory,
 	)
 
 	// transport

@@ -97,7 +97,21 @@ func (s *userHandler) refreshUserToken(c fiber.Ctx) error {
 // @Failure 400 {object} ErrorResponse "Bad request - invalid search criteria or missing required fields"
 // @Router /api/v1/admin/user/ldap [post]
 func (s *userHandler) searchLdapUsers(c fiber.Ctx) error {
-	return nil
+	var req SearchLdapUsersRequest
+	if err := c.Bind().JSON(&req); err != nil {
+		return fiber.NewError(fiber.StatusBadRequest, err.Error())
+	}
+
+	ldapUsers, err := s.userAppService.SearchLdapUsers(c.Context(), req.ToDomain())
+	if err != nil {
+		status := fiber.StatusInternalServerError
+		if errors.Is(err, sharedDomain.ErrLdapValidation) {
+			status = fiber.StatusBadRequest
+		}
+		return fiber.NewError(status, err.Error())
+	}
+
+	return c.JSON(sharedrest.NewSearchLdapUsersResponse(ldapUsers))
 }
 
 // getUsers retrieves a paginated list of users
