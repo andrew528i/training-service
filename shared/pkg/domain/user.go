@@ -46,6 +46,7 @@ type UserAppService interface {
 	RefreshUserToken(ctx context.Context, refreshToken string) (*UserSession, error)
 	Users(ctx context.Context, req *GetUsersRequest) ([]*UserSession, error)
 	UpdateUser(ctx context.Context, req *UpdateUserRequest) (*UserSession, error)
+	CreateUser(ctx context.Context, req *CreateUserRequest) (*UserSession, error)
 }
 
 type GetUsersRequest struct {
@@ -83,6 +84,13 @@ type UpdateUserRequest struct {
 	LdapDn   *string
 	Email    *string
 	Password *string
+}
+
+type CreateUserRequest struct {
+	Username string
+	Password string
+	Email    string
+	LdapDn   *string
 }
 
 type User struct {

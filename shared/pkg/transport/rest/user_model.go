@@ -85,6 +85,15 @@ type CreateUserRequest struct {
 	Password string  `json:"password" example:"password123" description:"Password for the new user" validate:"required"`
 } // @name CreateUserRequest
 
+func (r *CreateUserRequest) ToDomain() *domain.CreateUserRequest {
+	return &domain.CreateUserRequest{
+		Username: r.Username,
+		Password: r.Password,
+		Email:    r.Email,
+		LdapDn:   r.LdapDn,
+	}
+}
+
 // ResetUserPasswordRequest represents request body to request password reset
 type ResetUserPasswordRequest struct {
 	Email string `json:"email" example:"john.doe@example.com" description:"Email address of the user requesting password reset" validate:"required"`

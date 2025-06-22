@@ -191,10 +191,11 @@ func (s *userHandler) updateUser(c fiber.Ctx) error {
 		Password: req.Password,
 	})
 	if err != nil {
+		status := fiber.StatusInternalServerError
 		if errors.Is(err, sharedDomain.ErrUserNotFound) {
-			return fiber.NewError(fiber.StatusNotFound, err.Error())
+			status = fiber.StatusNotFound
 		}
-		return fiber.NewError(fiber.StatusInternalServerError, err.Error())
+		return fiber.NewError(status, err.Error())
 	}
 
 	return c.JSON(sharedrest.NewUser(userSession))
@@ -212,7 +213,17 @@ func (s *userHandler) updateUser(c fiber.Ctx) error {
 // @Failure 400 {object} ErrorResponse "Bad request - invalid input data or missing required fields"
 // @Router /api/v1/admin/user [post]
 func (s *userHandler) createUser(c fiber.Ctx) error {
-	return nil
+	var req CreateUserRequest
+	if err := c.Bind().JSON(&req); err != nil {
+		return fiber.NewError(fiber.StatusBadRequest, err.Error())
+	}
+
+	userSession, err := s.userAppService.CreateUser(c.Context(), req.ToDomain())
+	if err != nil {
+		return fiber.NewError(fiber.StatusInternalServerError, err.Error())
+	}
+
+	return c.Status(fiber.StatusCreated).JSON(sharedrest.NewUser(userSession))
 }
 
 // resetUserPassword initiates a password reset process

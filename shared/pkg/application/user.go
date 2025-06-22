@@ -195,3 +195,50 @@ func (s *userAppService) UpdateUser(ctx context.Context, req *domain.UpdateUserR
 		UserCredentials: credentials,
 	}, nil
 }
+
+func (s *userAppService) CreateUser(ctx context.Context, req *domain.CreateUserRequest) (*domain.UserSession, error) {
+	// Create new user
+	user := &domain.User{
+		Authenticator: domain.AuthenticatorUser,
+		Active:        true,
+	}
+	if err := user.Validate(); err != nil {
+		return nil, err
+	}
+
+	// Create user credentials
+	credentials := &domain.UserCredentials{
+		UserId:   user.Id,
+		Username: req.Username,
+		Email:    req.Email,
+	}
+
+	if req.LdapDn != nil {
+		credentials.LdapDn = *req.LdapDn
+	}
+
+	// Set password if no LDAP DN provided
+	if req.LdapDn == nil || *req.LdapDn == "" {
+		if err := credentials.SetPassword(ctx, req.Password); err != nil {
+			return nil, err
+		}
+	}
+
+	if err := credentials.Validate(); err != nil {
+		return nil, err
+	}
+
+	// Save to storage
+	if err := s.userStorage.CreateUser(ctx, user); err != nil {
+		return nil, err
+	}
+
+	if err := s.userCredentialsStorage.CreateUserCredentials(ctx, credentials); err != nil {
+		return nil, err
+	}
+
+	return &domain.UserSession{
+		User:            user,
+		UserCredentials: credentials,
+	}, nil
+}
