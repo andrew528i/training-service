@@ -117,18 +117,28 @@ func (s *templateHandler) updateTemplate(c fiber.Ctx) error {
 	return c.JSON(NewTemplate(updatedTemplate))
 }
 
-// archiveTemplate archives or unarchives a template
-// @Summary Archive/unarchive template
-// @Description Archive or unarchive a template. Archived templates are hidden from regular listings but can still be accessed by direct ID. This is a soft delete operation.
-// @Tags Admin - Template Management
-// @Accept json
+// archiveTemplate handles template archive requests
+// @Summary Archive a template
+// @Description Archive a template by setting its archived timestamp
+// @Tags template
 // @Produce json
-// @Param id path string true "Template ID" format(uuid)
-// @Param archived query bool true "Archive status - true to archive, false to unarchive"
-// @Success 200 {object} Template "Template archive status updated successfully"
-// @Failure 400 {object} ErrorResponse "Bad request - invalid template ID or archive status parameter"
+// @Param id path string true "Template UUID" format(uuid)
+// @Success 200 {object} Template "Template archived successfully"
+// @Failure 400 {object} ErrorResponse "Bad request - invalid UUID"
+// @Failure 404 {object} ErrorResponse "Template not found"
+// @Failure 500 {object} ErrorResponse "Internal server error"
 // @Security BearerAuth
-// @Router /api/v1/admin/template/{id} [delete]
+// @Router /api/v1/admin/template/{id}/archive [post]
 func (s *templateHandler) archiveTemplate(c fiber.Ctx) error {
-	return fiber.NewError(fiber.StatusNotImplemented, "not implemented yet")
+	id, err := uuid.Parse(c.Params("id"))
+	if err != nil {
+		return fiber.NewError(fiber.StatusBadRequest, err.Error())
+	}
+
+	archivedTemplate, err := s.templateAppService.ArchiveTemplate(c.Context(), id)
+	if err != nil {
+		return fiber.NewError(fiber.StatusInternalServerError, err.Error())
+	}
+
+	return c.JSON(NewTemplate(archivedTemplate))
 }

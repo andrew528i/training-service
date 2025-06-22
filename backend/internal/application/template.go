@@ -2,8 +2,11 @@ package application
 
 import (
 	"context"
+	"time"
 
 	"aft/backend/internal/domain"
+
+	"github.com/google/uuid"
 )
 
 func NewTemplateAppService(
@@ -45,5 +48,14 @@ func (s *templateAppService) GetTemplates(ctx context.Context) ([]*domain.Templa
 }
 
 func (s *templateAppService) UpdateTemplate(ctx context.Context, req *domain.UpdateTemplateRequest) (*domain.Template, error) {
+	return s.templateStorage.UpdateTemplate(ctx, req)
+}
+
+func (s *templateAppService) ArchiveTemplate(ctx context.Context, id uuid.UUID) (*domain.Template, error) {
+	now := time.Now()
+	req := &domain.UpdateTemplateRequest{
+		Id:         id,
+		ArchivedAt: &now,
+	}
 	return s.templateStorage.UpdateTemplate(ctx, req)
 }
