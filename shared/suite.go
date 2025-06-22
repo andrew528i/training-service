@@ -1,17 +1,19 @@
 package shared
 
 import (
+	"context"
 	"database/sql"
+	"fmt"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/ClickHouse/clickhouse-go/v2/lib/driver"
+	"github.com/go-ldap/ldap/v3"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/pressly/goose/v3"
 	"github.com/rs/zerolog"
 	"github.com/stretchr/testify/suite"
-	"golang.org/x/net/context"
-
-	"github.com/pressly/goose/v3"
 	"github.com/testcontainers/testcontainers-go"
 	"github.com/testcontainers/testcontainers-go/modules/postgres"
 	"github.com/testcontainers/testcontainers-go/wait"
@@ -29,6 +31,8 @@ const (
 	clickhouseUsername = "default"
 	clickhousePassword = "clickhouse"
 	clickhouseDatabase = "default"
+
+	ldapImage = "osixia/openldap:1.5.0"
 )
 
 type Suite[S any] struct {
@@ -46,6 +50,14 @@ type Suite[S any] struct {
 	ClickhouseEnabled   bool
 	ClickhouseContainer testcontainers.Container
 	ClickhouseConn      driver.Conn
+
+	LdapEnabled   bool
+	LdapContainer testcontainers.Container
+	LdapDomain    string
+	LdapUsername  string
+	LdapPassword  string
+	LdapConn      *ldap.Conn
+	LdapPort      string
 }
 
 func (s *Suite[S]) SetupSuite() {
@@ -53,6 +65,11 @@ func (s *Suite[S]) SetupSuite() {
 
 	s.Ctx = Logger.WithContext(s.Ctx)
 	s.Logger = Logger
+
+	// Initialize LDAP settings
+	s.LdapDomain = "example.com"
+	s.LdapUsername = "admin"
+	s.LdapPassword = "admin"
 
 	var err error
 	s.Config, err = config.Load[S]("", "")
@@ -67,6 +84,10 @@ func (s *Suite[S]) SetupSuite() {
 	if s.ClickhouseEnabled {
 		s.startClickhouse()
 		s.migrateClickhouse()
+	}
+
+	if s.LdapEnabled {
+		s.startLdap()
 	}
 }
 
@@ -203,14 +224,102 @@ func (s *Suite[S]) migrateClickhouse() {
 	s.NoError(goose.Up(clickhouseNativeConn, clickhouseMigrationDir))
 }
 
+func (s *Suite[S]) startLdap() {
+	s.NoError(os.Setenv("TESTCONTAINERS_RYUK_DISABLED", "true"))
+
+	var err error
+	containerRequest := testcontainers.ContainerRequest{
+		Image:        ldapImage,
+		ExposedPorts: []string{"389/tcp", "636/tcp"},
+		Env: map[string]string{
+			"LDAP_ORGANISATION":          "Example Organization",
+			"LDAP_DOMAIN":                s.LdapDomain,
+			"LDAP_ADMIN_PASSWORD":        s.LdapPassword,
+			"LDAP_CONFIG_PASSWORD":       s.LdapPassword,
+			"LDAP_READONLY_USER":         "false",
+			"LDAP_RFC2307BIS_SCHEMA":     "false",
+			"LDAP_BACKEND":               "mdb",
+			"LDAP_TLS":                   "true",
+			"LDAP_TLS_CRT_FILENAME":      "ldap.crt",
+			"LDAP_TLS_KEY_FILENAME":      "ldap.key",
+			"LDAP_TLS_DH_PARAM_FILENAME": "dhparam.pem",
+			"LDAP_TLS_CA_CRT_FILENAME":   "ca.crt",
+			"LDAP_TLS_ENFORCE":           "false",
+			"LDAP_TLS_CIPHER_SUITE":      "SECURE256:-VERS-SSL3.0",
+			"LDAP_TLS_VERIFY_CLIENT":     "demand",
+			"LDAP_REPLICATION":           "false",
+		},
+		WaitingFor: wait.ForLog("slapd starting").WithStartupTimeout(30 * time.Second),
+	}
+
+	s.LdapContainer, err = testcontainers.GenericContainer(
+		s.Ctx,
+		testcontainers.GenericContainerRequest{
+			ContainerRequest: containerRequest,
+			Started:          true,
+		},
+	)
+	s.Require().NoError(err)
+
+	// Get the mapped port and store it
+	containerPort, err := s.LdapContainer.MappedPort(s.Ctx, "389")
+	s.Require().NoError(err)
+	s.LdapPort = containerPort.Port()
+
+	s.Logger.Info().
+		Str("port", s.LdapPort).
+		Msg("ldap up")
+
+	// Set up LDAP connection
+	s.setupLdapConnection()
+}
+
+func (s *Suite[S]) setupLdapConnection() {
+	ldapUrl := fmt.Sprintf("ldap://localhost:%s", s.LdapPort)
+	var err error
+	s.LdapConn, err = ldap.DialURL(ldapUrl)
+	s.Require().NoError(err)
+
+	// Bind as admin
+	adminDn := fmt.Sprintf("cn=%s,dc=%s", s.LdapUsername, strings.ReplaceAll(s.LdapDomain, ".", ",dc="))
+	err = s.LdapConn.Bind(adminDn, s.LdapPassword)
+	s.Require().NoError(err)
+}
+
+func (s *Suite[S]) CreateLdapUser(username, password string) string {
+	baseDn := fmt.Sprintf("dc=%s", strings.ReplaceAll(s.LdapDomain, ".", ",dc="))
+	userDn := fmt.Sprintf("uid=%s,%s", username, baseDn)
+
+	addReq := ldap.NewAddRequest(userDn, nil)
+	addReq.Attribute("objectClass", []string{"inetOrgPerson"})
+	addReq.Attribute("uid", []string{username})
+	addReq.Attribute("cn", []string{username})
+	addReq.Attribute("sn", []string{"TestUser"})
+	addReq.Attribute("mail", []string{username + "@" + s.LdapDomain})
+	addReq.Attribute("userPassword", []string{password})
+
+	err := s.LdapConn.Add(addReq)
+	s.Require().NoError(err)
+
+	return userDn
+}
+
 func (s *Suite[S]) TearDownSuite() {
 	if s.PostgresContainer != nil {
-		s.Require().NoError(s.PostgresContainer.Terminate(s.Ctx))
+		s.NoError(s.PostgresContainer.Terminate(s.Ctx))
 	}
+
 	if s.ClickhouseContainer != nil {
-		s.Require().NoError(s.ClickhouseContainer.Terminate(s.Ctx))
+		s.NoError(s.ClickhouseContainer.Terminate(s.Ctx))
 	}
-	if s.Cancel != nil {
-		s.Cancel()
+
+	if s.LdapContainer != nil {
+		s.NoError(s.LdapContainer.Terminate(s.Ctx))
 	}
+
+	if s.LdapConn != nil {
+		s.LdapConn.Close()
+	}
+
+	s.Cancel()
 }

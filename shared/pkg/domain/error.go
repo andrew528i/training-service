@@ -15,4 +15,9 @@ var (
 	ErrUserCredentialsVerify      = errors.New("user credentials verify")
 
 	ErrSettingsValidation = errors.New("settings validation")
+
+	ErrLdapValidation     = errors.New("ldap validation")
+	ErrLdapConnection     = errors.New("ldap connection")
+	ErrLdapAuthentication = errors.New("ldap authentication")
+	ErrLdapSearch         = errors.New("ldap search")
 )

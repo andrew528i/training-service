@@ -74,3 +74,25 @@ func (s *Factory) SystemSettings() *SystemSettings {
 		StaticVolumePath: "/var/lib/" + gofakeit.Word(),
 	}
 }
+
+func (s *Factory) LdapUser() *LdapUser {
+	return &LdapUser{
+		Id:       gofakeit.UUID(),
+		Username: gofakeit.Username(),
+		Email:    gofakeit.Email(),
+		LdapDn:   "uid=" + gofakeit.Username() + ",dc=" + gofakeit.DomainName(),
+	}
+}
+
+func (s *Factory) LdapSearchRequest() *LdapSearchRequest {
+	return &LdapSearchRequest{
+		Login: gofakeit.Username(),
+	}
+}
+
+func (s *Factory) LdapAuthenticateRequest() *LdapAuthenticateRequest {
+	return &LdapAuthenticateRequest{
+		LdapDn:   "uid=" + gofakeit.Username() + ",dc=" + gofakeit.DomainName(),
+		Password: gofakeit.Password(true, true, true, true, false, 12),
+	}
+}

@@ -9,6 +9,7 @@ import (
 
 	"aft/shared"
 	"aft/shared/pkg/domain"
+	"aft/shared/pkg/repository/adapter"
 	"aft/shared/pkg/repository/storage"
 )
 
@@ -19,6 +20,8 @@ type UserServiceSuite struct {
 
 	userStorage            domain.UserStorage
 	userCredentialsStorage domain.UserCredentialsStorage
+	settingsStorage        domain.SettingsStorage
+	ldapAdapterFactory     domain.LdapAdapterFactory
 
 	userService                     domain.UserService
 	userAuthenticatorServiceFactory domain.UserAuthenticatorServiceFactory
@@ -34,9 +37,15 @@ func (s *UserServiceSuite) SetupSuite() {
 
 	s.userStorage = storage.NewUserStorage(s.PostgresConn)
 	s.userCredentialsStorage = storage.NewUserCredentialsStorage(s.PostgresConn)
+	s.settingsStorage = storage.NewSettingsStorage(s.PostgresConn)
+	s.ldapAdapterFactory = adapter.NewLdapAdapterFactory(s.settingsStorage)
 
 	s.userService = NewUserService(s.jwtSecret, s.userStorage, s.userCredentialsStorage)
-	s.userAuthenticatorServiceFactory = NewUserAuthenticatorServiceFactory(s.userCredentialsStorage)
+	s.userAuthenticatorServiceFactory = NewUserAuthenticatorServiceFactory(
+		s.userCredentialsStorage,
+		s.settingsStorage,
+		s.ldapAdapterFactory,
+	)
 }
 
 func (s *UserServiceSuite) createUser() (*domain.User, *domain.UserCredentials, string, error) {

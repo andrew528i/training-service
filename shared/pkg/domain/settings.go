@@ -2,6 +2,7 @@ package domain
 
 import (
 	"fmt"
+	"strings"
 
 	"golang.org/x/net/context"
 )
@@ -22,6 +23,46 @@ type LdapSettings struct {
 	Domain   string
 	Username string
 	Password string
+}
+
+func (s *LdapSettings) Url() string {
+	protocol := "ldap"
+	if s.Ssl == "ssl" {
+		protocol = "ldaps"
+	}
+	return fmt.Sprintf("%s://%s:%d", protocol, s.Hostname, s.Port)
+}
+
+func (s *LdapSettings) BaseDn() string {
+	return fmt.Sprintf("dc=%s", s.Domain)
+}
+
+func (s *LdapSettings) BindDn() string {
+	return fmt.Sprintf("cn=%s,dc=%s", s.Username, s.Domain)
+}
+
+func (s *LdapSettings) Validate() error {
+	if strings.TrimSpace(s.Hostname) == "" {
+		return fmt.Errorf("%w: hostname is required", ErrLdapValidation)
+	}
+
+	if s.Port <= 0 {
+		return fmt.Errorf("%w: port must be positive", ErrLdapValidation)
+	}
+
+	if strings.TrimSpace(s.Domain) == "" {
+		return fmt.Errorf("%w: domain is required", ErrLdapValidation)
+	}
+
+	if strings.TrimSpace(s.Username) == "" {
+		return fmt.Errorf("%w: username is required", ErrLdapValidation)
+	}
+
+	if strings.TrimSpace(s.Password) == "" {
+		return fmt.Errorf("%w: password is required", ErrLdapValidation)
+	}
+
+	return nil
 }
 
 type SystemSettings struct {
