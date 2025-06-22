@@ -76,7 +76,7 @@ func (s *templateHandler) uploadTemplates(c fiber.Ctx) error {
 // @Security BearerAuth
 // @Router /api/v1/admin/template [get]
 func (s *templateHandler) getTemplates(c fiber.Ctx) error {
-	templates, err := s.templateAppService.GetTemplates(c.Context())
+	templates, err := s.templateAppService.Templates(c.Context())
 	if err != nil {
 		return fiber.NewError(fiber.StatusInternalServerError, err.Error())
 	}

@@ -54,6 +54,7 @@ func New(
 	userAppService sharedDomain.UserAppService,
 	templateAppService domain.TemplateAppService,
 	clientAppService domain.ClientAppService,
+	trainingAppService domain.TrainingAppService,
 ) *fiber.App {
 	app := fiber.New()
 	app.Use(rest.LoggerMiddleware(shared.Logger))
@@ -113,11 +114,12 @@ func New(
 	client := v1.Group("client")
 	client.Post("/sign-in", clientHandler.clientSignIn)
 
+	trainingHandler := newTrainingHandler(trainingAppService, templateAppService)
 	training := v1.Group("training")
 	training.Use(clientMiddleware) // Protect training routes with client auth
-	training.Get("", getTrainings)
-	training.Post("", startTraining)
-	training.Put(":training_id", updateTraining)
+	training.Get("", trainingHandler.getTrainings)
+	training.Post("", trainingHandler.startTraining)
+	training.Put(":training_id", trainingHandler.updateTraining)
 
 	clientAnalytics := v1.Group("analytics")
 	clientAnalytics.Use(clientMiddleware) // Protect analytics routes with client auth

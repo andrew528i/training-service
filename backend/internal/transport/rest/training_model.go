@@ -1,6 +1,10 @@
 package rest
 
-import "github.com/google/uuid"
+import (
+	"github.com/google/uuid"
+
+	"aft/backend/internal/domain"
+)
 
 // TODO: status can have only values `new` `pending` and `completed`
 
@@ -31,6 +35,10 @@ type StartTrainingRequest struct {
 	TemplateId string `json:"template_id" binding:"required" validate:"required" example:"456e7890-e12b-34d5-a678-901234567890" swaggertype:"string"`
 } // @name StartTrainingRequest
 
+func (req *StartTrainingRequest) TemplateUUID() (uuid.UUID, error) {
+	return uuid.Parse(req.TemplateId)
+}
+
 // UpdateTrainingRequest represents request to update training status
 // @Description Request payload for updating training status
 type UpdateTrainingRequest struct {
@@ -39,3 +47,19 @@ type UpdateTrainingRequest struct {
 	// @Example completed
 	Status string `json:"status" binding:"required" validate:"required,oneof=new pending completed" example:"completed"`
 } // @name UpdateTrainingRequest
+
+func (req *UpdateTrainingRequest) ToDomain(trainingId, userId uuid.UUID) *domain.UpdateTrainingRequest {
+	return &domain.UpdateTrainingRequest{
+		Id:     trainingId,
+		UserId: userId,
+		Status: req.Status,
+	}
+}
+
+func NewTrainingWithTemplate(domainTraining *domain.Training, domainTemplate *domain.Template) *Training {
+	return &Training{
+		Id:       domainTraining.Id,
+		Status:   domainTraining.Status,
+		Template: NewTemplate(domainTemplate),
+	}
+}

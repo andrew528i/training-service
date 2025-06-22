@@ -59,19 +59,19 @@ type Application struct {
 	// service
 	UserService            sharedDomain.UserService
 	ClientService          domain.ClientService
+	TrainingService        domain.TrainingService
 	TemplateArchiveService domain.TemplateArchiveService
 
 	// application service
-	UserAppService   sharedDomain.UserAppService
-	ClientAppService domain.ClientAppService
+	UserAppService     sharedDomain.UserAppService
+	ClientAppService   domain.ClientAppService
+	TemplateAppService domain.TemplateAppService
+	TrainingAppService domain.TrainingAppService
 
 	// transport
 	RestServer                        *fiber.App
 	UserAuthenticatorServiceFactory   sharedDomain.UserAuthenticatorServiceFactory
 	ClientAuthenticatorServiceFactory domain.ClientAuthenticatorServiceFactory
-
-	// new addition
-	TemplateAppService domain.TemplateAppService
 }
 
 func (s *Application) Initialize() error {
@@ -114,6 +114,7 @@ func (s *Application) Initialize() error {
 	s.UserService = sharedService.NewUserService(jwtSecret, s.UserStorage, s.UserCredentialsStorage)
 
 	s.ClientService = service.NewClientService(jwtSecret, s.ClientCredentialsStorage)
+	s.TrainingService = service.NewTrainingService(s.TemplateStorage, s.TrainingStorage)
 
 	ldapAdapterFactory := sharedAdapter.NewLdapAdapterFactory(s.SettingsStorage)
 
@@ -154,8 +155,14 @@ func (s *Application) Initialize() error {
 		s.TemplateArchiveService,
 	)
 
+	s.TrainingAppService = internalApplication.NewTrainingAppService(
+		s.TrainingService,
+		s.TrainingStorage,
+		s.TemplateStorage,
+	)
+
 	// transport
-	s.RestServer = rest.New(s.UserService, s.UserAppService, s.TemplateAppService, s.ClientAppService)
+	s.RestServer = rest.New(s.UserService, s.UserAppService, s.TemplateAppService, s.ClientAppService, s.TrainingAppService)
 
 	s.Logger.Info().Msg("application initialized")
 

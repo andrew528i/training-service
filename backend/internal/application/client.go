@@ -2,6 +2,7 @@ package application
 
 import (
 	"context"
+	"fmt"
 	"time"
 
 	"aft/backend/internal/domain"
@@ -41,33 +42,27 @@ type clientAppService struct {
 }
 
 func (s *clientAppService) ClientSignIn(ctx context.Context, req *domain.ClientSignInRequest) (*domain.ClientSession, error) {
-	// Create authenticator
 	clientAuthenticator := s.clientAuthenticatorServiceFactory(req.ExternalId)
 
-	// Verify credentials (always succeeds for clients)
 	err := clientAuthenticator.VerifyCredentials(ctx)
 	if err != nil {
 		return nil, err
 	}
 
-	// Get or create client credentials (creation handled in authenticator)
 	credentials, err := clientAuthenticator.ClientCredentials(ctx)
 	if err != nil {
 		return nil, err
 	}
 
-	// Get the actual user associated with the client credentials
-	userReq := &sharedDomain.GetUsersRequest{
-		Ids: []uuid.UUID{credentials.UserId},
-	}
-	userList, err := s.userStorage.Users(ctx, userReq)
+	usersReq := &sharedDomain.GetUsersRequest{Ids: []uuid.UUID{credentials.UserId}}
+	users, err := s.userStorage.Users(ctx, usersReq)
 	if err != nil {
 		return nil, err
 	}
-	if len(userList) != 1 {
-		return nil, domain.ErrClientUnauthorized
+	if len(users) != 1 {
+		return nil, fmt.Errorf("%w: expected one user for client: %v", domain.ErrClientUnauthorized, users)
 	}
-	user := userList[0]
+	user := users[0]
 
 	// Generate JWT tokens using the real user
 	token, err := s.userService.IssueUserToken(ctx, user, s.tokenLifetime)

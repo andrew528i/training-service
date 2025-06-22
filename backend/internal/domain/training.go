@@ -41,7 +41,10 @@ func (s *Training) Validate() error {
 	}
 
 	if s.Id == uuid.Nil {
-		seed := append(s.TemplateId[:], s.UserId[:]...)
+		// Create byte seed from UserId and TemplateId
+		seed := make([]byte, 0, 32) // 16 bytes + 16 bytes
+		seed = append(seed, s.UserId[:]...)
+		seed = append(seed, s.TemplateId[:]...)
 		s.Id = uuid.NewSHA1(uuid.NameSpaceOID, seed)
 	}
 
@@ -57,12 +60,22 @@ type UpdateTrainingRequest struct {
 type CacheKey = [sha256.Size]byte
 
 type GetTrainingsRequest struct {
+	Ids         []uuid.UUID
 	TemplateIds []uuid.UUID
 	UserIds     []uuid.UUID
 }
 
 func (s *GetTrainingsRequest) CacheKey() CacheKey {
 	buf := make([]byte, 0)
+
+	// ids
+	buf = binary.BigEndian.AppendUint32(buf, uint32(len(s.Ids)))
+	sort.Slice(s.Ids, func(i, j int) bool {
+		return s.Ids[i].String() < s.Ids[j].String()
+	})
+	for _, id := range s.Ids {
+		buf = append(buf, id[:]...)
+	}
 
 	// template ids
 	buf = binary.BigEndian.AppendUint32(buf, uint32(len(s.TemplateIds)))
@@ -89,4 +102,14 @@ type TrainingStorage interface {
 	CreateTraining(ctx context.Context, training *Training) error
 	UpdateTraining(ctx context.Context, req *UpdateTrainingRequest) error
 	GetTrainings(ctx context.Context, req *GetTrainingsRequest) ([]*Training, error)
+}
+
+type TrainingService interface {
+	Trainings(ctx context.Context, req *GetTrainingsRequest) ([]*Training, error)
+}
+
+type TrainingAppService interface {
+	Trainings(ctx context.Context, req *GetTrainingsRequest) ([]*Training, error)
+	UpdateTraining(ctx context.Context, req *UpdateTrainingRequest) (*Training, *Template, error)
+	StartTraining(ctx context.Context, templateId, userId uuid.UUID) (*Training, *Template, error)
 }

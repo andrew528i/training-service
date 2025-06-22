@@ -69,13 +69,13 @@ type QueryTemplatesRequest struct {
 
 type TemplateStorage interface {
 	CreateTemplate(ctx context.Context, template *Template) error
-	QueryTemplates(ctx context.Context) ([]*Template, error)
+	Templates(ctx context.Context) ([]*Template, error)
 	UpdateTemplate(ctx context.Context, req *UpdateTemplateRequest) (*Template, error)
 }
 
 type TemplateAppService interface {
 	UploadTemplates(ctx context.Context, files [][]byte) ([]*Template, error)
-	GetTemplates(ctx context.Context) ([]*Template, error)
+	Templates(ctx context.Context) ([]*Template, error)
 	UpdateTemplate(ctx context.Context, req *UpdateTemplateRequest) (*Template, error)
 	ArchiveTemplate(ctx context.Context, id uuid.UUID) (*Template, error)
 }

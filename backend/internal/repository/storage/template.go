@@ -62,7 +62,7 @@ func (s *templateStorage) CreateTemplate(ctx context.Context, template *domain.T
 	return err
 }
 
-func (s *templateStorage) QueryTemplates(ctx context.Context) ([]*domain.Template, error) {
+func (s *templateStorage) Templates(ctx context.Context) ([]*domain.Template, error) {
 	s.cache.DeleteExpired()
 
 	if cacheTemplates := s.cache.Get(struct{}{}); cacheTemplates != nil {

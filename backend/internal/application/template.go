@@ -43,8 +43,8 @@ func (s *templateAppService) UploadTemplates(ctx context.Context, files [][]byte
 	return templates, nil
 }
 
-func (s *templateAppService) GetTemplates(ctx context.Context) ([]*domain.Template, error) {
-	return s.templateStorage.QueryTemplates(ctx)
+func (s *templateAppService) Templates(ctx context.Context) ([]*domain.Template, error) {
+	return s.templateStorage.Templates(ctx)
 }
 
 func (s *templateAppService) UpdateTemplate(ctx context.Context, req *domain.UpdateTemplateRequest) (*domain.Template, error) {
