@@ -36,12 +36,12 @@ func (s *UserStorageSuite) TestCreateUser_GetUsers() {
 
 	s.Run("get all users", func() {
 		req := &domain.GetUsersRequest{}
-		users, err := s.storage.GetUsers(s.Ctx, req)
+		users, err := s.storage.Users(s.Ctx, req)
 		s.Require().NoError(err)
 		s.Require().Len(users, 2)
 
 		s.Run("get cached users", func() {
-			users, err = s.storage.GetUsers(s.Ctx, req)
+			users, err = s.storage.Users(s.Ctx, req)
 			s.Require().NoError(err)
 			s.Require().Len(users, 2)
 		})
@@ -51,7 +51,7 @@ func (s *UserStorageSuite) TestCreateUser_GetUsers() {
 		req := &domain.GetUsersRequest{
 			Ids: []uuid.UUID{user1.Id},
 		}
-		users, err := s.storage.GetUsers(s.Ctx, req)
+		users, err := s.storage.Users(s.Ctx, req)
 		s.Require().NoError(err)
 		s.Require().Len(users, 1)
 		s.Equal(user1.Id, users[0].Id)
@@ -61,7 +61,7 @@ func (s *UserStorageSuite) TestCreateUser_GetUsers() {
 		req := &domain.GetUsersRequest{
 			Authenticator: domain.AuthenticatorUser,
 		}
-		users, err := s.storage.GetUsers(s.Ctx, req)
+		users, err := s.storage.Users(s.Ctx, req)
 		s.Require().NoError(err)
 		s.Require().GreaterOrEqual(len(users), 1)
 		s.Equal(user2.Id, users[0].Id)
@@ -72,7 +72,7 @@ func (s *UserStorageSuite) TestCreateUser_GetUsers() {
 			Ids:           []uuid.UUID{user2.Id},
 			Authenticator: domain.AuthenticatorUser,
 		}
-		users, err := s.storage.GetUsers(s.Ctx, req)
+		users, err := s.storage.Users(s.Ctx, req)
 		s.Require().NoError(err)
 		s.Require().Len(users, 1)
 		s.Equal(user2.Id, users[0].Id)

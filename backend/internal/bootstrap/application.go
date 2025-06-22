@@ -111,6 +111,8 @@ func (s *Application) Initialize() error {
 		s.Config.Service.RefreshTokenLifetime,
 		s.UserService,
 		s.UserAuthenticatorServiceFactory,
+		s.UserStorage,
+		s.UserCredentialsStorage,
 	)
 
 	// transport

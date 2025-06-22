@@ -54,6 +54,7 @@ func New(
 ) *fiber.App {
 	app := fiber.New()
 	app.Use(rest.LoggerMiddleware(shared.Logger))
+	app.Use(rest.ErrorMiddleware)
 	app.Get("/docs/*", swagger.HandlerDefault)
 
 	v1 := app.Group("/api/v1")
@@ -66,7 +67,7 @@ func New(
 		Post("sign-in", user.signInUser).
 		Post("refresh", user.refreshUserToken).
 		Use(rest.AuthorizeMiddleware(userService)).
-		Post("verify", user.verifyUserToken).
+		Get("verify", user.verifyUserToken).
 		Post("ldap", user.searchLdapUsers).
 		Get("", user.getUsers).
 		Get(":user_id", user.getUser).

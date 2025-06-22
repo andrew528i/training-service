@@ -1,11 +1,10 @@
 package rest
 
 import (
-	"fmt"
-
 	"github.com/gofiber/fiber/v3"
 
 	sharedDomain "aft/shared/pkg/domain"
+	sharedrest "aft/shared/pkg/transport/rest"
 )
 
 func newUserHandler(userAppService sharedDomain.UserAppService) *userHandler {
@@ -23,7 +22,7 @@ type userHandler struct {
 // @Accept json
 // @Produce json
 // @Param request body UserSignInRequest true "User credentials for authentication"
-// @Success 200 {object} UserSignInResponse "Authentication successful, returns user info and tokens"
+// @Success 200 {object} UserSession "Authentication successful, returns user info and tokens"
 // @Failure 400 {object} ErrorResponse "Bad request - invalid input format or missing required fields"
 // @Router /api/v1/admin/user/sign-in [post]
 func (s *userHandler) signInUser(c fiber.Ctx) error {
@@ -39,17 +38,7 @@ func (s *userHandler) signInUser(c fiber.Ctx) error {
 
 	c.Set(fiber.HeaderAuthorization, "Bearer "+userSession.Token)
 
-	return c.JSON(UserSignInResponse{
-		User: &User{
-			Id:       userSession.User.Id,
-			Username: userSession.UserCredentials.Username,
-			Email:    userSession.UserCredentials.Email,
-			LdapDn:   userSession.UserCredentials.LdapDn,
-			Active:   &userSession.User.Active,
-		},
-		Token:        userSession.Token,
-		RefreshToken: userSession.RefreshToken,
-	})
+	return c.JSON(sharedrest.NewUserSession(userSession))
 }
 
 // verifyUserToken verifies the validity of a JWT token
@@ -60,9 +49,10 @@ func (s *userHandler) signInUser(c fiber.Ctx) error {
 // @Produce json
 // @Security BearerAuth
 // @Success 200 {object} User "Token is valid - returns authenticated user information"
-// @Router /api/v1/admin/user/verify [post]
+// @Router /api/v1/admin/user/verify [get]
 func (s *userHandler) verifyUserToken(c fiber.Ctx) error {
-	return nil
+	userSession := fiber.Locals[*sharedDomain.UserSession](c, "user")
+	return c.JSON(sharedrest.NewUser(userSession))
 }
 
 // refreshUserToken refreshes an expired JWT token using a refresh token
@@ -72,11 +62,24 @@ func (s *userHandler) verifyUserToken(c fiber.Ctx) error {
 // @Accept json
 // @Produce json
 // @Param request body UserRefreshTokenRequest true "Valid refresh token to generate new tokens"
-// @Success 200 {object} UserSignInResponse "New tokens generated successfully"
+// @Success 200 {object} UserSession "New tokens generated successfully"
 // @Failure 400 {object} ErrorResponse "Bad request - invalid input format or missing refresh token"
 // @Router /api/v1/admin/user/refresh [post]
 func (s *userHandler) refreshUserToken(c fiber.Ctx) error {
-	return nil
+	var req UserRefreshTokenRequest
+
+	c.Response().SetStatusCode(fiber.StatusUnauthorized)
+
+	if err := c.Bind().JSON(&req); err != nil {
+		return fiber.NewError(fiber.StatusUnauthorized, err.Error())
+	}
+
+	userSession, err := s.userAppService.RefreshUserToken(c.Context(), req.RefreshToken)
+	if err != nil {
+		return fiber.NewError(fiber.StatusUnauthorized, err.Error())
+	}
+
+	return c.JSON(sharedrest.NewUserSession(userSession))
 }
 
 // searchLdapUsers searches for users in the LDAP directory
@@ -107,9 +110,16 @@ func (s *userHandler) searchLdapUsers(c fiber.Ctx) error {
 // @Failure 400 {object} ErrorResponse "Bad request - invalid pagination parameters (page/size out of range)"
 // @Router /api/v1/admin/user [get]
 func (s *userHandler) getUsers(c fiber.Ctx) error {
-	user := fiber.Locals[*sharedDomain.User](c, "user")
-	fmt.Println("user", user.Authenticator)
-	return nil
+	users, err := s.userAppService.Users(c.Context(), &sharedDomain.GetUsersRequest{
+		Ids:           nil,
+		Authenticator: ,
+		Limit:         0,
+		Offset:        0,
+	})
+	if err != nil {
+		return fiber.NewError(fiber.StatusInternalServerError, err.Error())
+	}
+	return c.JSON()
 }
 
 // getUser retrieves a specific user by ID

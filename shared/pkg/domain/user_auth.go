@@ -6,6 +6,7 @@ import (
 	"crypto/sha256"
 	"encoding/binary"
 	"fmt"
+	"sort"
 
 	"github.com/google/uuid"
 )
@@ -19,6 +20,11 @@ func NewUserCredentials(ctx context.Context, userId uuid.UUID, username string, 
 		return nil, err
 	}
 	return userCredentials, nil
+}
+
+type UserWithCredentials struct {
+	User        *User
+	Credentials *UserCredentials
 }
 
 type UserCredentials struct {
@@ -96,7 +102,7 @@ func (s *UserCredentials) VerifyPassword(ctx context.Context, password string) e
 
 type GetUserCredentialsRequest struct {
 	Id       uuid.UUID
-	UserId   uuid.UUID
+	UserIds  []uuid.UUID
 	Username string
 	Email    string
 }
@@ -106,8 +112,17 @@ func (s *GetUserCredentialsRequest) CacheKey() CacheKey {
 	buf := make([]byte, 0, totalSize)
 
 	buf = append(buf, s.Id[:]...)
-	buf = append(buf, s.UserId[:]...)
+
+	// user ids
+	buf = binary.BigEndian.AppendUint32(buf, uint32(len(s.UserIds)))
+	sort.Slice(s.UserIds, func(i, j int) bool {
+		return s.UserIds[i].String() < s.UserIds[j].String()
+	})
+	for _, id := range s.UserIds {
+		buf = append(buf, id[:]...)
+	}
 	buf = binary.BigEndian.AppendUint32(buf, uint32(len(s.Username)))
+
 	buf = append(buf, s.Username...)
 	buf = binary.BigEndian.AppendUint32(buf, uint32(len(s.Email)))
 	buf = append(buf, s.Email...)
@@ -117,7 +132,7 @@ func (s *GetUserCredentialsRequest) CacheKey() CacheKey {
 
 type UserCredentialsStorage interface {
 	CreateUserCredentials(ctx context.Context, credentials *UserCredentials) error
-	GetUserCredentials(ctx context.Context, req *GetUserCredentialsRequest) (*UserCredentials, error)
+	UserCredentials(ctx context.Context, req *GetUserCredentialsRequest) (*UserCredentials, error)
 	RotateOneTimeToken(ctx context.Context, req *GetUserCredentialsRequest) error
 }
 

@@ -6,6 +6,16 @@ import (
 	"aft/shared/pkg/domain"
 )
 
+func NewUser(userSession *domain.UserSession) *User {
+	return &User{
+		Id:       userSession.User.Id,
+		Username: userSession.UserCredentials.Username,
+		Email:    userSession.UserCredentials.Email,
+		LdapDn:   userSession.UserCredentials.LdapDn,
+		Active:   &userSession.User.Active,
+	}
+}
+
 // User represents a user in the system
 type User struct {
 	Id       uuid.UUID `json:"id" example:"123e4567-e89b-12d3-a456-426614174000" description:"Unique user identifier" swaggertype:"string"`
@@ -15,28 +25,26 @@ type User struct {
 	Active   *bool     `json:"active,omitempty" example:"true" description:"Whether the user is active (optional)"`
 } // @name User
 
-func NewUser(user *domain.User, userCredentials *domain.UserCredentials) *User {
-	return &User{
-		Id:       user.Id,
-		Username: userCredentials.Username,
-		Email:    userCredentials.Email,
-		LdapDn:   userCredentials.LdapDn,
-		Active:   &user.Active,
-	}
-}
-
 // UserSignInRequest represents the request body for user sign-in
 type UserSignInRequest struct {
 	Login    string `json:"login" example:"john_doe" description:"Username or email for authentication" validate:"required"`
 	Password string `json:"password" example:"password123" description:"User password" validate:"required"`
 } // @name UserSignInRequest
 
-// UserSignInResponse represents the response for successful user sign-in
-type UserSignInResponse struct {
+func NewUserSession(userSession *domain.UserSession) *UserSession {
+	return &UserSession{
+		User:         NewUser(userSession),
+		Token:        userSession.Token,
+		RefreshToken: userSession.RefreshToken,
+	}
+}
+
+// UserSession represents the response for successful user sign-in
+type UserSession struct {
 	User         *User  `json:"user" description:"User information"`
 	Token        string `json:"token" example:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." description:"JWT access token"`
-	RefreshToken string `json:"refresh_token" example:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." description:"JWT refresh token"`
-} // @name UserSignInResponse
+	RefreshToken string `json:"refresh_token,omitempty" example:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." description:"JWT refresh token"`
+} // @name UserSession
 
 // UserRefreshTokenRequest represents the request body for token refresh
 type UserRefreshTokenRequest struct {
@@ -87,6 +95,14 @@ type ConfirmUserPasswordRequest struct {
 	OneTimeToken string `json:"one_time_token" example:"abc123def456ghi789" description:"One-time token received via email for password reset" validate:"required"`
 	NewPassword  string `json:"new_password" example:"newSecurePassword123" description:"New password for the user account" validate:"required"`
 } // @name ConfirmUserPasswordRequest
+
+func NewUsersResponse(users []*domain.User) *UsersResponse {
+
+	return &UsersResponse{
+		Users:      nil,
+		Pagination: Pagination{},
+	}
+}
 
 // UsersResponse represents the response containing a list of users
 type UsersResponse struct {

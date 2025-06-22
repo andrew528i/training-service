@@ -29,7 +29,7 @@ func (s *userAuthenticatorService) Authenticator() string {
 
 func (s *userAuthenticatorService) VerifyCredentials(ctx context.Context) error {
 	credentialsReq := &domain.GetUserCredentialsRequest{Username: s.username}
-	credentials, err := s.userCredentialsStorage.GetUserCredentials(ctx, credentialsReq)
+	credentials, err := s.userCredentialsStorage.UserCredentials(ctx, credentialsReq)
 	if err != nil {
 		return fmt.Errorf("%w: %w", domain.ErrUserCredentialsVerify, err)
 	}
@@ -43,5 +43,5 @@ func (s *userAuthenticatorService) VerifyCredentials(ctx context.Context) error 
 
 func (s *userAuthenticatorService) UserCredentials(ctx context.Context) (*domain.UserCredentials, error) {
 	credentialsReq := &domain.GetUserCredentialsRequest{Username: s.username}
-	return s.userCredentialsStorage.GetUserCredentials(ctx, credentialsReq)
+	return s.userCredentialsStorage.UserCredentials(ctx, credentialsReq)
 }

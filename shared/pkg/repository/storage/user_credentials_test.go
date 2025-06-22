@@ -56,13 +56,13 @@ func (s *UserCredentialsStorageSuite) TestCreateUserCredentials_GetUserCredentia
 		req := &domain.GetUserCredentialsRequest{
 			Id: credentials1.Id,
 		}
-		result, err := s.storage.GetUserCredentials(s.Ctx, req)
+		result, err := s.storage.UserCredentials(s.Ctx, req)
 		s.Require().NoError(err)
 		s.Equal(credentials1.Id, result.Id)
 		s.Equal(credentials1.Username, result.Username)
 
 		s.Run("get cached user credentials", func() {
-			result, err = s.storage.GetUserCredentials(s.Ctx, req)
+			result, err = s.storage.UserCredentials(s.Ctx, req)
 			s.Require().NoError(err)
 			s.Equal(credentials1.Id, result.Id)
 		})
@@ -72,7 +72,7 @@ func (s *UserCredentialsStorageSuite) TestCreateUserCredentials_GetUserCredentia
 		req := &domain.GetUserCredentialsRequest{
 			UserId: credentials1.UserId,
 		}
-		result, err := s.storage.GetUserCredentials(s.Ctx, req)
+		result, err := s.storage.UserCredentials(s.Ctx, req)
 		s.Require().NoError(err)
 		s.Equal(credentials1.UserId, result.UserId)
 	})
@@ -81,7 +81,7 @@ func (s *UserCredentialsStorageSuite) TestCreateUserCredentials_GetUserCredentia
 		req := &domain.GetUserCredentialsRequest{
 			Username: "special_user",
 		}
-		result, err := s.storage.GetUserCredentials(s.Ctx, req)
+		result, err := s.storage.UserCredentials(s.Ctx, req)
 		s.Require().NoError(err)
 		s.Equal(credentials2.Username, result.Username)
 	})
@@ -90,7 +90,7 @@ func (s *UserCredentialsStorageSuite) TestCreateUserCredentials_GetUserCredentia
 		req := &domain.GetUserCredentialsRequest{
 			Email: "special@example.com",
 		}
-		result, err := s.storage.GetUserCredentials(s.Ctx, req)
+		result, err := s.storage.UserCredentials(s.Ctx, req)
 		s.Require().NoError(err)
 		s.Equal(credentials2.Email, result.Email)
 	})
@@ -105,7 +105,7 @@ func (s *UserCredentialsStorageSuite) TestCreateUserCredentials_GetUserCredentia
 		err := s.storage.RotateOneTimeToken(s.Ctx, req)
 		s.Require().NoError(err)
 
-		result, err := s.storage.GetUserCredentials(s.Ctx, req)
+		result, err := s.storage.UserCredentials(s.Ctx, req)
 		s.Require().NoError(err)
 		s.NotEqual(originalToken, result.OneTimeToken)
 	})

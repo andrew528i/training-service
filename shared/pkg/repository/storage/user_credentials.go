@@ -57,7 +57,7 @@ func (s *userCredentialsStorage) CreateUserCredentials(ctx context.Context, cred
 	return nil
 }
 
-func (s *userCredentialsStorage) GetUserCredentials(ctx context.Context, req *domain.GetUserCredentialsRequest) (*domain.UserCredentials, error) {
+func (s *userCredentialsStorage) UserCredentials(ctx context.Context, req *domain.GetUserCredentialsRequest) (*domain.UserCredentials, error) {
 	s.cache.DeleteExpired()
 
 	if cacheCredentials := s.cache.Get(req.CacheKey()); cacheCredentials != nil {
@@ -71,8 +71,8 @@ func (s *userCredentialsStorage) GetUserCredentials(ctx context.Context, req *do
 		query = query.Where(sq.Eq{"id": req.Id})
 	}
 
-	if req.UserId != uuid.Nil {
-		query = query.Where(sq.Eq{"user_id": req.UserId})
+	if len(req.UserIds) > 0 {
+		query = query.Where(sq.Eq{"user_id": req.UserIds})
 	}
 
 	if req.Username != "" {
@@ -120,8 +120,8 @@ func (s *userCredentialsStorage) RotateOneTimeToken(ctx context.Context, req *do
 		query = query.Where(sq.Eq{"id": req.Id})
 	}
 
-	if req.UserId != uuid.Nil {
-		query = query.Where(sq.Eq{"user_id": req.UserId})
+	if len(req.UserIds) > 0 {
+		query = query.Where(sq.Eq{"user_id": req.UserIds})
 	}
 
 	if req.Username != "" {

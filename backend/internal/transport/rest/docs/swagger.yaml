@@ -633,6 +633,17 @@ definitions:
     required:
     - refresh_token
     type: object
+  UserSession:
+    properties:
+      refresh_token:
+        example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        type: string
+      token:
+        example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        type: string
+      user:
+        $ref: '#/definitions/User'
+    type: object
   UserSignInRequest:
     properties:
       login:
@@ -644,17 +655,6 @@ definitions:
     required:
     - login
     - password
-    type: object
-  UserSignInResponse:
-    properties:
-      refresh_token:
-        example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
-        type: string
-      token:
-        example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
-        type: string
-      user:
-        $ref: '#/definitions/User'
     type: object
   UsersResponse:
     properties:
@@ -1431,6 +1431,33 @@ paths:
       summary: Request password reset
       tags:
       - User Authentication
+  /api/v1/admin/user/refresh:
+    post:
+      consumes:
+      - application/json
+      description: Generate new access and refresh tokens using a valid refresh token.
+        Use this when the access token has expired.
+      parameters:
+      - description: Valid refresh token to generate new tokens
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/UserRefreshTokenRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: New tokens generated successfully
+          schema:
+            $ref: '#/definitions/UserSession'
+        "400":
+          description: Bad request - invalid input format or missing refresh token
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      summary: Refresh JWT token
+      tags:
+      - User Authentication
   /api/v1/admin/user/sign-in:
     post:
       consumes:
@@ -1450,7 +1477,7 @@ paths:
         "200":
           description: Authentication successful, returns user info and tokens
           schema:
-            $ref: '#/definitions/UserSignInResponse'
+            $ref: '#/definitions/UserSession'
         "400":
           description: Bad request - invalid input format or missing required fields
           schema:
@@ -1458,35 +1485,8 @@ paths:
       summary: User sign-in
       tags:
       - User Authentication
-  /api/v1/admin/user/token/refresh:
-    post:
-      consumes:
-      - application/json
-      description: Generate new access and refresh tokens using a valid refresh token.
-        Use this when the access token has expired.
-      parameters:
-      - description: Valid refresh token to generate new tokens
-        in: body
-        name: request
-        required: true
-        schema:
-          $ref: '#/definitions/UserRefreshTokenRequest'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: New tokens generated successfully
-          schema:
-            $ref: '#/definitions/UserSignInResponse'
-        "400":
-          description: Bad request - invalid input format or missing refresh token
-          schema:
-            $ref: '#/definitions/ErrorResponse'
-      summary: Refresh JWT token
-      tags:
-      - User Authentication
-  /api/v1/admin/user/token/verify:
-    post:
+  /api/v1/admin/user/verify:
+    get:
       consumes:
       - application/json
       description: Verify if the provided JWT token in Authorization header is valid

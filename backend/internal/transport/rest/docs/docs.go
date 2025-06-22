@@ -1013,6 +1013,46 @@ const docTemplate = `{
                 }
             }
         },
+        "/api/v1/admin/user/refresh": {
+            "post": {
+                "description": "Generate new access and refresh tokens using a valid refresh token. Use this when the access token has expired.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "User Authentication"
+                ],
+                "summary": "Refresh JWT token",
+                "parameters": [
+                    {
+                        "description": "Valid refresh token to generate new tokens",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/UserRefreshTokenRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "New tokens generated successfully",
+                        "schema": {
+                            "$ref": "#/definitions/UserSession"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request - invalid input format or missing refresh token",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/admin/user/sign-in": {
             "post": {
                 "description": "Authenticate a user with username/email and password. This endpoint does not require authentication and is the entry point for obtaining JWT tokens.",
@@ -1041,7 +1081,7 @@ const docTemplate = `{
                     "200": {
                         "description": "Authentication successful, returns user info and tokens",
                         "schema": {
-                            "$ref": "#/definitions/UserSignInResponse"
+                            "$ref": "#/definitions/UserSession"
                         }
                     },
                     "400": {
@@ -1053,48 +1093,8 @@ const docTemplate = `{
                 }
             }
         },
-        "/api/v1/admin/user/token/refresh": {
-            "post": {
-                "description": "Generate new access and refresh tokens using a valid refresh token. Use this when the access token has expired.",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "User Authentication"
-                ],
-                "summary": "Refresh JWT token",
-                "parameters": [
-                    {
-                        "description": "Valid refresh token to generate new tokens",
-                        "name": "request",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/UserRefreshTokenRequest"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "New tokens generated successfully",
-                        "schema": {
-                            "$ref": "#/definitions/UserSignInResponse"
-                        }
-                    },
-                    "400": {
-                        "description": "Bad request - invalid input format or missing refresh token",
-                        "schema": {
-                            "$ref": "#/definitions/ErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/api/v1/admin/user/token/verify": {
-            "post": {
+        "/api/v1/admin/user/verify": {
+            "get": {
                 "security": [
                     {
                         "BearerAuth": []
@@ -2202,6 +2202,22 @@ const docTemplate = `{
                 }
             }
         },
+        "UserSession": {
+            "type": "object",
+            "properties": {
+                "refresh_token": {
+                    "type": "string",
+                    "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                },
+                "token": {
+                    "type": "string",
+                    "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                },
+                "user": {
+                    "$ref": "#/definitions/User"
+                }
+            }
+        },
         "UserSignInRequest": {
             "type": "object",
             "required": [
@@ -2216,22 +2232,6 @@ const docTemplate = `{
                 "password": {
                     "type": "string",
                     "example": "password123"
-                }
-            }
-        },
-        "UserSignInResponse": {
-            "type": "object",
-            "properties": {
-                "refresh_token": {
-                    "type": "string",
-                    "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
-                },
-                "token": {
-                    "type": "string",
-                    "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
-                },
-                "user": {
-                    "$ref": "#/definitions/User"
                 }
             }
         },

@@ -23,14 +23,14 @@ const (
 
 type UserStorage interface {
 	CreateUser(ctx context.Context, user *User) error
-	GetUsers(ctx context.Context, req *GetUsersRequest) ([]*User, error)
+	Users(ctx context.Context, req *GetUsersRequest) ([]*User, error)
 }
 
 type UserService interface {
 	CreateInitialUser(ctx context.Context) error
 	AuthenticateUser(ctx context.Context, authenticator UserAuthenticatorService) (*User, error)
 	IssueUserToken(ctx context.Context, user *User, lifetime time.Duration) (string, error)
-	VerifyUserToken(ctx context.Context, token string) (*User, error)
+	VerifyUserToken(ctx context.Context, token string) (*UserSession, error)
 }
 
 type UserSession struct {
@@ -42,6 +42,8 @@ type UserSession struct {
 
 type UserAppService interface {
 	SignInUser(ctx context.Context, login string, password string) (*UserSession, error)
+	RefreshUserToken(ctx context.Context, refreshToken string) (*UserSession, error)
+	Users(ctx context.Context, req *GetUsersRequest) ([]*UserWithCredentials, error)
 }
 
 type GetUsersRequest struct {

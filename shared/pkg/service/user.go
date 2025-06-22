@@ -42,7 +42,7 @@ func (s *userService) CreateInitialUser(ctx context.Context) error {
 		Authenticator: domain.AuthenticatorUser,
 		Limit:         1,
 	}
-	usersResp, err := s.userStorage.GetUsers(ctx, usersReq)
+	usersResp, err := s.userStorage.Users(ctx, usersReq)
 	if err != nil {
 		return err
 	}
@@ -103,7 +103,7 @@ func (s *userService) IssueUserToken(ctx context.Context, user *domain.User, lif
 	return token.SignedString(s.secret)
 }
 
-func (s *userService) VerifyUserToken(ctx context.Context, token string) (*domain.User, error) {
+func (s *userService) VerifyUserToken(ctx context.Context, token string) (*domain.UserSession, error) {
 	// verify token signature
 	parsedToken, err := jwt.ParseWithClaims(token, &jwt.RegisteredClaims{}, func(token *jwt.Token) (any, error) {
 		return s.secret, nil
@@ -127,7 +127,7 @@ func (s *userService) VerifyUserToken(ctx context.Context, token string) (*domai
 		return nil, fmt.Errorf("%w: %w", domain.ErrUserVerifyToken, err)
 	}
 	usersReq := &domain.GetUsersRequest{Ids: []uuid.UUID{userId}}
-	users, err := s.userStorage.GetUsers(ctx, usersReq)
+	users, err := s.userStorage.Users(ctx, usersReq)
 	if err != nil {
 		return nil, fmt.Errorf("%w: %w", domain.ErrUserVerifyToken, err)
 	}
@@ -136,7 +136,18 @@ func (s *userService) VerifyUserToken(ctx context.Context, token string) (*domai
 		return nil, fmt.Errorf("%w: expected one user: %v", domain.ErrUserVerifyToken, users)
 	}
 
-	return users[0], nil
+	userCredentials, err := s.userCredentialsStorage.UserCredentials(ctx, &domain.GetUserCredentialsRequest{
+		UserId: users[0].Id,
+	})
+	if err != nil {
+		return nil, fmt.Errorf("%w: %w", domain.ErrUserVerifyToken, err)
+	}
+
+	return &domain.UserSession{
+		User:            users[0],
+		UserCredentials: userCredentials,
+		Token:           token,
+	}, nil
 }
 
 func (s *userService) AuthenticateUser(ctx context.Context, authenticator domain.UserAuthenticatorService) (*domain.User, error) {
@@ -151,7 +162,7 @@ func (s *userService) AuthenticateUser(ctx context.Context, authenticator domain
 	}
 
 	usersReq := &domain.GetUsersRequest{Ids: []uuid.UUID{userCredentials.UserId}}
-	users, err := s.userStorage.GetUsers(ctx, usersReq)
+	users, err := s.userStorage.Users(ctx, usersReq)
 	if err != nil {
 		return nil, fmt.Errorf("%w: %w", domain.ErrUserAuthenticate, err)
 	}

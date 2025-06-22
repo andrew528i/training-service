@@ -12,13 +12,13 @@ func AuthorizeMiddleware(userService domain.UserService) fiber.Handler {
 	return func(c fiber.Ctx) error {
 		token := strings.TrimPrefix(c.Get(fiber.HeaderAuthorization), "Bearer ")
 		if token == "" {
-			return SendErrorResponse(c, domain.ErrUserUnauthorized, fiber.StatusUnauthorized)
+			return fiber.NewError(fiber.StatusUnauthorized, domain.ErrUserUnauthorized.Error())
 		}
-		user, err := userService.VerifyUserToken(c.Context(), token)
+		userSession, err := userService.VerifyUserToken(c.Context(), token)
 		if err != nil {
-			return SendErrorResponse(c, err, fiber.StatusUnauthorized)
+			return fiber.NewError(fiber.StatusUnauthorized, domain.ErrUserUnauthorized.Error())
 		}
-		c.Locals("user", user)
+		c.Locals("user", userSession)
 		return c.Next()
 	}
 }

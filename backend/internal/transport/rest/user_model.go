@@ -8,7 +8,7 @@ type User = sharedrest.User // @name User
 
 type UserSignInRequest = sharedrest.UserSignInRequest // @name UserSignInRequest
 
-type UserSignInResponse = sharedrest.UserSignInResponse // @name UserSignInResponse
+type UserSession = sharedrest.UserSession // @name UserSession
 
 type UserRefreshTokenRequest = sharedrest.UserRefreshTokenRequest // @name UserRefreshTokenRequest
 

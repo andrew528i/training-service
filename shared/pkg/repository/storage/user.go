@@ -52,7 +52,7 @@ func (s *userStorage) CreateUser(ctx context.Context, user *domain.User) error {
 	return err
 }
 
-func (s *userStorage) GetUsers(ctx context.Context, req *domain.GetUsersRequest) ([]*domain.User, error) {
+func (s *userStorage) Users(ctx context.Context, req *domain.GetUsersRequest) ([]*domain.User, error) {
 	s.cache.DeleteExpired()
 	req.Validate()
 
