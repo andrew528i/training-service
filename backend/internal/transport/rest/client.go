@@ -19,7 +19,7 @@ type clientHandler struct {
 // clientSignIn handles client authentication requests
 // @Summary Client sign-in
 // @Description Authenticate a client using external ID and return session with tokens
-// @Tags client
+// @Tags Client - Authentication
 // @Accept json
 // @Produce json
 // @Param request body ClientSignInRequest true "Client sign-in credentials"

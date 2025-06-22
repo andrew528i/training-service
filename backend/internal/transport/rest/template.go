@@ -87,7 +87,7 @@ func (s *templateHandler) getTemplates(c fiber.Ctx) error {
 // updateTemplate handles template update requests
 // @Summary Update a template
 // @Description Update template metadata, content, or active status by UUID
-// @Tags template
+// @Tags Admin - Template Management
 // @Accept json
 // @Produce json
 // @Param id path string true "Template UUID" format(uuid)
@@ -120,7 +120,7 @@ func (s *templateHandler) updateTemplate(c fiber.Ctx) error {
 // archiveTemplate handles template archive requests
 // @Summary Archive a template
 // @Description Archive a template by setting its archived timestamp
-// @Tags template
+// @Tags Admin - Template Management
 // @Produce json
 // @Param id path string true "Template UUID" format(uuid)
 // @Success 200 {object} Template "Template archived successfully"

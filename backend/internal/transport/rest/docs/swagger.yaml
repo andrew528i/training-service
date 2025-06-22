@@ -84,7 +84,7 @@ definitions:
         example: "2024-01-01T12:00:00Z"
         type: string
       description:
-        example: User john_doe created new template 'Phishing Training'
+        example: Client john_doe created new template 'Phishing Training'
         type: string
       entity:
         example: USER
@@ -1156,7 +1156,7 @@ paths:
       - BearerAuth: []
       summary: Update a template
       tags:
-      - template
+      - Admin - Template Management
   /api/v1/admin/template/{id}/archive:
     post:
       description: Archive a template by setting its archived timestamp
@@ -1190,7 +1190,7 @@ paths:
       - BearerAuth: []
       summary: Archive a template
       tags:
-      - template
+      - Admin - Template Management
   /api/v1/admin/template/upload:
     post:
       consumes:
@@ -1277,7 +1277,7 @@ paths:
       - application/json
       responses:
         "204":
-          description: User created successfully - returns created user information
+          description: Client created successfully - returns created user information
           schema:
             $ref: '#/definitions/User'
         "400":
@@ -1296,7 +1296,7 @@ paths:
       description: Retrieve detailed information about a specific user using their
         unique identifier.
       parameters:
-      - description: User unique identifier
+      - description: Client unique identifier
         format: uuid
         in: path
         name: user_id
@@ -1306,7 +1306,7 @@ paths:
       - application/json
       responses:
         "200":
-          description: User information retrieved successfully
+          description: Client information retrieved successfully
           schema:
             $ref: '#/definitions/User'
         "400":
@@ -1329,13 +1329,13 @@ paths:
         and active status. All fields are optional - only provided fields will be
         updated.
       parameters:
-      - description: User unique identifier
+      - description: Client unique identifier
         format: uuid
         in: path
         name: user_id
         required: true
         type: string
-      - description: User fields to update (all fields optional)
+      - description: Client fields to update (all fields optional)
         in: body
         name: request
         required: true
@@ -1345,7 +1345,7 @@ paths:
       - application/json
       responses:
         "200":
-          description: User updated successfully - returns updated user information
+          description: Client updated successfully - returns updated user information
           schema:
             $ref: '#/definitions/User'
         "400":
@@ -1419,7 +1419,7 @@ paths:
             $ref: '#/definitions/ErrorResponse'
       summary: Confirm password reset
       tags:
-      - User Authentication
+      - Admin - User Authentication
   /api/v1/admin/user/password/reset:
     post:
       consumes:
@@ -1445,7 +1445,7 @@ paths:
             $ref: '#/definitions/ErrorResponse'
       summary: Request password reset
       tags:
-      - User Authentication
+      - Admin - User Authentication
   /api/v1/admin/user/refresh:
     post:
       consumes:
@@ -1472,7 +1472,7 @@ paths:
             $ref: '#/definitions/ErrorResponse'
       summary: Refresh JWT token
       tags:
-      - User Authentication
+      - Admin - User Authentication
   /api/v1/admin/user/sign-in:
     post:
       consumes:
@@ -1480,7 +1480,7 @@ paths:
       description: Authenticate a user with username/email and password. This endpoint
         does not require authentication and is the entry point for obtaining JWT tokens.
       parameters:
-      - description: User credentials for authentication
+      - description: Client credentials for authentication
         in: body
         name: request
         required: true
@@ -1499,7 +1499,7 @@ paths:
             $ref: '#/definitions/ErrorResponse'
       summary: User sign-in
       tags:
-      - User Authentication
+      - Admin - User Authentication
   /api/v1/admin/user/verify:
     get:
       consumes:
@@ -1517,7 +1517,7 @@ paths:
       - BearerAuth: []
       summary: Verify JWT token
       tags:
-      - User Authentication
+      - Admin - User Authentication
   /api/v1/client/sign-in:
     post:
       consumes:
@@ -1548,10 +1548,11 @@ paths:
             $ref: '#/definitions/ErrorResponse'
       summary: Client sign-in
       tags:
-      - client
+      - Client - Authentication
   /training:
     get:
-      description: Retrieves a list of all training sessions
+      description: Retrieves a list of all training sessions for the authenticated
+        client user
       produces:
       - application/json
       responses:
@@ -1569,7 +1570,7 @@ paths:
       - BearerAuth: []
       summary: Get training sessions
       tags:
-      - Training
+      - Client - Training
     post:
       consumes:
       - application/json
@@ -1596,7 +1597,7 @@ paths:
       - BearerAuth: []
       summary: Start new training
       tags:
-      - Training
+      - Client - Training
   /training/{training_id}:
     put:
       consumes:
@@ -1629,7 +1630,7 @@ paths:
       - BearerAuth: []
       summary: Update training session
       tags:
-      - Training
+      - Client - Training
 securityDefinitions:
   BearerAuth:
     description: Type "Bearer" followed by a space and JWT token.

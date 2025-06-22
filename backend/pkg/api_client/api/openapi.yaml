@@ -1,0 +1,2184 @@
+openapi: 3.0.1
+info:
+  contact:
+    name: API Support
+  description: |-
+    This is an API for the Anti-Phishing system.
+
+    ## Authentication
+    Most endpoints require JWT authentication. Include the JWT token in the Authorization header:
+    `Authorization: Bearer <your-jwt-token>`
+  title: Anti-Phishing API
+  version: "1.0"
+servers:
+- url: //localhost:8888/
+paths:
+  /admin/settings/ldap:
+    get:
+      description: Retrieves the current LDAP server configuration
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LdapSettings'
+          description: LDAP settings retrieved successfully
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Bad request
+      security:
+      - BearerAuth: []
+      summary: Get LDAP settings
+      tags:
+      - Admin - Settings Management
+    put:
+      description: Updates the LDAP server configuration
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LdapSettings'
+        description: LDAP settings to update
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LdapSettings'
+          description: LDAP settings updated successfully
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Bad request or validation error
+      security:
+      - BearerAuth: []
+      summary: Update LDAP settings
+      tags:
+      - Admin - Settings Management
+      x-codegen-request-body-name: request
+  /admin/settings/smtp:
+    get:
+      description: Retrieves the current SMTP server configuration
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SmtpSettings'
+          description: SMTP settings retrieved successfully
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Bad request
+      security:
+      - BearerAuth: []
+      summary: Get SMTP settings
+      tags:
+      - Admin - Settings Management
+    put:
+      description: Updates the SMTP server configuration
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SmtpSettings'
+        description: SMTP settings to update
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SmtpSettings'
+          description: SMTP settings updated successfully
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Bad request or validation error
+      security:
+      - BearerAuth: []
+      summary: Update SMTP settings
+      tags:
+      - Admin - Settings Management
+      x-codegen-request-body-name: request
+  /admin/settings/system:
+    get:
+      description: Retrieves the current system-wide configuration
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemSettings'
+          description: System settings retrieved successfully
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Bad request
+      security:
+      - BearerAuth: []
+      summary: Get system settings
+      tags:
+      - Admin - Settings Management
+    put:
+      description: Updates the system-wide configuration
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SystemSettings'
+        description: System settings to update
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemSettings'
+          description: System settings updated successfully
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Bad request or validation error
+      security:
+      - BearerAuth: []
+      summary: Update system settings
+      tags:
+      - Admin - Settings Management
+      x-codegen-request-body-name: request
+  /api/v1/admin/analytics/metrics:
+    get:
+      description: "Retrieve detailed analytics metrics for user behavior analysis,\
+        \ training effectiveness, and system usage patterns. Supports extensive filtering\
+        \ by user, session, template, event type, platform, and date ranges for comprehensive\
+        \ analytics reporting."
+      parameters:
+      - description: Page number for pagination
+        in: query
+        name: page
+        schema:
+          default: 1
+          minimum: 1
+          type: integer
+      - description: Number of metrics per page
+        in: query
+        name: size
+        schema:
+          default: 10
+          maximum: 100
+          minimum: 1
+          type: integer
+      - description: Filter by specific user ID
+        in: query
+        name: user_id
+        schema:
+          type: string
+      - description: Filter by session ID
+        in: query
+        name: session_id
+        schema:
+          type: string
+      - description: Filter by template ID
+        in: query
+        name: template_id
+        schema:
+          type: string
+      - description: Filter by event type
+        in: query
+        name: event_type
+        schema:
+          type: string
+      - description: Filter by platform
+        in: query
+        name: platform
+        schema:
+          type: string
+      - description: Filter by screen ID
+        in: query
+        name: screen_id
+        schema:
+          type: string
+      - description: Filter by element type
+        in: query
+        name: element_type
+        schema:
+          type: string
+      - description: Filter by completion status
+        in: query
+        name: completion_status
+        schema:
+          type: string
+      - description: Filter metrics from this date (ISO 8601)
+        in: query
+        name: from_date
+        schema:
+          type: string
+      - description: Filter metrics to this date (ISO 8601)
+        in: query
+        name: to_date
+        schema:
+          type: string
+      - description: Return aggregated metrics instead of individual entries
+        in: query
+        name: aggregate
+        schema:
+          default: false
+          type: boolean
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MetricsResponse'
+          description: Analytics metrics retrieved successfully with applied filters
+            and pagination
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: "Bad request - invalid pagination parameters, date format,\
+            \ or filter values"
+      security:
+      - BearerAuth: []
+      summary: Get analytics metrics
+      tags:
+      - Admin - Analytics Management
+  /api/v1/admin/journal:
+    get:
+      description: "Retrieve a paginated list of audit log entries with optional filtering\
+        \ by action type, entity type, user, and date range. This endpoint provides\
+        \ comprehensive audit trail functionality for system administrators."
+      parameters:
+      - description: Page number for pagination
+        in: query
+        name: page
+        schema:
+          default: 1
+          minimum: 1
+          type: integer
+      - description: Number of entries per page
+        in: query
+        name: size
+        schema:
+          default: 10
+          maximum: 100
+          minimum: 1
+          type: integer
+      - description: Filter by action type
+        in: query
+        name: action
+        schema:
+          type: string
+      - description: Filter by entity type
+        in: query
+        name: entity
+        schema:
+          type: string
+      - description: Filter by user ID
+        in: query
+        name: user_id
+        schema:
+          format: uuid
+          type: string
+      - description: Filter entries from this date (ISO 8601)
+        in: query
+        name: from_date
+        schema:
+          type: string
+      - description: Filter entries to this date (ISO 8601)
+        in: query
+        name: to_date
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JournalEntriesResponse'
+          description: Journal entries retrieved successfully with pagination and
+            filtering applied
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: "Bad request - invalid pagination parameters, date format,\
+            \ or filter values"
+      security:
+      - BearerAuth: []
+      summary: Get journal entries
+      tags:
+      - Admin - Journal Management
+  /api/v1/admin/journal/download:
+    get:
+      description: Export audit log entries as a CSV or JSON file with optional date
+        range filtering. This endpoint is useful for compliance reporting and external
+        audit requirements.
+      parameters:
+      - description: Export format (csv or json)
+        in: query
+        name: format
+        schema:
+          default: '"csv"'
+          type: string
+      - description: Export entries from this date (ISO 8601)
+        in: query
+        name: from_date
+        schema:
+          type: string
+      - description: Export entries to this date (ISO 8601)
+        in: query
+        name: to_date
+        schema:
+          type: string
+      - description: Filter by action type
+        in: query
+        name: action
+        schema:
+          type: string
+      - description: Filter by entity type
+        in: query
+        name: entity
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/octet-stream:
+              schema:
+                format: binary
+                type: string
+          description: Journal entries file download (CSV format)
+        "400":
+          content:
+            application/octet-stream:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: "Bad request - invalid date format, unsupported export format,\
+            \ or filter values"
+      security:
+      - BearerAuth: []
+      summary: Download journal entries
+      tags:
+      - Admin - Journal Management
+  /api/v1/admin/license:
+    get:
+      description: "Retrieve a list of all licenses in the system with their details,\
+        \ including status, expiration dates, and available modules."
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LicensesResponse'
+          description: List of licenses retrieved successfully
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Bad request - invalid parameters
+      security:
+      - BearerAuth: []
+      summary: Get licenses list
+      tags:
+      - Admin - License Management
+    post:
+      description: "Upload a new license file as a JSON file. The license file should\
+        \ contain all necessary license information including modules, expiration\
+        \ dates, and signature."
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/_api_v1_admin_license_post_request'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/License'
+          description: License uploaded and processed successfully
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: "Bad request - invalid file format, missing file, or invalid\
+            \ license data"
+      security:
+      - BearerAuth: []
+      summary: Upload license file
+      tags:
+      - Admin - License Management
+  /api/v1/admin/template:
+    get:
+      description: "Retrieve a paginated list of all templates with their metadata,\
+        \ content information, and usage statistics. Supports filtering and pagination."
+      parameters:
+      - description: Filter by archived status
+        in: query
+        name: archived
+        schema:
+          default: false
+          type: boolean
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplatesResponse'
+          description: List of templates with pagination information
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Bad request - invalid pagination parameters
+      security:
+      - BearerAuth: []
+      summary: Get templates list
+      tags:
+      - Admin - Template Management
+  /api/v1/admin/template/upload:
+    post:
+      description: "Upload multiple template bundles as zip files. Each zip file should\
+        \ contain all template assets including images, metadata, and configuration\
+        \ files."
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/_api_v1_admin_template_upload_post_request'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplatesResponse'
+          description: Templates uploaded and created successfully
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: "Bad request - invalid file format, missing files, or corrupted\
+            \ zip archives"
+      security:
+      - BearerAuth: []
+      summary: Upload template bundles
+      tags:
+      - Admin - Template Management
+  /api/v1/admin/template/{id}:
+    put:
+      description: "Update template metadata, content, or active status by UUID"
+      parameters:
+      - description: Template UUID
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateTemplateRequest'
+        description: Template update data
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Template'
+          description: Template updated successfully
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Bad request - invalid UUID or request body
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Template not found
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Internal server error
+      security:
+      - BearerAuth: []
+      summary: Update a template
+      tags:
+      - Admin - Template Management
+      x-codegen-request-body-name: request
+  /api/v1/admin/template/{id}/archive:
+    post:
+      description: Archive a template by setting its archived timestamp
+      parameters:
+      - description: Template UUID
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Template'
+          description: Template archived successfully
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Bad request - invalid UUID
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Template not found
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Internal server error
+      security:
+      - BearerAuth: []
+      summary: Archive a template
+      tags:
+      - Admin - Template Management
+  /api/v1/admin/user:
+    get:
+      description: Retrieve a paginated list of all users in the system. Supports
+        pagination through query parameters.
+      parameters:
+      - description: Page number for pagination
+        in: query
+        name: page
+        schema:
+          default: 1
+          minimum: 1
+          type: integer
+      - description: Number of items per page
+        in: query
+        name: size
+        schema:
+          default: 10
+          maximum: 100
+          minimum: 1
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsersResponse'
+          description: Users retrieved successfully with pagination information
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Bad request - invalid pagination parameters (page/size out
+            of range)
+      security:
+      - BearerAuth: []
+      summary: Get users list
+      tags:
+      - Admin - User Management
+    post:
+      description: "Create a new user with username, email, password, and optional\
+        \ LDAP DN. Username and email must be unique."
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateUserRequest'
+        description: "New user information (username, email, password required)"
+        required: true
+      responses:
+        "204":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: Client created successfully - returns created user information
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Bad request - invalid input data or missing required fields
+      security:
+      - BearerAuth: []
+      summary: Create new user
+      tags:
+      - Admin - User Management
+      x-codegen-request-body-name: request
+  /api/v1/admin/user/ldap:
+    post:
+      description: Search for users in the configured LDAP directory by login pattern.
+        This is used to find LDAP users before linking them to local accounts.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SearchLdapUsersRequest'
+        description: Search criteria for finding LDAP users
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchLdapUsersResponse'
+          description: LDAP search completed successfully - returns matching users
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Bad request - invalid search criteria or missing required fields
+      security:
+      - BearerAuth: []
+      summary: Search LDAP users
+      tags:
+      - Admin - User Management
+      x-codegen-request-body-name: request
+  /api/v1/admin/user/password/confirm:
+    post:
+      description: Complete the password reset process using the one-time token received
+        via email and set a new password. This endpoint does not require authentication.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfirmUserPasswordRequest'
+        description: One-time token and new password
+        required: true
+      responses:
+        "204":
+          content: {}
+          description: Password reset completed successfully
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: "Bad request - invalid token, expired token, or invalid password\
+            \ format"
+      summary: Confirm password reset
+      tags:
+      - Admin - User Authentication
+      x-codegen-request-body-name: request
+  /api/v1/admin/user/password/reset:
+    post:
+      description: Initiate a password reset process by sending a one-time token to
+        the user's email address. This endpoint does not require authentication and
+        can be used when a user has forgotten their password.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetUserPasswordRequest'
+        description: Email address for password reset
+        required: true
+      responses:
+        "204":
+          content: {}
+          description: Password reset email sent successfully
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Bad request - invalid email format or missing email field
+      summary: Request password reset
+      tags:
+      - Admin - User Authentication
+      x-codegen-request-body-name: request
+  /api/v1/admin/user/refresh:
+    post:
+      description: Generate new access and refresh tokens using a valid refresh token.
+        Use this when the access token has expired.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserRefreshTokenRequest'
+        description: Valid refresh token to generate new tokens
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserSession'
+          description: New tokens generated successfully
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Bad request - invalid input format or missing refresh token
+      summary: Refresh JWT token
+      tags:
+      - Admin - User Authentication
+      x-codegen-request-body-name: request
+  /api/v1/admin/user/sign-in:
+    post:
+      description: Authenticate a user with username/email and password. This endpoint
+        does not require authentication and is the entry point for obtaining JWT tokens.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserSignInRequest'
+        description: Client credentials for authentication
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserSession'
+          description: "Authentication successful, returns user info and tokens"
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Bad request - invalid input format or missing required fields
+      summary: User sign-in
+      tags:
+      - Admin - User Authentication
+      x-codegen-request-body-name: request
+  /api/v1/admin/user/verify:
+    get:
+      description: Verify if the provided JWT token in Authorization header is valid
+        and not expired. Returns user information if token is valid.
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: Token is valid - returns authenticated user information
+      security:
+      - BearerAuth: []
+      summary: Verify JWT token
+      tags:
+      - Admin - User Authentication
+  /api/v1/admin/user/{user_id}:
+    get:
+      description: Retrieve detailed information about a specific user using their
+        unique identifier.
+      parameters:
+      - description: Client unique identifier
+        in: path
+        name: user_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: Client information retrieved successfully
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Bad request - invalid user ID format (must be valid UUID)
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Not found - user with specified ID does not exist
+      security:
+      - BearerAuth: []
+      summary: Get user by ID
+      tags:
+      - Admin - User Management
+    put:
+      description: "Update user information including username, email, LDAP DN, password,\
+        \ and active status. All fields are optional - only provided fields will be\
+        \ updated."
+      parameters:
+      - description: Client unique identifier
+        in: path
+        name: user_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateUserRequest'
+        description: Client fields to update (all fields optional)
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: Client updated successfully - returns updated user information
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Bad request - invalid user ID format or invalid field values
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Not found - user with specified ID does not exist
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Conflict - username or email already exists for another user
+      security:
+      - BearerAuth: []
+      summary: Update user
+      tags:
+      - Admin - User Management
+      x-codegen-request-body-name: request
+  /api/v1/client/sign-in:
+    post:
+      description: Authenticate a client using external ID and return session with
+        tokens
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClientSignInRequest'
+        description: Client sign-in credentials
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientSession'
+          description: Client authenticated successfully
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Bad request - invalid request body
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Internal server error
+      summary: Client sign-in
+      tags:
+      - Client - Authentication
+      x-codegen-request-body-name: request
+  /training:
+    get:
+      description: Retrieves a list of all training sessions for the authenticated
+        client user
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/Training'
+                type: array
+          description: Training sessions retrieved successfully
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Bad request
+      security:
+      - BearerAuth: []
+      summary: Get training sessions
+      tags:
+      - Client - Training
+    post:
+      description: Creates and starts a new training session with specified template
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StartTrainingRequest'
+        description: Training start request
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Training'
+          description: Training session started successfully
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Bad request or validation error
+      security:
+      - BearerAuth: []
+      summary: Start new training
+      tags:
+      - Client - Training
+      x-codegen-request-body-name: request
+  /training/{training_id}:
+    put:
+      description: Updates the status of an existing training session
+      parameters:
+      - description: Training ID
+        in: path
+        name: training_id
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateTrainingRequest'
+        description: Training update request
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Training'
+          description: Training session updated successfully
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Bad request or validation error
+      security:
+      - BearerAuth: []
+      summary: Update training session
+      tags:
+      - Client - Training
+      x-codegen-request-body-name: request
+components:
+  schemas:
+    Client:
+      example:
+        external_id: client-123
+        id: 123e4567-e89b-12d3-a456-426614174000
+      properties:
+        external_id:
+          example: client-123
+          type: string
+        id:
+          example: 123e4567-e89b-12d3-a456-426614174000
+          type: string
+      type: object
+    ClientSession:
+      example:
+        refresh_token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        client:
+          external_id: client-123
+          id: 123e4567-e89b-12d3-a456-426614174000
+        token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+      properties:
+        client:
+          $ref: '#/components/schemas/Client'
+        refresh_token:
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+          type: string
+        token:
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+          type: string
+      type: object
+    ClientSignInRequest:
+      example:
+        external_id: client-123
+      properties:
+        external_id:
+          example: client-123
+          type: string
+      required:
+      - external_id
+      type: object
+    ConfirmUserPasswordRequest:
+      example:
+        new_password: newSecurePassword123
+        one_time_token: abc123def456ghi789
+      properties:
+        new_password:
+          example: newSecurePassword123
+          type: string
+        one_time_token:
+          example: abc123def456ghi789
+          type: string
+      required:
+      - new_password
+      - one_time_token
+      type: object
+    CreateUserRequest:
+      example:
+        ldap_dn: "cn=jane.doe,ou=users,dc=example,dc=com"
+        password: password123
+        email: jane.doe@example.com
+        username: jane_doe
+      properties:
+        email:
+          example: jane.doe@example.com
+          type: string
+        ldap_dn:
+          example: "cn=jane.doe,ou=users,dc=example,dc=com"
+          type: string
+        password:
+          example: password123
+          type: string
+        username:
+          example: jane_doe
+          type: string
+      required:
+      - email
+      - password
+      - username
+      type: object
+    ErrorResponse:
+      description: Standard error response format
+      example:
+        error: Invalid input data
+      properties:
+        error:
+          example: Invalid input data
+          type: string
+      type: object
+    JournalEntriesResponse:
+      example:
+        entries:
+        - metadata:
+            key: "{}"
+          action: CREATE
+          created_at: 2024-01-01T12:00:00Z
+          description: Client john_doe created new template 'Phishing Training'
+          id: 123e4567-e89b-12d3-a456-426614174000
+          user:
+            ldap_dn: "cn=john.doe,ou=users,dc=example,dc=com"
+            active: true
+            id: 123e4567-e89b-12d3-a456-426614174000
+            email: john.doe@example.com
+            username: john_doe
+          entity: USER
+        - metadata:
+            key: "{}"
+          action: CREATE
+          created_at: 2024-01-01T12:00:00Z
+          description: Client john_doe created new template 'Phishing Training'
+          id: 123e4567-e89b-12d3-a456-426614174000
+          user:
+            ldap_dn: "cn=john.doe,ou=users,dc=example,dc=com"
+            active: true
+            id: 123e4567-e89b-12d3-a456-426614174000
+            email: john.doe@example.com
+            username: john_doe
+          entity: USER
+        pagination:
+          size: 10
+          page: 1
+      properties:
+        entries:
+          items:
+            $ref: '#/components/schemas/JournalEntry'
+          type: array
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+      type: object
+    JournalEntry:
+      example:
+        metadata:
+          key: "{}"
+        action: CREATE
+        created_at: 2024-01-01T12:00:00Z
+        description: Client john_doe created new template 'Phishing Training'
+        id: 123e4567-e89b-12d3-a456-426614174000
+        user:
+          ldap_dn: "cn=john.doe,ou=users,dc=example,dc=com"
+          active: true
+          id: 123e4567-e89b-12d3-a456-426614174000
+          email: john.doe@example.com
+          username: john_doe
+        entity: USER
+      properties:
+        action:
+          example: CREATE
+          type: string
+        created_at:
+          example: 2024-01-01T12:00:00Z
+          type: string
+        description:
+          example: Client john_doe created new template 'Phishing Training'
+          type: string
+        entity:
+          example: USER
+          type: string
+        id:
+          example: 123e4567-e89b-12d3-a456-426614174000
+          type: string
+        metadata:
+          additionalProperties:
+            type: object
+          type: object
+        user:
+          $ref: '#/components/schemas/User'
+      type: object
+    LdapSettings:
+      description: LDAP settings for user authentication
+      example:
+        hostname: ldap.example.com
+        password: qwerty123
+        port: 389
+        domain: example.com
+        ssl: tls
+        username: admin@example.com
+      properties:
+        domain:
+          description: |-
+            LDAP domain
+            @Description LDAP domain for authentication
+            @Example example.com
+          example: example.com
+          type: string
+        hostname:
+          description: |-
+            LDAP server hostname
+            @Description LDAP server hostname or IP address
+            @Example ldap.example.com
+          example: ldap.example.com
+          type: string
+        password:
+          description: |-
+            LDAP password
+            @Description Password for LDAP binding
+            @Example qwerty123
+          example: qwerty123
+          type: string
+        port:
+          description: |-
+            LDAP server port
+            @Description LDAP server port number
+            @Example 389
+          example: 389
+          type: integer
+        ssl:
+          description: |-
+            SSL configuration
+            @Description SSL/TLS configuration (none, ssl, tls)
+            @Example tls
+          example: tls
+          type: string
+        username:
+          description: |-
+            LDAP username
+            @Description Username for LDAP binding
+            @Example admin@example.com
+          example: admin@example.com
+          type: string
+      required:
+      - domain
+      - hostname
+      - password
+      - port
+      - ssl
+      - username
+      type: object
+    LdapUser:
+      example:
+        ldap_dn: "cn=john.doe,ou=users,dc=example,dc=com"
+        email: john.doe@example.com
+        username: john_doe
+      properties:
+        email:
+          example: john.doe@example.com
+          type: string
+        ldap_dn:
+          example: "cn=john.doe,ou=users,dc=example,dc=com"
+          type: string
+        username:
+          example: john_doe
+          type: string
+      type: object
+    License:
+      example:
+        starts_at: 2024-01-01T00:00:00Z
+        expires_at: 2025-01-01T00:00:00Z
+        signature: signature
+        contract: CONTRACT-2024-001
+        created_at: 2024-01-01T00:00:00Z
+        comment: Enterprise license for company XYZ
+        id: 123e4567-e89b-12d3-a456-426614174000
+        type: enterprise
+        grace_period: 720h
+        modules:
+        - args:
+          - 0
+          - 0
+          code: PHISHING_AWARENESS
+          module_id: 456e7890-e89b-12d3-a456-426614174000
+          name: Phishing Awareness Training
+          description: Interactive phishing awareness training module
+          version: 2
+        - args:
+          - 0
+          - 0
+          code: PHISHING_AWARENESS
+          module_id: 456e7890-e89b-12d3-a456-426614174000
+          name: Phishing Awareness Training
+          description: Interactive phishing awareness training module
+          version: 2
+        capacity: 1000
+      properties:
+        capacity:
+          example: 1000
+          type: integer
+        comment:
+          example: Enterprise license for company XYZ
+          type: string
+        contract:
+          example: CONTRACT-2024-001
+          type: string
+        created_at:
+          example: 2024-01-01T00:00:00Z
+          type: string
+        expires_at:
+          example: 2025-01-01T00:00:00Z
+          type: string
+        grace_period:
+          example: 720h
+          type: string
+        id:
+          example: 123e4567-e89b-12d3-a456-426614174000
+          type: string
+        modules:
+          items:
+            $ref: '#/components/schemas/LicenseModule'
+          type: array
+        signature:
+          type: string
+        starts_at:
+          example: 2024-01-01T00:00:00Z
+          type: string
+        type:
+          example: enterprise
+          type: string
+      type: object
+    LicenseModule:
+      example:
+        args:
+        - 0
+        - 0
+        code: PHISHING_AWARENESS
+        module_id: 456e7890-e89b-12d3-a456-426614174000
+        name: Phishing Awareness Training
+        description: Interactive phishing awareness training module
+        version: 2
+      properties:
+        args:
+          items:
+            type: integer
+          type: array
+        code:
+          example: PHISHING_AWARENESS
+          type: string
+        description:
+          example: Interactive phishing awareness training module
+          type: string
+        module_id:
+          example: 456e7890-e89b-12d3-a456-426614174000
+          type: string
+        name:
+          example: Phishing Awareness Training
+          type: string
+        version:
+          example: 2
+          type: integer
+      type: object
+    LicensesResponse:
+      example:
+        licenses:
+        - starts_at: 2024-01-01T00:00:00Z
+          expires_at: 2025-01-01T00:00:00Z
+          signature: signature
+          contract: CONTRACT-2024-001
+          created_at: 2024-01-01T00:00:00Z
+          comment: Enterprise license for company XYZ
+          id: 123e4567-e89b-12d3-a456-426614174000
+          type: enterprise
+          grace_period: 720h
+          modules:
+          - args:
+            - 0
+            - 0
+            code: PHISHING_AWARENESS
+            module_id: 456e7890-e89b-12d3-a456-426614174000
+            name: Phishing Awareness Training
+            description: Interactive phishing awareness training module
+            version: 2
+          - args:
+            - 0
+            - 0
+            code: PHISHING_AWARENESS
+            module_id: 456e7890-e89b-12d3-a456-426614174000
+            name: Phishing Awareness Training
+            description: Interactive phishing awareness training module
+            version: 2
+          capacity: 1000
+        - starts_at: 2024-01-01T00:00:00Z
+          expires_at: 2025-01-01T00:00:00Z
+          signature: signature
+          contract: CONTRACT-2024-001
+          created_at: 2024-01-01T00:00:00Z
+          comment: Enterprise license for company XYZ
+          id: 123e4567-e89b-12d3-a456-426614174000
+          type: enterprise
+          grace_period: 720h
+          modules:
+          - args:
+            - 0
+            - 0
+            code: PHISHING_AWARENESS
+            module_id: 456e7890-e89b-12d3-a456-426614174000
+            name: Phishing Awareness Training
+            description: Interactive phishing awareness training module
+            version: 2
+          - args:
+            - 0
+            - 0
+            code: PHISHING_AWARENESS
+            module_id: 456e7890-e89b-12d3-a456-426614174000
+            name: Phishing Awareness Training
+            description: Interactive phishing awareness training module
+            version: 2
+          capacity: 1000
+        active:
+          starts_at: 2024-01-01T00:00:00Z
+          expires_at: 2025-01-01T00:00:00Z
+          signature: signature
+          contract: CONTRACT-2024-001
+          created_at: 2024-01-01T00:00:00Z
+          comment: Enterprise license for company XYZ
+          id: 123e4567-e89b-12d3-a456-426614174000
+          type: enterprise
+          grace_period: 720h
+          modules:
+          - args:
+            - 0
+            - 0
+            code: PHISHING_AWARENESS
+            module_id: 456e7890-e89b-12d3-a456-426614174000
+            name: Phishing Awareness Training
+            description: Interactive phishing awareness training module
+            version: 2
+          - args:
+            - 0
+            - 0
+            code: PHISHING_AWARENESS
+            module_id: 456e7890-e89b-12d3-a456-426614174000
+            name: Phishing Awareness Training
+            description: Interactive phishing awareness training module
+            version: 2
+          capacity: 1000
+      properties:
+        active:
+          $ref: '#/components/schemas/License'
+        licenses:
+          items:
+            $ref: '#/components/schemas/License'
+          type: array
+      type: object
+    Metric:
+      example:
+        navigation_timestamp: 2024-01-01T12:05:00Z
+        screen_type: training
+        app_version: 1.2.3
+        exit_timestamp: 2024-01-01T12:05:00Z
+        navigation_type: FORWARD
+        playback_completed: 2024-01-01T12:08:00Z
+        created_at: 2024-01-01T12:00:00Z
+        interaction_type: click
+        time_to_interact: 15
+        element_type: button
+        event_timestamp: 2024-01-01T12:00:00Z
+        platform: android
+        time_spent: 300
+        event_type: SCREEN_VIEW
+        to_screen_id: screen_quiz
+        media_type: video
+        completion_status: completed
+        media_id: video_training_001
+        id: metric_123456
+        is_complete: true
+        playback_started: 2024-01-01T12:03:00Z
+        session_id: session_abc123
+        element_id: button_next
+        from_screen_id: screen_intro
+        interaction_result: success
+        playback_duration: 300
+        device_info: iPhone 14 Pro
+        entry_timestamp: 2024-01-01T12:00:00Z
+        user_id: user_789
+        screen_id: screen_intro
+        template_id: template_def456
+        action_timestamp: 2024-01-01T12:02:30Z
+      properties:
+        action_timestamp:
+          example: 2024-01-01T12:02:30Z
+          type: string
+        app_version:
+          example: 1.2.3
+          type: string
+        completion_status:
+          description: Session metrics
+          example: completed
+          type: string
+        created_at:
+          example: 2024-01-01T12:00:00Z
+          type: string
+        device_info:
+          example: iPhone 14 Pro
+          type: string
+        element_id:
+          description: Interactive element metrics
+          example: button_next
+          type: string
+        element_type:
+          example: button
+          type: string
+        entry_timestamp:
+          example: 2024-01-01T12:00:00Z
+          type: string
+        event_timestamp:
+          example: 2024-01-01T12:00:00Z
+          type: string
+        event_type:
+          example: SCREEN_VIEW
+          type: string
+        exit_timestamp:
+          example: 2024-01-01T12:05:00Z
+          type: string
+        from_screen_id:
+          example: screen_intro
+          type: string
+        id:
+          example: metric_123456
+          type: string
+        interaction_result:
+          example: success
+          type: string
+        interaction_type:
+          example: click
+          type: string
+        is_complete:
+          example: true
+          type: boolean
+        media_id:
+          description: Media metrics
+          example: video_training_001
+          type: string
+        media_type:
+          example: video
+          type: string
+        navigation_timestamp:
+          example: 2024-01-01T12:05:00Z
+          type: string
+        navigation_type:
+          description: Navigation metrics
+          example: FORWARD
+          type: string
+        platform:
+          example: android
+          type: string
+        playback_completed:
+          example: 2024-01-01T12:08:00Z
+          type: string
+        playback_duration:
+          example: 300
+          type: integer
+        playback_started:
+          example: 2024-01-01T12:03:00Z
+          type: string
+        screen_id:
+          description: Screen usage metrics
+          example: screen_intro
+          type: string
+        screen_type:
+          example: training
+          type: string
+        session_id:
+          example: session_abc123
+          type: string
+        template_id:
+          example: template_def456
+          type: string
+        time_spent:
+          example: 300
+          type: integer
+        time_to_interact:
+          example: 15
+          type: integer
+        to_screen_id:
+          example: screen_quiz
+          type: string
+        user_id:
+          example: user_789
+          type: string
+      required:
+      - event_type
+      - user_id
+      type: object
+    MetricsResponse:
+      example:
+        pagination:
+          size: 10
+          page: 1
+        metrics:
+        - navigation_timestamp: 2024-01-01T12:05:00Z
+          screen_type: training
+          app_version: 1.2.3
+          exit_timestamp: 2024-01-01T12:05:00Z
+          navigation_type: FORWARD
+          playback_completed: 2024-01-01T12:08:00Z
+          created_at: 2024-01-01T12:00:00Z
+          interaction_type: click
+          time_to_interact: 15
+          element_type: button
+          event_timestamp: 2024-01-01T12:00:00Z
+          platform: android
+          time_spent: 300
+          event_type: SCREEN_VIEW
+          to_screen_id: screen_quiz
+          media_type: video
+          completion_status: completed
+          media_id: video_training_001
+          id: metric_123456
+          is_complete: true
+          playback_started: 2024-01-01T12:03:00Z
+          session_id: session_abc123
+          element_id: button_next
+          from_screen_id: screen_intro
+          interaction_result: success
+          playback_duration: 300
+          device_info: iPhone 14 Pro
+          entry_timestamp: 2024-01-01T12:00:00Z
+          user_id: user_789
+          screen_id: screen_intro
+          template_id: template_def456
+          action_timestamp: 2024-01-01T12:02:30Z
+        - navigation_timestamp: 2024-01-01T12:05:00Z
+          screen_type: training
+          app_version: 1.2.3
+          exit_timestamp: 2024-01-01T12:05:00Z
+          navigation_type: FORWARD
+          playback_completed: 2024-01-01T12:08:00Z
+          created_at: 2024-01-01T12:00:00Z
+          interaction_type: click
+          time_to_interact: 15
+          element_type: button
+          event_timestamp: 2024-01-01T12:00:00Z
+          platform: android
+          time_spent: 300
+          event_type: SCREEN_VIEW
+          to_screen_id: screen_quiz
+          media_type: video
+          completion_status: completed
+          media_id: video_training_001
+          id: metric_123456
+          is_complete: true
+          playback_started: 2024-01-01T12:03:00Z
+          session_id: session_abc123
+          element_id: button_next
+          from_screen_id: screen_intro
+          interaction_result: success
+          playback_duration: 300
+          device_info: iPhone 14 Pro
+          entry_timestamp: 2024-01-01T12:00:00Z
+          user_id: user_789
+          screen_id: screen_intro
+          template_id: template_def456
+          action_timestamp: 2024-01-01T12:02:30Z
+      properties:
+        metrics:
+          items:
+            $ref: '#/components/schemas/Metric'
+          type: array
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+      type: object
+    Pagination:
+      description: Pagination details for paginated responses
+      example:
+        size: 10
+        page: 1
+      properties:
+        page:
+          example: 1
+          type: integer
+        size:
+          example: 10
+          type: integer
+      type: object
+    ResetUserPasswordRequest:
+      example:
+        email: john.doe@example.com
+      properties:
+        email:
+          example: john.doe@example.com
+          type: string
+      required:
+      - email
+      type: object
+    SearchLdapUsersRequest:
+      example:
+        login: john
+      properties:
+        login:
+          example: john
+          type: string
+      required:
+      - login
+      type: object
+    SearchLdapUsersResponse:
+      example:
+        users:
+        - ldap_dn: "cn=john.doe,ou=users,dc=example,dc=com"
+          email: john.doe@example.com
+          username: john_doe
+        - ldap_dn: "cn=john.doe,ou=users,dc=example,dc=com"
+          email: john.doe@example.com
+          username: john_doe
+      properties:
+        users:
+          items:
+            $ref: '#/components/schemas/LdapUser'
+          type: array
+      type: object
+    SmtpSettings:
+      description: SMTP settings for email delivery
+      example:
+        hostname: smtp.example.com
+        password: password123
+        port: 587
+        from: noreply@example.com
+        ssl: true
+        username: user@example.com
+      properties:
+        from:
+          description: |-
+            From email address
+            @Description Default sender email address
+            @Example noreply@example.com
+          example: noreply@example.com
+          type: string
+        hostname:
+          description: |-
+            SMTP server hostname
+            @Description SMTP server hostname or IP address
+            @Example smtp.example.com
+          example: smtp.example.com
+          type: string
+        password:
+          description: |-
+            SMTP password
+            @Description Password for SMTP authentication
+            @Example password123
+          example: password123
+          type: string
+        port:
+          description: |-
+            SMTP server port
+            @Description SMTP server port number
+            @Example 587
+          example: 587
+          type: integer
+        ssl:
+          description: |-
+            SSL/TLS enabled
+            @Description Whether to use SSL/TLS encryption
+            @Example true
+          example: true
+          type: boolean
+        username:
+          description: |-
+            SMTP username
+            @Description Username for SMTP authentication
+            @Example user@example.com
+          example: user@example.com
+          type: string
+      required:
+      - from
+      - hostname
+      - password
+      - port
+      - username
+      type: object
+    StartTrainingRequest:
+      description: Request payload for starting a new training session
+      example:
+        template_id: 456e7890-e12b-34d5-a678-901234567890
+      properties:
+        template_id:
+          description: |-
+            Template ID
+            @Description ID of the template to use for training
+            @Example 456e7890-e12b-34d5-a678-901234567890
+          example: 456e7890-e12b-34d5-a678-901234567890
+          type: string
+      required:
+      - template_id
+      type: object
+    SystemSettings:
+      description: System-wide configuration settings
+      example:
+        static_base_url: https://static.example.com
+        ldap: true
+        static_volume_path: /var/www/static
+      properties:
+        ldap:
+          description: |-
+            LDAP enabled
+            @Description Whether LDAP authentication is enabled
+            @Example true
+          example: true
+          type: boolean
+        static_base_url:
+          description: |-
+            Static base URL
+            @Description Base URL for static content delivery
+            @Example https://static.example.com
+          example: https://static.example.com
+          type: string
+        static_volume_path:
+          description: |-
+            Static volume path
+            @Description File system path for static content storage
+            @Example /var/www/static
+          example: /var/www/static
+          type: string
+      required:
+      - static_base_url
+      - static_volume_path
+      type: object
+    Template:
+      example:
+        archived: false
+        metadata:
+          sub_title: Learn to identify phishing attempts
+          description: Interactive training module for phishing awareness
+          button_text: Start Training
+          title: Phishing Awareness Training
+        id: 123e4567-e89b-12d3-a456-426614174000
+        content:
+          ios_screens:
+          - screen1.jpg
+          - screen2.jpg
+          thumbnail_image_url: https://example.com/thumbnails/template1.jpg
+          image_url: https://example.com/images/template1.jpg
+          android_screens:
+          - screen1.jpg
+          - screen2.jpg
+        statistics:
+          started_count: 150
+          completed_count: 120
+      properties:
+        archived:
+          example: false
+          type: boolean
+        content:
+          $ref: '#/components/schemas/TemplateContent'
+        id:
+          example: 123e4567-e89b-12d3-a456-426614174000
+          type: string
+        metadata:
+          $ref: '#/components/schemas/TemplateMetadata'
+        statistics:
+          $ref: '#/components/schemas/TemplateStatistics'
+      type: object
+    TemplateContent:
+      example:
+        ios_screens:
+        - screen1.jpg
+        - screen2.jpg
+        thumbnail_image_url: https://example.com/thumbnails/template1.jpg
+        image_url: https://example.com/images/template1.jpg
+        android_screens:
+        - screen1.jpg
+        - screen2.jpg
+      properties:
+        android_screens:
+          example:
+          - screen1.jpg
+          - screen2.jpg
+          items:
+            type: string
+          type: array
+        image_url:
+          example: https://example.com/images/template1.jpg
+          type: string
+        ios_screens:
+          example:
+          - screen1.jpg
+          - screen2.jpg
+          items:
+            type: string
+          type: array
+        thumbnail_image_url:
+          example: https://example.com/thumbnails/template1.jpg
+          type: string
+      type: object
+    TemplateMetadata:
+      example:
+        sub_title: Learn to identify phishing attempts
+        description: Interactive training module for phishing awareness
+        button_text: Start Training
+        title: Phishing Awareness Training
+      properties:
+        button_text:
+          example: Start Training
+          type: string
+        description:
+          example: Interactive training module for phishing awareness
+          type: string
+        sub_title:
+          example: Learn to identify phishing attempts
+          type: string
+        title:
+          example: Phishing Awareness Training
+          type: string
+      type: object
+    TemplateStatistics:
+      example:
+        started_count: 150
+        completed_count: 120
+      properties:
+        completed_count:
+          example: 120
+          type: integer
+        started_count:
+          example: 150
+          type: integer
+      type: object
+    TemplatesResponse:
+      example:
+        templates:
+        - archived: false
+          metadata:
+            sub_title: Learn to identify phishing attempts
+            description: Interactive training module for phishing awareness
+            button_text: Start Training
+            title: Phishing Awareness Training
+          id: 123e4567-e89b-12d3-a456-426614174000
+          content:
+            ios_screens:
+            - screen1.jpg
+            - screen2.jpg
+            thumbnail_image_url: https://example.com/thumbnails/template1.jpg
+            image_url: https://example.com/images/template1.jpg
+            android_screens:
+            - screen1.jpg
+            - screen2.jpg
+          statistics:
+            started_count: 150
+            completed_count: 120
+        - archived: false
+          metadata:
+            sub_title: Learn to identify phishing attempts
+            description: Interactive training module for phishing awareness
+            button_text: Start Training
+            title: Phishing Awareness Training
+          id: 123e4567-e89b-12d3-a456-426614174000
+          content:
+            ios_screens:
+            - screen1.jpg
+            - screen2.jpg
+            thumbnail_image_url: https://example.com/thumbnails/template1.jpg
+            image_url: https://example.com/images/template1.jpg
+            android_screens:
+            - screen1.jpg
+            - screen2.jpg
+          statistics:
+            started_count: 150
+            completed_count: 120
+      properties:
+        templates:
+          items:
+            $ref: '#/components/schemas/Template'
+          type: array
+      type: object
+    Training:
+      description: Training session with template and status information
+      example:
+        template: "{}"
+        id: 123e4567-e89b-12d3-a456-426614174000
+        status: pending
+      properties:
+        id:
+          description: |-
+            Training ID
+            @Description Unique identifier for the training session
+            @Example 123e4567-e89b-12d3-a456-426614174000
+          example: 123e4567-e89b-12d3-a456-426614174000
+          type: string
+        status:
+          description: |-
+            Training status
+            @Description Current status of the training (new, pending, completed)
+            @Example pending
+          enum:
+          - new
+          - pending
+          - completed
+          example: pending
+          type: string
+        template:
+          allOf:
+          - $ref: '#/components/schemas/Template'
+          description: |-
+            Training template
+            @Description Template used for this training session
+          type: object
+      required:
+      - id
+      - status
+      - template
+      type: object
+    UpdateTemplateRequest:
+      example:
+        metadata:
+          sub_title: Learn to identify phishing attempts
+          description: Interactive training module for phishing awareness
+          button_text: Start Training
+          title: Phishing Awareness Training
+        active: true
+        content:
+          ios_screens:
+          - screen1.jpg
+          - screen2.jpg
+          thumbnail_image_url: https://example.com/thumbnails/template1.jpg
+          image_url: https://example.com/images/template1.jpg
+          android_screens:
+          - screen1.jpg
+          - screen2.jpg
+      properties:
+        active:
+          example: true
+          type: boolean
+        content:
+          $ref: '#/components/schemas/TemplateContent'
+        metadata:
+          $ref: '#/components/schemas/TemplateMetadata'
+      type: object
+    UpdateTrainingRequest:
+      description: Request payload for updating training status
+      example:
+        status: completed
+      properties:
+        status:
+          description: |-
+            Training status
+            @Description New status for the training (new, pending, completed)
+            @Example completed
+          enum:
+          - new
+          - pending
+          - completed
+          example: completed
+          type: string
+      required:
+      - status
+      type: object
+    UpdateUserRequest:
+      example:
+        ldap_dn: "cn=john.doe,ou=users,dc=example,dc=com"
+        password: newpassword123
+        active: true
+        email: john.doe.updated@example.com
+        username: john_doe_updated
+      properties:
+        active:
+          example: true
+          type: boolean
+        email:
+          example: john.doe.updated@example.com
+          type: string
+        ldap_dn:
+          example: "cn=john.doe,ou=users,dc=example,dc=com"
+          type: string
+        password:
+          example: newpassword123
+          type: string
+        username:
+          example: john_doe_updated
+          type: string
+      type: object
+    User:
+      example:
+        ldap_dn: "cn=john.doe,ou=users,dc=example,dc=com"
+        active: true
+        id: 123e4567-e89b-12d3-a456-426614174000
+        email: john.doe@example.com
+        username: john_doe
+      properties:
+        active:
+          example: true
+          type: boolean
+        email:
+          example: john.doe@example.com
+          type: string
+        id:
+          example: 123e4567-e89b-12d3-a456-426614174000
+          type: string
+        ldap_dn:
+          example: "cn=john.doe,ou=users,dc=example,dc=com"
+          type: string
+        username:
+          example: john_doe
+          type: string
+      type: object
+    UserRefreshTokenRequest:
+      example:
+        refresh_token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+      properties:
+        refresh_token:
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+          type: string
+      required:
+      - refresh_token
+      type: object
+    UserSession:
+      example:
+        refresh_token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        user:
+          ldap_dn: "cn=john.doe,ou=users,dc=example,dc=com"
+          active: true
+          id: 123e4567-e89b-12d3-a456-426614174000
+          email: john.doe@example.com
+          username: john_doe
+        token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+      properties:
+        refresh_token:
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+          type: string
+        token:
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+          type: string
+        user:
+          $ref: '#/components/schemas/User'
+      type: object
+    UserSignInRequest:
+      example:
+        password: password123
+        login: john_doe
+      properties:
+        login:
+          example: john_doe
+          type: string
+        password:
+          example: password123
+          type: string
+      required:
+      - login
+      - password
+      type: object
+    UsersResponse:
+      example:
+        pagination:
+          size: 10
+          page: 1
+        users:
+        - ldap_dn: "cn=john.doe,ou=users,dc=example,dc=com"
+          active: true
+          id: 123e4567-e89b-12d3-a456-426614174000
+          email: john.doe@example.com
+          username: john_doe
+        - ldap_dn: "cn=john.doe,ou=users,dc=example,dc=com"
+          active: true
+          id: 123e4567-e89b-12d3-a456-426614174000
+          email: john.doe@example.com
+          username: john_doe
+      properties:
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+        users:
+          items:
+            $ref: '#/components/schemas/User'
+          type: array
+      type: object
+    _api_v1_admin_license_post_request:
+      properties:
+        file:
+          description: JSON file containing license data
+          format: binary
+          type: string
+      required:
+      - file
+      type: object
+    _api_v1_admin_template_upload_post_request:
+      properties:
+        files:
+          description: Array of zip files containing template bundles
+          items:
+            format: binary
+            type: file
+          type: array
+      required:
+      - files
+      type: object
+  securitySchemes:
+    BearerAuth:
+      description: Type "Bearer" followed by a space and JWT token.
+      in: header
+      name: Authorization
+      type: apiKey
+x-original-swagger-version: "2.0"

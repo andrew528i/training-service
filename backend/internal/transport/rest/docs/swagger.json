@@ -702,7 +702,7 @@
                     "application/json"
                 ],
                 "tags": [
-                    "template"
+                    "Admin - Template Management"
                 ],
                 "summary": "Update a template",
                 "parameters": [
@@ -764,7 +764,7 @@
                     "application/json"
                 ],
                 "tags": [
-                    "template"
+                    "Admin - Template Management"
                 ],
                 "summary": "Archive a template",
                 "parameters": [
@@ -887,7 +887,7 @@
                 ],
                 "responses": {
                     "204": {
-                        "description": "User created successfully - returns created user information",
+                        "description": "Client created successfully - returns created user information",
                         "schema": {
                             "$ref": "#/definitions/User"
                         }
@@ -956,7 +956,7 @@
                     "application/json"
                 ],
                 "tags": [
-                    "User Authentication"
+                    "Admin - User Authentication"
                 ],
                 "summary": "Confirm password reset",
                 "parameters": [
@@ -993,7 +993,7 @@
                     "application/json"
                 ],
                 "tags": [
-                    "User Authentication"
+                    "Admin - User Authentication"
                 ],
                 "summary": "Request password reset",
                 "parameters": [
@@ -1030,7 +1030,7 @@
                     "application/json"
                 ],
                 "tags": [
-                    "User Authentication"
+                    "Admin - User Authentication"
                 ],
                 "summary": "Refresh JWT token",
                 "parameters": [
@@ -1070,12 +1070,12 @@
                     "application/json"
                 ],
                 "tags": [
-                    "User Authentication"
+                    "Admin - User Authentication"
                 ],
                 "summary": "User sign-in",
                 "parameters": [
                     {
-                        "description": "User credentials for authentication",
+                        "description": "Client credentials for authentication",
                         "name": "request",
                         "in": "body",
                         "required": true,
@@ -1115,7 +1115,7 @@
                     "application/json"
                 ],
                 "tags": [
-                    "User Authentication"
+                    "Admin - User Authentication"
                 ],
                 "summary": "Verify JWT token",
                 "responses": {
@@ -1150,7 +1150,7 @@
                     {
                         "type": "string",
                         "format": "uuid",
-                        "description": "User unique identifier",
+                        "description": "Client unique identifier",
                         "name": "user_id",
                         "in": "path",
                         "required": true
@@ -1158,7 +1158,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "User information retrieved successfully",
+                        "description": "Client information retrieved successfully",
                         "schema": {
                             "$ref": "#/definitions/User"
                         }
@@ -1198,13 +1198,13 @@
                     {
                         "type": "string",
                         "format": "uuid",
-                        "description": "User unique identifier",
+                        "description": "Client unique identifier",
                         "name": "user_id",
                         "in": "path",
                         "required": true
                     },
                     {
-                        "description": "User fields to update (all fields optional)",
+                        "description": "Client fields to update (all fields optional)",
                         "name": "request",
                         "in": "body",
                         "required": true,
@@ -1215,7 +1215,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "User updated successfully - returns updated user information",
+                        "description": "Client updated successfully - returns updated user information",
                         "schema": {
                             "$ref": "#/definitions/User"
                         }
@@ -1251,7 +1251,7 @@
                     "application/json"
                 ],
                 "tags": [
-                    "client"
+                    "Client - Authentication"
                 ],
                 "summary": "Client sign-in",
                 "parameters": [
@@ -1294,12 +1294,12 @@
                         "BearerAuth": []
                     }
                 ],
-                "description": "Retrieves a list of all training sessions",
+                "description": "Retrieves a list of all training sessions for the authenticated client user",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
-                    "Training"
+                    "Client - Training"
                 ],
                 "summary": "Get training sessions",
                 "responses": {
@@ -1334,7 +1334,7 @@
                     "application/json"
                 ],
                 "tags": [
-                    "Training"
+                    "Client - Training"
                 ],
                 "summary": "Start new training",
                 "parameters": [
@@ -1379,7 +1379,7 @@
                     "application/json"
                 ],
                 "tags": [
-                    "Training"
+                    "Client - Training"
                 ],
                 "summary": "Update training session",
                 "parameters": [
@@ -1539,7 +1539,7 @@
                 },
                 "description": {
                     "type": "string",
-                    "example": "User john_doe created new template 'Phishing Training'"
+                    "example": "Client john_doe created new template 'Phishing Training'"
                 },
                 "entity": {
                     "type": "string",

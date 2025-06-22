@@ -21,7 +21,7 @@ type userHandler struct {
 // signInUser authenticates a user and returns JWT tokens
 // @Summary User sign-in
 // @Description Authenticate a user with username/email and password. This endpoint does not require authentication and is the entry point for obtaining JWT tokens.
-// @Tags User Authentication
+// @Tags Admin - User Authentication
 // @Accept json
 // @Produce json
 // @Param request body UserSignInRequest true "Client credentials for authentication"
@@ -47,7 +47,7 @@ func (s *userHandler) signInUser(c fiber.Ctx) error {
 // verifyUserToken verifies the validity of a JWT token
 // @Summary Verify JWT token
 // @Description Verify if the provided JWT token in Authorization header is valid and not expired. Returns user information if token is valid.
-// @Tags User Authentication
+// @Tags Admin - User Authentication
 // @Accept json
 // @Produce json
 // @Security BearerAuth
@@ -61,7 +61,7 @@ func (s *userHandler) verifyUserToken(c fiber.Ctx) error {
 // refreshUserToken refreshes an expired JWT token using a refresh token
 // @Summary Refresh JWT token
 // @Description Generate new access and refresh tokens using a valid refresh token. Use this when the access token has expired.
-// @Tags User Authentication
+// @Tags Admin - User Authentication
 // @Accept json
 // @Produce json
 // @Param request body UserRefreshTokenRequest true "Valid refresh token to generate new tokens"
@@ -70,8 +70,6 @@ func (s *userHandler) verifyUserToken(c fiber.Ctx) error {
 // @Router /api/v1/admin/user/refresh [post]
 func (s *userHandler) refreshUserToken(c fiber.Ctx) error {
 	var req UserRefreshTokenRequest
-
-	c.Response().SetStatusCode(fiber.StatusUnauthorized)
 
 	if err := c.Bind().JSON(&req); err != nil {
 		return fiber.NewError(fiber.StatusUnauthorized, err.Error())
@@ -243,7 +241,7 @@ func (s *userHandler) createUser(c fiber.Ctx) error {
 // resetUserPassword initiates a password reset process
 // @Summary Request password reset
 // @Description Initiate a password reset process by sending a one-time token to the user's email address. This endpoint does not require authentication and can be used when a user has forgotten their password.
-// @Tags User Authentication
+// @Tags Admin - User Authentication
 // @Accept json
 // @Produce json
 // @Param request body ResetUserPasswordRequest true "Email address for password reset"
@@ -257,7 +255,7 @@ func (s *userHandler) resetUserPassword(c fiber.Ctx) error {
 // confirmUserPassword completes the password reset process
 // @Summary Confirm password reset
 // @Description Complete the password reset process using the one-time token received via email and set a new password. This endpoint does not require authentication.
-// @Tags User Authentication
+// @Tags Admin - User Authentication
 // @Accept json
 // @Produce json
 // @Param request body ConfirmUserPasswordRequest true "One-time token and new password"

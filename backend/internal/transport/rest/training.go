@@ -22,7 +22,7 @@ func newTrainingHandler(trainingAppService domain.TrainingAppService, templateAp
 // getTrainings retrieves all training sessions
 // @Summary Get training sessions
 // @Description Retrieves a list of all training sessions for the authenticated client user
-// @Tags Training
+// @Tags Client - Training
 // @Security BearerAuth
 // @Produce json
 // @Success 200 {array} Training "Training sessions retrieved successfully"
@@ -77,7 +77,7 @@ func (h *trainingHandler) getTrainings(c fiber.Ctx) error {
 // startTraining creates a new training session
 // @Summary Start new training
 // @Description Creates and starts a new training session with specified template
-// @Tags Training
+// @Tags Client - Training
 // @Security BearerAuth
 // @Accept json
 // @Produce json
@@ -116,7 +116,7 @@ func (h *trainingHandler) startTraining(c fiber.Ctx) error {
 // updateTraining updates an existing training session
 // @Summary Update training session
 // @Description Updates the status of an existing training session
-// @Tags Training
+// @Tags Client - Training
 // @Security BearerAuth
 // @Accept json
 // @Produce json

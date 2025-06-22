@@ -76,11 +76,15 @@ type Application struct {
 
 func (s *Application) Initialize() error {
 	s.Ctx, s.Cancel = context.WithCancel(context.Background())
-	config, err := sharedConfig.Load[serviceConfig.Service](EnvPrefix, ConfigFilename)
-	if err != nil {
-		return err
+
+	var err error
+
+	if s.Config == nil {
+		s.Config, err = sharedConfig.Load[serviceConfig.Service](EnvPrefix, ConfigFilename)
+		if err != nil {
+			return err
+		}
 	}
-	s.Config = config
 
 	// TODO: validate config
 
@@ -93,10 +97,10 @@ func (s *Application) Initialize() error {
 		return err
 	}
 
-	s.ClickhouseConnection, err = shared.ConnectClickhouse(s.Ctx, s.Config.Clickhouse)
-	if err != nil {
-		return err
-	}
+	//s.ClickhouseConnection, err = shared.ConnectClickhouse(s.Ctx, s.Config.Clickhouse)
+	//if err != nil {
+	//	return err
+	//}
 
 	s.UserStorage = sharedStorage.NewUserStorage(s.PostgresConnection)
 	s.UserCredentialsStorage = sharedStorage.NewUserCredentialsStorage(s.PostgresConnection)

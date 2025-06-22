@@ -708,7 +708,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "template"
+                    "Admin - Template Management"
                 ],
                 "summary": "Update a template",
                 "parameters": [
@@ -770,7 +770,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "template"
+                    "Admin - Template Management"
                 ],
                 "summary": "Archive a template",
                 "parameters": [
@@ -826,7 +826,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "Admin - Client Management"
+                    "Admin - User Management"
                 ],
                 "summary": "Get users list",
                 "parameters": [
@@ -877,7 +877,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "Admin - Client Management"
+                    "Admin - User Management"
                 ],
                 "summary": "Create new user",
                 "parameters": [
@@ -895,7 +895,7 @@ const docTemplate = `{
                     "204": {
                         "description": "Client created successfully - returns created user information",
                         "schema": {
-                            "$ref": "#/definitions/Client"
+                            "$ref": "#/definitions/User"
                         }
                     },
                     "400": {
@@ -922,7 +922,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "Admin - Client Management"
+                    "Admin - User Management"
                 ],
                 "summary": "Search LDAP users",
                 "parameters": [
@@ -962,7 +962,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "Client Authentication"
+                    "Admin - User Authentication"
                 ],
                 "summary": "Confirm password reset",
                 "parameters": [
@@ -999,7 +999,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "Client Authentication"
+                    "Admin - User Authentication"
                 ],
                 "summary": "Request password reset",
                 "parameters": [
@@ -1036,7 +1036,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "Client Authentication"
+                    "Admin - User Authentication"
                 ],
                 "summary": "Refresh JWT token",
                 "parameters": [
@@ -1076,9 +1076,9 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "Client Authentication"
+                    "Admin - User Authentication"
                 ],
-                "summary": "Client sign-in",
+                "summary": "User sign-in",
                 "parameters": [
                     {
                         "description": "Client credentials for authentication",
@@ -1121,14 +1121,14 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "Client Authentication"
+                    "Admin - User Authentication"
                 ],
                 "summary": "Verify JWT token",
                 "responses": {
                     "200": {
                         "description": "Token is valid - returns authenticated user information",
                         "schema": {
-                            "$ref": "#/definitions/Client"
+                            "$ref": "#/definitions/User"
                         }
                     }
                 }
@@ -1149,7 +1149,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "Admin - Client Management"
+                    "Admin - User Management"
                 ],
                 "summary": "Get user by ID",
                 "parameters": [
@@ -1166,7 +1166,7 @@ const docTemplate = `{
                     "200": {
                         "description": "Client information retrieved successfully",
                         "schema": {
-                            "$ref": "#/definitions/Client"
+                            "$ref": "#/definitions/User"
                         }
                     },
                     "400": {
@@ -1197,7 +1197,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "Admin - Client Management"
+                    "Admin - User Management"
                 ],
                 "summary": "Update user",
                 "parameters": [
@@ -1223,7 +1223,7 @@ const docTemplate = `{
                     "200": {
                         "description": "Client updated successfully - returns updated user information",
                         "schema": {
-                            "$ref": "#/definitions/Client"
+                            "$ref": "#/definitions/User"
                         }
                     },
                     "400": {
@@ -1257,7 +1257,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "client"
+                    "Client - Authentication"
                 ],
                 "summary": "Client sign-in",
                 "parameters": [
@@ -1300,12 +1300,12 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "Retrieves a list of all training sessions",
+                "description": "Retrieves a list of all training sessions for the authenticated client user",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
-                    "Training"
+                    "Client - Training"
                 ],
                 "summary": "Get training sessions",
                 "responses": {
@@ -1340,7 +1340,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "Training"
+                    "Client - Training"
                 ],
                 "summary": "Start new training",
                 "parameters": [
@@ -1385,7 +1385,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "Training"
+                    "Client - Training"
                 ],
                 "summary": "Update training session",
                 "parameters": [
@@ -1560,7 +1560,7 @@ const docTemplate = `{
                     "additionalProperties": {}
                 },
                 "user": {
-                    "$ref": "#/definitions/Client"
+                    "$ref": "#/definitions/User"
                 }
             }
         },
@@ -2200,7 +2200,7 @@ const docTemplate = `{
                 }
             }
         },
-        "Client": {
+        "User": {
             "type": "object",
             "properties": {
                 "active": {
@@ -2249,7 +2249,7 @@ const docTemplate = `{
                     "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
                 },
                 "user": {
-                    "$ref": "#/definitions/Client"
+                    "$ref": "#/definitions/User"
                 }
             }
         },
@@ -2279,7 +2279,7 @@ const docTemplate = `{
                 "users": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/Client"
+                        "$ref": "#/definitions/User"
                     }
                 }
             }
