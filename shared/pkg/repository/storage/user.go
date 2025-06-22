@@ -52,6 +52,31 @@ func (s *userStorage) CreateUser(ctx context.Context, user *domain.User) error {
 	return err
 }
 
+func (s *userStorage) UpdateUser(ctx context.Context, user *domain.User) error {
+	s.cache.DeleteAll()
+
+	if err := user.Validate(); err != nil {
+		return err
+	}
+
+	dto, err := toUserDto(user)
+	if err != nil {
+		return err
+	}
+
+	query := s.psql.Update(`"user"`).
+		Set("active", dto.Active).
+		Where(sq.Eq{"id": dto.Id})
+
+	sql, args, err := query.ToSql()
+	if err != nil {
+		return err
+	}
+
+	_, err = s.pool.Exec(ctx, sql, args...)
+	return err
+}
+
 func (s *userStorage) Users(ctx context.Context, req *domain.GetUsersRequest) ([]*domain.User, error) {
 	s.cache.DeleteExpired()
 	req.Validate()

@@ -7,6 +7,8 @@ var (
 	ErrUserAuthenticate = errors.New("user authenticate")
 	ErrUserValidation   = errors.New("user validation")
 	ErrUserUnauthorized = errors.New("user unauthorized")
+	ErrUserNotFound     = errors.New("user not found")
+	ErrUserInactive     = errors.New("user is inactive")
 
 	ErrUserCredentialsValidation  = errors.New("user credentials validation")
 	ErrUserCredentialsSetPassword = errors.New("user credentials ldap is already active")

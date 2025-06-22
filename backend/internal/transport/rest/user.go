@@ -1,7 +1,10 @@
 package rest
 
 import (
+	"errors"
+
 	"github.com/gofiber/fiber/v3"
+	"github.com/google/uuid"
 
 	sharedDomain "aft/shared/pkg/domain"
 	sharedrest "aft/shared/pkg/transport/rest"
@@ -135,7 +138,23 @@ func (s *userHandler) getUsers(c fiber.Ctx) error {
 // @Failure 404 {object} ErrorResponse "Not found - user with specified ID does not exist"
 // @Router /api/v1/admin/user/{user_id} [get]
 func (s *userHandler) getUser(c fiber.Ctx) error {
-	return nil
+	userId, err := uuid.Parse(c.Params("user_id"))
+	if err != nil {
+		return fiber.NewError(fiber.StatusBadRequest, "invalid user ID format")
+	}
+
+	users, err := s.userAppService.Users(c.Context(), &sharedDomain.GetUsersRequest{
+		Ids: []uuid.UUID{userId},
+	})
+	if err != nil {
+		return fiber.NewError(fiber.StatusInternalServerError, err.Error())
+	}
+
+	if len(users) != 1 {
+		return fiber.NewError(fiber.StatusNotFound, sharedDomain.ErrUserNotFound.Error())
+	}
+
+	return c.JSON(sharedrest.NewUser(users[0]))
 }
 
 // updateUser updates an existing user's information
@@ -153,7 +172,32 @@ func (s *userHandler) getUser(c fiber.Ctx) error {
 // @Failure 409 {object} ErrorResponse "Conflict - username or email already exists for another user"
 // @Router /api/v1/admin/user/{user_id} [put]
 func (s *userHandler) updateUser(c fiber.Ctx) error {
-	return nil
+	userId, err := uuid.Parse(c.Params("user_id"))
+	if err != nil {
+		return fiber.NewError(fiber.StatusBadRequest, "invalid user ID format")
+	}
+
+	var req UpdateUserRequest
+	if err := c.Bind().JSON(&req); err != nil {
+		return fiber.NewError(fiber.StatusBadRequest, err.Error())
+	}
+
+	userSession, err := s.userAppService.UpdateUser(c.Context(), &sharedDomain.UpdateUserRequest{
+		UserId:   userId,
+		Active:   req.Active,
+		Username: req.Username,
+		LdapDn:   req.LdapDn,
+		Email:    req.Email,
+		Password: req.Password,
+	})
+	if err != nil {
+		if errors.Is(err, sharedDomain.ErrUserNotFound) {
+			return fiber.NewError(fiber.StatusNotFound, err.Error())
+		}
+		return fiber.NewError(fiber.StatusInternalServerError, err.Error())
+	}
+
+	return c.JSON(sharedrest.NewUser(userSession))
 }
 
 // createUser creates a new user in the system

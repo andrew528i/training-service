@@ -24,6 +24,7 @@ const (
 type UserStorage interface {
 	CreateUser(ctx context.Context, user *User) error
 	Users(ctx context.Context, req *GetUsersRequest) ([]*User, error)
+	UpdateUser(ctx context.Context, user *User) error
 }
 
 type UserService interface {
@@ -44,6 +45,7 @@ type UserAppService interface {
 	SignInUser(ctx context.Context, login string, password string) (*UserSession, error)
 	RefreshUserToken(ctx context.Context, refreshToken string) (*UserSession, error)
 	Users(ctx context.Context, req *GetUsersRequest) ([]*UserSession, error)
+	UpdateUser(ctx context.Context, req *UpdateUserRequest) (*UserSession, error)
 }
 
 type GetUsersRequest struct {
@@ -72,6 +74,15 @@ func (s *GetUsersRequest) CacheKey() CacheKey {
 	buf = append(buf, s.Authenticator...)
 
 	return sha256.Sum256(buf)
+}
+
+type UpdateUserRequest struct {
+	UserId   uuid.UUID
+	Active   *bool
+	Username *string
+	LdapDn   *string
+	Email    *string
+	Password *string
 }
 
 type User struct {

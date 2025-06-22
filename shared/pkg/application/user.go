@@ -43,7 +43,15 @@ func (s *userAppService) SignInUser(ctx context.Context, login string, password 
 		return nil, err
 	}
 
+	if !user.Active {
+		return nil, domain.ErrUserInactive
+	}
+
 	userCredentials, err := userAuthenticator.UserCredentials(ctx)
+	if err != nil {
+		return nil, err
+	}
+
 	token, err := s.userService.IssueUserToken(ctx, user, s.tokenLifetime)
 	if err != nil {
 		return nil, err
@@ -118,4 +126,72 @@ func (s *userAppService) Users(ctx context.Context, req *domain.GetUsersRequest)
 	}
 
 	return usersWithCredentials, nil
+}
+
+func (s *userAppService) UpdateUser(ctx context.Context, req *domain.UpdateUserRequest) (*domain.UserSession, error) {
+	// Get current user
+	users, err := s.userStorage.Users(ctx, &domain.GetUsersRequest{
+		Ids: []uuid.UUID{req.UserId},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if len(users) != 1 {
+		return nil, domain.ErrUserNotFound
+	}
+
+	user := users[0]
+
+	// Get current user credentials
+	credentialsList, err := s.userCredentialsStorage.UserCredentials(ctx, &domain.GetUserCredentialsRequest{
+		UserIds: []uuid.UUID{req.UserId},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if len(credentialsList) != 1 {
+		return nil, domain.ErrUserNotFound
+	}
+
+	credentials := credentialsList[0]
+
+	// Update user fields
+	if req.Active != nil {
+		user.Active = *req.Active
+	}
+
+	// Update credentials fields
+	if req.Username != nil {
+		credentials.Username = *req.Username
+	}
+
+	if req.Email != nil {
+		credentials.Email = *req.Email
+	}
+
+	if req.LdapDn != nil {
+		credentials.LdapDn = *req.LdapDn
+	}
+
+	if req.Password != nil {
+		if err := credentials.SetPassword(ctx, *req.Password); err != nil {
+			return nil, err
+		}
+	}
+
+	// Save updates
+	if err := s.userStorage.UpdateUser(ctx, user); err != nil {
+		return nil, err
+	}
+
+	if err := s.userCredentialsStorage.UpdateUserCredentials(ctx, credentials); err != nil {
+		return nil, err
+	}
+
+	return &domain.UserSession{
+		User:            user,
+		UserCredentials: credentials,
+	}, nil
 }

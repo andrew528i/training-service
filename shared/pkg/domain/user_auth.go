@@ -128,6 +128,7 @@ func (s *GetUserCredentialsRequest) CacheKey() CacheKey {
 type UserCredentialsStorage interface {
 	CreateUserCredentials(ctx context.Context, credentials *UserCredentials) error
 	UserCredentials(ctx context.Context, req *GetUserCredentialsRequest) ([]*UserCredentials, error)
+	UpdateUserCredentials(ctx context.Context, credentials *UserCredentials) error
 	RotateOneTimeToken(ctx context.Context, req *GetUserCredentialsRequest) error
 }
 

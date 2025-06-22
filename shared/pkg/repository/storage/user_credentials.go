@@ -57,6 +57,35 @@ func (s *userCredentialsStorage) CreateUserCredentials(ctx context.Context, cred
 	return nil
 }
 
+func (s *userCredentialsStorage) UpdateUserCredentials(ctx context.Context, credentials *domain.UserCredentials) error {
+	s.cache.DeleteAll()
+
+	if err := credentials.Validate(); err != nil {
+		return err
+	}
+
+	dto, err := toUserCredentialsDto(credentials)
+	if err != nil {
+		return err
+	}
+
+	query := s.psql.Update("user_credentials").
+		Set("ldap_dn", dto.LdapDn).
+		Set("username", dto.Username).
+		Set("email", dto.Email).
+		Set("password_hash", dto.PasswordHash).
+		Set("password_salt", dto.PasswordSalt).
+		Where(sq.Eq{"id": dto.Id})
+
+	sql, args, err := query.ToSql()
+	if err != nil {
+		return err
+	}
+
+	_, err = s.pool.Exec(ctx, sql, args...)
+	return err
+}
+
 func (s *userCredentialsStorage) UserCredentials(ctx context.Context, req *domain.GetUserCredentialsRequest) ([]*domain.UserCredentials, error) {
 	s.cache.DeleteExpired()
 

@@ -118,7 +118,7 @@ func (s *UserCredentialsStorageSuite) TestCreateUserCredentials_GetUserCredentia
 		s.NotEqual(originalToken, result[0].OneTimeToken)
 	})
 
-	s.Run("get multiple user credentials by user_ids", func() {
+	s.Run("get user credentials by user ids", func() {
 		req := &domain.GetUserCredentialsRequest{
 			UserIds: []uuid.UUID{credentials1.UserId, credentials2.UserId},
 		}
@@ -133,6 +133,34 @@ func (s *UserCredentialsStorageSuite) TestCreateUserCredentials_GetUserCredentia
 		}
 		s.True(userIdSet[credentials1.UserId])
 		s.True(userIdSet[credentials2.UserId])
+	})
+
+	s.Run("update user credentials", func() {
+		credentials1.Username = "updated_username"
+		credentials1.Email = "updated@example.com"
+
+		credentials1.LdapDn = ""
+		newPassword := gofakeit.Password(true, true, true, false, false, 16)
+		s.Require().NoError(credentials1.SetPassword(s.Ctx, newPassword))
+
+		credentials1.LdapDn = "cn=updated,ou=users,dc=example,dc=com"
+
+		err := s.storage.UpdateUserCredentials(s.Ctx, credentials1)
+		s.Require().NoError(err)
+
+		req := &domain.GetUserCredentialsRequest{
+			Id: credentials1.Id,
+		}
+		result, err := s.storage.UserCredentials(s.Ctx, req)
+		s.Require().NoError(err)
+		s.Require().Len(result, 1)
+
+		updated := result[0]
+		s.Equal("updated_username", updated.Username)
+		s.Equal("updated@example.com", updated.Email)
+		s.Equal("cn=updated,ou=users,dc=example,dc=com", updated.LdapDn)
+
+		s.Require().NoError(updated.VerifyPassword(s.Ctx, newPassword))
 	})
 }
 
