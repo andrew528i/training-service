@@ -4,6 +4,7 @@ import (
 	"io"
 
 	"github.com/gofiber/fiber/v3"
+	"github.com/google/uuid"
 
 	"aft/backend/internal/domain"
 )
@@ -83,20 +84,37 @@ func (s *templateHandler) getTemplates(c fiber.Ctx) error {
 	return c.JSON(NewTemplatesResponse(templates))
 }
 
-// updateTemplate updates an existing template
-// @Summary Update template
-// @Description Update template information including metadata, content URLs, and active status. All fields are optional and only provided fields will be updated.
-// @Tags Admin - Template Management
+// updateTemplate handles template update requests
+// @Summary Update a template
+// @Description Update template metadata, content, or active status by UUID
+// @Tags template
 // @Accept json
 // @Produce json
-// @Param id path string true "Template ID" format(uuid)
-// @Param request body UpdateTemplateRequest true "Template update information"
+// @Param id path string true "Template UUID" format(uuid)
+// @Param request body UpdateTemplateRequest true "Template update data"
 // @Success 200 {object} Template "Template updated successfully"
-// @Failure 400 {object} ErrorResponse "Bad request - invalid template ID, malformed request body, or validation errors"
+// @Failure 400 {object} ErrorResponse "Bad request - invalid UUID or request body"
+// @Failure 404 {object} ErrorResponse "Template not found"
+// @Failure 500 {object} ErrorResponse "Internal server error"
 // @Security BearerAuth
 // @Router /api/v1/admin/template/{id} [put]
 func (s *templateHandler) updateTemplate(c fiber.Ctx) error {
-	return fiber.NewError(fiber.StatusNotImplemented, "not implemented yet")
+	id, err := uuid.Parse(c.Params("id"))
+	if err != nil {
+		return fiber.NewError(fiber.StatusBadRequest, err.Error())
+	}
+
+	var req UpdateTemplateRequest
+	if err := c.Bind().JSON(&req); err != nil {
+		return fiber.NewError(fiber.StatusBadRequest, err.Error())
+	}
+
+	updatedTemplate, err := s.templateAppService.UpdateTemplate(c.Context(), req.ToDomain(id))
+	if err != nil {
+		return fiber.NewError(fiber.StatusInternalServerError, err.Error())
+	}
+
+	return c.JSON(NewTemplate(updatedTemplate))
 }
 
 // archiveTemplate archives or unarchives a template

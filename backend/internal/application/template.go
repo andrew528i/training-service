@@ -25,13 +25,11 @@ func (s *templateAppService) UploadTemplates(ctx context.Context, files [][]byte
 	var templates []*domain.Template
 
 	for _, fileData := range files {
-		// Extract template from archive
 		template, err := s.templateArchiveService.ExtractArchive(ctx, fileData)
 		if err != nil {
 			return nil, err
 		}
 
-		// Save template to storage
 		if err := s.templateStorage.CreateTemplate(ctx, template); err != nil {
 			return nil, err
 		}
@@ -43,5 +41,9 @@ func (s *templateAppService) UploadTemplates(ctx context.Context, files [][]byte
 }
 
 func (s *templateAppService) GetTemplates(ctx context.Context) ([]*domain.Template, error) {
-	return s.templateStorage.Templates(ctx)
+	return s.templateStorage.QueryTemplates(ctx)
+}
+
+func (s *templateAppService) UpdateTemplate(ctx context.Context, req *domain.UpdateTemplateRequest) (*domain.Template, error) {
+	return s.templateStorage.UpdateTemplate(ctx, req)
 }

@@ -1,6 +1,8 @@
 package rest
 
 import (
+	"time"
+
 	"github.com/google/uuid"
 
 	"aft/backend/internal/domain"
@@ -43,6 +45,44 @@ type UpdateTemplateRequest struct {
 	Metadata *TemplateMetadata `json:"metadata,omitempty" description:"Updated template metadata (optional)"`
 	Content  *TemplateContent  `json:"content,omitempty" description:"Updated template content (optional)"`
 } // @name UpdateTemplateRequest
+
+func (req *UpdateTemplateRequest) ToDomain(id uuid.UUID) *domain.UpdateTemplateRequest {
+	domainReq := &domain.UpdateTemplateRequest{
+		Id: id,
+	}
+
+	if req.Metadata != nil {
+		domainReq.Metadata = &domain.TemplateMetadata{
+			Title:       req.Metadata.Title,
+			SubTitle:    req.Metadata.SubTitle,
+			Description: req.Metadata.Description,
+			ButtonText:  req.Metadata.ButtonText,
+		}
+	}
+
+	if req.Content != nil {
+		domainReq.Content = &domain.TemplateContent{
+			ImageUrl:          req.Content.ImageUrl,
+			ThumbnailImageUrl: req.Content.ThumbnailImageUrl,
+			AndroidScreens:    req.Content.AndroidScreens,
+			IosScreens:        req.Content.IosScreens,
+		}
+	}
+
+	if req.Active != nil {
+		if *req.Active {
+			// Active = true means ArchivedAt should be nil (unarchive)
+			var nilTime *time.Time
+			domainReq.ArchivedAt = nilTime
+		} else {
+			// Active = false means ArchivedAt should be set to now (archive)
+			now := time.Now()
+			domainReq.ArchivedAt = &now
+		}
+	}
+
+	return domainReq
+}
 
 // TemplatesResponse represents the response containing a list of templates
 type TemplatesResponse struct {

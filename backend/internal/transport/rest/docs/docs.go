@@ -700,7 +700,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "Update template information including metadata, content URLs, and active status. All fields are optional and only provided fields will be updated.",
+                "description": "Update template metadata, content, or active status by UUID",
                 "consumes": [
                     "application/json"
                 ],
@@ -708,20 +708,20 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "Admin - Template Management"
+                    "template"
                 ],
-                "summary": "Update template",
+                "summary": "Update a template",
                 "parameters": [
                     {
                         "type": "string",
                         "format": "uuid",
-                        "description": "Template ID",
+                        "description": "Template UUID",
                         "name": "id",
                         "in": "path",
                         "required": true
                     },
                     {
-                        "description": "Template update information",
+                        "description": "Template update data",
                         "name": "request",
                         "in": "body",
                         "required": true,
@@ -738,7 +738,19 @@ const docTemplate = `{
                         }
                     },
                     "400": {
-                        "description": "Bad request - invalid template ID, malformed request body, or validation errors",
+                        "description": "Bad request - invalid UUID or request body",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Template not found",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
                         "schema": {
                             "$ref": "#/definitions/ErrorResponse"
                         }

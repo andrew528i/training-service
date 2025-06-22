@@ -56,12 +56,25 @@ type TemplateArchiveService interface {
 	ExtractArchive(ctx context.Context, data []byte) (*Template, error)
 }
 
+type UpdateTemplateRequest struct {
+	Id         uuid.UUID
+	Metadata   *TemplateMetadata
+	Content    *TemplateContent
+	ArchivedAt *time.Time
+}
+
+type QueryTemplatesRequest struct {
+	Title string
+}
+
 type TemplateStorage interface {
 	CreateTemplate(ctx context.Context, template *Template) error
-	Templates(ctx context.Context) ([]*Template, error)
+	QueryTemplates(ctx context.Context) ([]*Template, error)
+	UpdateTemplate(ctx context.Context, req *UpdateTemplateRequest) (*Template, error)
 }
 
 type TemplateAppService interface {
 	UploadTemplates(ctx context.Context, files [][]byte) ([]*Template, error)
 	GetTemplates(ctx context.Context) ([]*Template, error)
+	UpdateTemplate(ctx context.Context, req *UpdateTemplateRequest) (*Template, error)
 }
