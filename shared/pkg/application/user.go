@@ -4,6 +4,8 @@ import (
 	"context"
 	"time"
 
+	"github.com/google/uuid"
+
 	"aft/shared/pkg/domain"
 )
 
@@ -12,12 +14,16 @@ func NewUserAppService(
 	refreshTokenLifetime time.Duration,
 	userService domain.UserService,
 	userAuthenticatorServiceFactory domain.UserAuthenticatorServiceFactory,
+	userStorage domain.UserStorage,
+	userCredentialsStorage domain.UserCredentialsStorage,
 ) domain.UserAppService {
 	return &userAppService{
 		tokenLifetime:                   tokenLifetime,
 		refreshTokenLifetime:            refreshTokenLifetime,
 		userService:                     userService,
 		userAuthenticatorServiceFactory: userAuthenticatorServiceFactory,
+		userStorage:                     userStorage,
+		userCredentialsStorage:          userCredentialsStorage,
 	}
 }
 
@@ -26,6 +32,8 @@ type userAppService struct {
 	refreshTokenLifetime            time.Duration
 	userService                     domain.UserService
 	userAuthenticatorServiceFactory domain.UserAuthenticatorServiceFactory
+	userStorage                     domain.UserStorage
+	userCredentialsStorage          domain.UserCredentialsStorage
 }
 
 func (s *userAppService) SignInUser(ctx context.Context, login string, password string) (*domain.UserSession, error) {
@@ -52,4 +60,62 @@ func (s *userAppService) SignInUser(ctx context.Context, login string, password 
 		Token:           token,
 		RefreshToken:    refreshToken,
 	}, nil
+}
+
+func (s *userAppService) RefreshUserToken(ctx context.Context, refreshToken string) (*domain.UserSession, error) {
+	userSession, err := s.userService.VerifyUserToken(ctx, refreshToken)
+	if err != nil {
+		return nil, err
+	}
+
+	token, err := s.userService.IssueUserToken(ctx, userSession.User, s.tokenLifetime)
+	if err != nil {
+		return nil, err
+	}
+
+	refreshToken, err = s.userService.IssueUserToken(ctx, userSession.User, s.refreshTokenLifetime)
+	if err != nil {
+		return nil, err
+	}
+
+	userSession.Token = token
+	userSession.RefreshToken = refreshToken
+
+	return userSession, nil
+}
+
+func (s *userAppService) Users(ctx context.Context, req *domain.GetUsersRequest) ([]*domain.UserSession, error) {
+	users, err := s.userStorage.Users(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+
+	usersMap := make(map[uuid.UUID]*domain.User, len(users))
+	userIds := make([]uuid.UUID, len(users))
+	for i := range users {
+		userIds[i] = users[i].Id
+		usersMap[users[i].Id] = users[i]
+	}
+
+	credentialsReq := &domain.GetUserCredentialsRequest{UserIds: userIds}
+	usersCredentials, err := s.userCredentialsStorage.UserCredentials(ctx, credentialsReq)
+	if err != nil {
+		return nil, err
+	}
+
+	usersWithCredentials := make([]*domain.UserSession, 0, len(users))
+
+	for _, userCredentials := range usersCredentials {
+		user, ok := usersMap[userCredentials.UserId]
+		if !ok {
+			continue
+		}
+
+		usersWithCredentials = append(usersWithCredentials, &domain.UserSession{
+			User:            user,
+			UserCredentials: userCredentials,
+		})
+	}
+
+	return usersWithCredentials, nil
 }

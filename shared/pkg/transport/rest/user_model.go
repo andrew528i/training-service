@@ -96,10 +96,15 @@ type ConfirmUserPasswordRequest struct {
 	NewPassword  string `json:"new_password" example:"newSecurePassword123" description:"New password for the user account" validate:"required"`
 } // @name ConfirmUserPasswordRequest
 
-func NewUsersResponse(users []*domain.User) *UsersResponse {
+func NewUsersResponse(userSessions []*domain.UserSession, pagination *Pagination) *UsersResponse {
+	apiUsers := make([]*User, 0, len(userSessions))
+
+	for _, userSession := range userSessions {
+		apiUsers = append(apiUsers, NewUser(userSession))
+	}
 
 	return &UsersResponse{
-		Users:      nil,
+		Users:      apiUsers,
 		Pagination: Pagination{},
 	}
 }

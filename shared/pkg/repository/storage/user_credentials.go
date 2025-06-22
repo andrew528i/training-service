@@ -16,8 +16,8 @@ func NewUserCredentialsStorage(pool *pgxpool.Pool) domain.UserCredentialsStorage
 	return &userCredentialsStorage{
 		pool: pool,
 		psql: sq.StatementBuilder.PlaceholderFormat(sq.Dollar),
-		cache: ttlcache.New[domain.CacheKey, *domain.UserCredentials](
-			ttlcache.WithTTL[domain.CacheKey, *domain.UserCredentials](time.Hour),
+		cache: ttlcache.New[domain.CacheKey, []*domain.UserCredentials](
+			ttlcache.WithTTL[domain.CacheKey, []*domain.UserCredentials](time.Hour),
 		),
 	}
 }
@@ -25,7 +25,7 @@ func NewUserCredentialsStorage(pool *pgxpool.Pool) domain.UserCredentialsStorage
 type userCredentialsStorage struct {
 	pool  *pgxpool.Pool
 	psql  sq.StatementBuilderType
-	cache *ttlcache.Cache[domain.CacheKey, *domain.UserCredentials]
+	cache *ttlcache.Cache[domain.CacheKey, []*domain.UserCredentials]
 }
 
 func (s *userCredentialsStorage) CreateUserCredentials(ctx context.Context, credentials *domain.UserCredentials) error {
@@ -57,7 +57,7 @@ func (s *userCredentialsStorage) CreateUserCredentials(ctx context.Context, cred
 	return nil
 }
 
-func (s *userCredentialsStorage) UserCredentials(ctx context.Context, req *domain.GetUserCredentialsRequest) (*domain.UserCredentials, error) {
+func (s *userCredentialsStorage) UserCredentials(ctx context.Context, req *domain.GetUserCredentialsRequest) ([]*domain.UserCredentials, error) {
 	s.cache.DeleteExpired()
 
 	if cacheCredentials := s.cache.Get(req.CacheKey()); cacheCredentials != nil {
@@ -83,29 +83,40 @@ func (s *userCredentialsStorage) UserCredentials(ctx context.Context, req *domai
 		query = query.Where(sq.Eq{"email": req.Email})
 	}
 
-	query = query.Limit(1)
-
 	sql, args, err := query.ToSql()
 	if err != nil {
 		return nil, err
 	}
 
-	row := s.pool.QueryRow(ctx, sql, args...)
-
-	var dto userCredentialsDto
-	err = row.Scan(&dto.Id, &dto.UserId, &dto.OneTimeToken, &dto.LdapDn, &dto.Username, &dto.Email, &dto.PasswordHash, &dto.PasswordSalt)
+	rows, err := s.pool.Query(ctx, sql, args...)
 	if err != nil {
 		return nil, err
 	}
+	defer rows.Close()
 
-	credentials, err := dto.toDomain()
-	if err != nil {
+	var credentialsList []*domain.UserCredentials
+	for rows.Next() {
+		var dto userCredentialsDto
+		err = rows.Scan(&dto.Id, &dto.UserId, &dto.OneTimeToken, &dto.LdapDn, &dto.Username, &dto.Email, &dto.PasswordHash, &dto.PasswordSalt)
+		if err != nil {
+			return nil, err
+		}
+
+		credentials, err := dto.toDomain()
+		if err != nil {
+			return nil, err
+		}
+
+		credentialsList = append(credentialsList, credentials)
+	}
+
+	if err = rows.Err(); err != nil {
 		return nil, err
 	}
 
-	s.cache.Set(req.CacheKey(), credentials, ttlcache.DefaultTTL)
+	s.cache.Set(req.CacheKey(), credentialsList, ttlcache.DefaultTTL)
 
-	return credentials, nil
+	return credentialsList, nil
 }
 
 func (s *userCredentialsStorage) RotateOneTimeToken(ctx context.Context, req *domain.GetUserCredentialsRequest) error {

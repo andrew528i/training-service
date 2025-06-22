@@ -43,7 +43,7 @@ type UserSession struct {
 type UserAppService interface {
 	SignInUser(ctx context.Context, login string, password string) (*UserSession, error)
 	RefreshUserToken(ctx context.Context, refreshToken string) (*UserSession, error)
-	Users(ctx context.Context, req *GetUsersRequest) ([]*UserWithCredentials, error)
+	Users(ctx context.Context, req *GetUsersRequest) ([]*UserSession, error)
 }
 
 type GetUsersRequest struct {

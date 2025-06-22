@@ -63,8 +63,14 @@ func (s *UserStorageSuite) TestCreateUser_GetUsers() {
 		}
 		users, err := s.storage.Users(s.Ctx, req)
 		s.Require().NoError(err)
-		s.Require().GreaterOrEqual(len(users), 1)
-		s.Equal(user2.Id, users[0].Id)
+		s.Require().GreaterOrEqual(len(users), 2)
+
+		userIds := make(map[uuid.UUID]bool)
+		for _, user := range users {
+			userIds[user.Id] = true
+		}
+		s.True(userIds[user1.Id], "user1 should be present")
+		s.True(userIds[user2.Id], "user2 should be present")
 	})
 
 	s.Run("get users by both filters", func() {

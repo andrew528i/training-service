@@ -136,16 +136,20 @@ func (s *userService) VerifyUserToken(ctx context.Context, token string) (*domai
 		return nil, fmt.Errorf("%w: expected one user: %v", domain.ErrUserVerifyToken, users)
 	}
 
-	userCredentials, err := s.userCredentialsStorage.UserCredentials(ctx, &domain.GetUserCredentialsRequest{
-		UserId: users[0].Id,
+	userCredentialsList, err := s.userCredentialsStorage.UserCredentials(ctx, &domain.GetUserCredentialsRequest{
+		UserIds: []uuid.UUID{users[0].Id},
 	})
 	if err != nil {
 		return nil, fmt.Errorf("%w: %w", domain.ErrUserVerifyToken, err)
 	}
 
+	if len(userCredentialsList) == 0 {
+		return nil, fmt.Errorf("%w: user credentials not found", domain.ErrUserVerifyToken)
+	}
+
 	return &domain.UserSession{
 		User:            users[0],
-		UserCredentials: userCredentials,
+		UserCredentials: userCredentialsList[0],
 		Token:           token,
 	}, nil
 }

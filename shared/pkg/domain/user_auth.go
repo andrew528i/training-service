@@ -22,11 +22,6 @@ func NewUserCredentials(ctx context.Context, userId uuid.UUID, username string, 
 	return userCredentials, nil
 }
 
-type UserWithCredentials struct {
-	User        *User
-	Credentials *UserCredentials
-}
-
 type UserCredentials struct {
 	Id           uuid.UUID
 	UserId       uuid.UUID
@@ -132,7 +127,7 @@ func (s *GetUserCredentialsRequest) CacheKey() CacheKey {
 
 type UserCredentialsStorage interface {
 	CreateUserCredentials(ctx context.Context, credentials *UserCredentials) error
-	UserCredentials(ctx context.Context, req *GetUserCredentialsRequest) (*UserCredentials, error)
+	UserCredentials(ctx context.Context, req *GetUserCredentialsRequest) ([]*UserCredentials, error)
 	RotateOneTimeToken(ctx context.Context, req *GetUserCredentialsRequest) error
 }
 

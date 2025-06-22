@@ -8,6 +8,8 @@ import (
 
 	"aft/shared"
 	"aft/shared/pkg/domain"
+
+	"github.com/google/uuid"
 )
 
 type UserCredentialsStorageSuite struct {
@@ -58,23 +60,26 @@ func (s *UserCredentialsStorageSuite) TestCreateUserCredentials_GetUserCredentia
 		}
 		result, err := s.storage.UserCredentials(s.Ctx, req)
 		s.Require().NoError(err)
-		s.Equal(credentials1.Id, result.Id)
-		s.Equal(credentials1.Username, result.Username)
+		s.Require().Len(result, 1)
+		s.Equal(credentials1.Id, result[0].Id)
+		s.Equal(credentials1.Username, result[0].Username)
 
 		s.Run("get cached user credentials", func() {
 			result, err = s.storage.UserCredentials(s.Ctx, req)
 			s.Require().NoError(err)
-			s.Equal(credentials1.Id, result.Id)
+			s.Require().Len(result, 1)
+			s.Equal(credentials1.Id, result[0].Id)
 		})
 	})
 
 	s.Run("get user credentials by user_id", func() {
 		req := &domain.GetUserCredentialsRequest{
-			UserId: credentials1.UserId,
+			UserIds: []uuid.UUID{credentials1.UserId},
 		}
 		result, err := s.storage.UserCredentials(s.Ctx, req)
 		s.Require().NoError(err)
-		s.Equal(credentials1.UserId, result.UserId)
+		s.Require().Len(result, 1)
+		s.Equal(credentials1.UserId, result[0].UserId)
 	})
 
 	s.Run("get user credentials by username", func() {
@@ -83,7 +88,8 @@ func (s *UserCredentialsStorageSuite) TestCreateUserCredentials_GetUserCredentia
 		}
 		result, err := s.storage.UserCredentials(s.Ctx, req)
 		s.Require().NoError(err)
-		s.Equal(credentials2.Username, result.Username)
+		s.Require().Len(result, 1)
+		s.Equal(credentials2.Username, result[0].Username)
 	})
 
 	s.Run("get user credentials by email", func() {
@@ -92,7 +98,8 @@ func (s *UserCredentialsStorageSuite) TestCreateUserCredentials_GetUserCredentia
 		}
 		result, err := s.storage.UserCredentials(s.Ctx, req)
 		s.Require().NoError(err)
-		s.Equal(credentials2.Email, result.Email)
+		s.Require().Len(result, 1)
+		s.Equal(credentials2.Email, result[0].Email)
 	})
 
 	s.Run("rotate one time token", func() {
@@ -107,7 +114,25 @@ func (s *UserCredentialsStorageSuite) TestCreateUserCredentials_GetUserCredentia
 
 		result, err := s.storage.UserCredentials(s.Ctx, req)
 		s.Require().NoError(err)
-		s.NotEqual(originalToken, result.OneTimeToken)
+		s.Require().Len(result, 1)
+		s.NotEqual(originalToken, result[0].OneTimeToken)
+	})
+
+	s.Run("get multiple user credentials by user_ids", func() {
+		req := &domain.GetUserCredentialsRequest{
+			UserIds: []uuid.UUID{credentials1.UserId, credentials2.UserId},
+		}
+		result, err := s.storage.UserCredentials(s.Ctx, req)
+		s.Require().NoError(err)
+		s.Require().Len(result, 2)
+
+		// Check that we got both credentials
+		userIdSet := make(map[uuid.UUID]bool)
+		for _, cred := range result {
+			userIdSet[cred.UserId] = true
+		}
+		s.True(userIdSet[credentials1.UserId])
+		s.True(userIdSet[credentials2.UserId])
 	})
 }
 

@@ -110,16 +110,16 @@ func (s *userHandler) searchLdapUsers(c fiber.Ctx) error {
 // @Failure 400 {object} ErrorResponse "Bad request - invalid pagination parameters (page/size out of range)"
 // @Router /api/v1/admin/user [get]
 func (s *userHandler) getUsers(c fiber.Ctx) error {
+	pagination := sharedrest.NewPaginationFromRequest(c)
 	users, err := s.userAppService.Users(c.Context(), &sharedDomain.GetUsersRequest{
-		Ids:           nil,
-		Authenticator: ,
-		Limit:         0,
-		Offset:        0,
+		Authenticator: sharedDomain.AuthenticatorUser,
+		Limit:         pagination.Limit(),
+		Offset:        pagination.Offset(),
 	})
 	if err != nil {
 		return fiber.NewError(fiber.StatusInternalServerError, err.Error())
 	}
-	return c.JSON()
+	return c.JSON(sharedrest.NewUsersResponse(users, pagination))
 }
 
 // getUser retrieves a specific user by ID

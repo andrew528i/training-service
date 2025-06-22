@@ -29,11 +29,16 @@ func (s *userAuthenticatorService) Authenticator() string {
 
 func (s *userAuthenticatorService) VerifyCredentials(ctx context.Context) error {
 	credentialsReq := &domain.GetUserCredentialsRequest{Username: s.username}
-	credentials, err := s.userCredentialsStorage.UserCredentials(ctx, credentialsReq)
+	credentialsList, err := s.userCredentialsStorage.UserCredentials(ctx, credentialsReq)
 	if err != nil {
 		return fmt.Errorf("%w: %w", domain.ErrUserCredentialsVerify, err)
 	}
 
+	if len(credentialsList) == 0 {
+		return fmt.Errorf("%w: user credentials not found", domain.ErrUserCredentialsVerify)
+	}
+
+	credentials := credentialsList[0]
 	if err = credentials.VerifyPassword(ctx, s.password); err != nil {
 		return fmt.Errorf("%w: %w", domain.ErrUserCredentialsVerify, err)
 	}
@@ -43,5 +48,14 @@ func (s *userAuthenticatorService) VerifyCredentials(ctx context.Context) error 
 
 func (s *userAuthenticatorService) UserCredentials(ctx context.Context) (*domain.UserCredentials, error) {
 	credentialsReq := &domain.GetUserCredentialsRequest{Username: s.username}
-	return s.userCredentialsStorage.UserCredentials(ctx, credentialsReq)
+	credentialsList, err := s.userCredentialsStorage.UserCredentials(ctx, credentialsReq)
+	if err != nil {
+		return nil, err
+	}
+
+	if len(credentialsList) == 0 {
+		return nil, fmt.Errorf("user credentials not found")
+	}
+
+	return credentialsList[0], nil
 }
