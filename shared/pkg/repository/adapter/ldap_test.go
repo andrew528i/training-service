@@ -27,8 +27,8 @@ func (s *LdapSuite) SetupSuite() {
 	s.LdapEnabled = true
 	s.Suite.SetupSuite()
 
-	s.testUserDn = s.CreateLdapUser(ldapTestUsername, ldapTestPassword)
-	s.emailUserDn = s.CreateLdapUser("emailuser", ldapTestPassword)
+	s.testUserDn = s.CreateLdapUser(ldapTestUsername, ldapTestPassword, "")
+	s.emailUserDn = s.CreateLdapUser("emailuser", ldapTestPassword, "")
 }
 
 func (s *LdapSuite) SetupTest() {

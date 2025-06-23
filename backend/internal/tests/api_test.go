@@ -60,6 +60,51 @@ func (s *ApiSuite) SetupSuite() {
 	}
 }
 
+func (s *ApiSuite) LdapUserApi() (*api_client.APIClient, *api_client.UserSession) {
+	// create ldap user
+	username := gofakeit.Username()
+	password := gofakeit.Password(true, true, true, true, true, 16)
+	email := gofakeit.Email()
+
+	ldapUserDn := s.CreateLdapUser(username, password, email)
+
+	// update ldap settings
+	err := s.App.SettingsStorage.SetLdapSettings(s.Ctx, &domain.LdapSettings{
+		Hostname: "localhost",
+		Port:     s.LdapPort,
+		Ssl:      "none",
+		Domain:   s.LdapDomain,
+		Username: s.LdapUsername,
+		Password: s.LdapPassword,
+	})
+	s.Require().NoError(err)
+	systemSettings, err := s.App.SettingsStorage.SystemSettings(s.Ctx)
+	s.Require().NoError(err)
+	systemSettings.Ldap = true
+	s.Require().NoError(s.App.SettingsStorage.SetSystemSettings(s.Ctx, systemSettings))
+
+	_, err = s.App.UserAppService.CreateUser(s.Ctx, &domain.CreateUserRequest{
+		Username: username,
+		Password: "", // Password can be empty for ldap users
+		Email:    email,
+		LdapDn:   &ldapUserDn,
+	})
+	s.Require().NoError(err)
+
+	// authenticate user
+	api := s.NewApi()
+	userSession, resp, err := api.AdminUserAuthenticationAPI.ApiV1AdminUserSignInPost(s.Ctx).Request(api_client.UserSignInRequest{
+		Login:    username,
+		Password: password,
+	}).Execute()
+	s.Require().NoError(err)
+	s.Require().Equal(fiber.StatusOK, resp.StatusCode)
+	s.Require().NotNil(userSession)
+	api.GetConfig().AddDefaultHeader("Authorization", "Bearer "+*userSession.Token)
+
+	return api, userSession
+}
+
 func (s *ApiSuite) UserApi() (*api_client.APIClient, *api_client.UserSession) {
 	// create user
 	username := gofakeit.Username()

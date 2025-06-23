@@ -31,12 +31,12 @@ type userHandler struct {
 func (s *userHandler) signInUser(c fiber.Ctx) error {
 	var req UserSignInRequest
 	if err := c.Bind().JSON(&req); err != nil {
-		return err
+		return fiber.NewError(fiber.StatusBadRequest, err.Error())
 	}
 
 	userSession, err := s.userAppService.SignInUser(c.Context(), req.Login, req.Password)
 	if err != nil {
-		return err
+		return fiber.NewError(fiber.StatusUnauthorized, err.Error())
 	}
 
 	c.Set(fiber.HeaderAuthorization, "Bearer "+userSession.Token)

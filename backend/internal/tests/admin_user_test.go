@@ -1,6 +1,7 @@
 package tests
 
 import (
+	"fmt"
 	"testing"
 
 	"github.com/gofiber/fiber/v3"
@@ -15,6 +16,7 @@ type AdminUserSuite struct {
 
 func (s *AdminUserSuite) TestUserSignIn_Verify_RefreshToken() {
 	userApi, userSession := s.UserApi()
+	ldapUserApi, ldapUserSession := s.LdapUserApi()
 
 	s.Run("sign in", func() {
 		s.Require().NotEmpty(userSession.Token)
@@ -22,6 +24,11 @@ func (s *AdminUserSuite) TestUserSignIn_Verify_RefreshToken() {
 		s.Require().NotEmpty(userSession.User.Username)
 		s.Require().NotEmpty(userSession.User.Id)
 		s.Require().True(*userSession.User.Active)
+	})
+
+	s.Run("ldap sign in", func() {
+		fmt.Println("ldap user session", ldapUserSession)
+		fmt.Println("ldap user api", ldapUserApi)
 	})
 
 	s.Run("verify", func() {
@@ -89,6 +96,39 @@ func (s *AdminUserSuite) TestGet_Update_Users() {
 		s.Require().Equal(*userSession.User.Username, *userResult.Username)
 		s.Require().Equal(newEmail, *userResult.Email)
 		s.Require().False(*userResult.Active)
+	})
+}
+
+func (s *AdminUserSuite) TestGet_SearchLdapUsers() {
+	ldapUserApi, ldapUserSession := s.LdapUserApi()
+
+	s.Run("username", func() {
+		ldapResult, resp, err := ldapUserApi.AdminUserManagementAPI.ApiV1AdminUserLdapPost(s.Ctx).Request(api_client.SearchLdapUsersRequest{
+			Login: *ldapUserSession.User.Username,
+		}).Execute()
+		s.Require().NoError(err)
+		s.Require().Equal(fiber.StatusOK, resp.StatusCode)
+		s.Require().Equal(*ldapUserSession.User.Username, *ldapResult.Users[0].Username)
+		s.Require().Equal(*ldapUserSession.User.Email, *ldapResult.Users[0].Email)
+	})
+
+	s.Run("email", func() {
+		ldapResult, resp, err := ldapUserApi.AdminUserManagementAPI.ApiV1AdminUserLdapPost(s.Ctx).Request(api_client.SearchLdapUsersRequest{
+			Login: *ldapUserSession.User.Email,
+		}).Execute()
+		s.Require().NoError(err)
+		s.Require().Equal(fiber.StatusOK, resp.StatusCode)
+		s.Require().Equal(*ldapUserSession.User.Username, *ldapResult.Users[0].Username)
+		s.Require().Equal(*ldapUserSession.User.Email, *ldapResult.Users[0].Email)
+	})
+
+	s.Run("empty", func() {
+		ldapResult, resp, err := ldapUserApi.AdminUserManagementAPI.ApiV1AdminUserLdapPost(s.Ctx).Request(api_client.SearchLdapUsersRequest{
+			Login: *ldapUserSession.User.Email,
+		}).Execute()
+		s.Require().NoError(err)
+		s.Require().Equal(fiber.StatusOK, resp.StatusCode)
+		s.Require().NotEmpty(ldapResult.Users)
 	})
 }
 

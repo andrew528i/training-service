@@ -287,16 +287,20 @@ func (s *Suite[S]) setupLdapConnection() {
 	s.Require().NoError(err)
 }
 
-func (s *Suite[S]) CreateLdapUser(username, password string) string {
+func (s *Suite[S]) CreateLdapUser(username, password, email string) string {
 	baseDn := fmt.Sprintf("dc=%s", strings.ReplaceAll(s.LdapDomain, ".", ",dc="))
 	userDn := fmt.Sprintf("uid=%s,%s", username, baseDn)
+
+	if email == "" {
+		email = username + "@" + s.LdapDomain
+	}
 
 	addReq := ldap.NewAddRequest(userDn, nil)
 	addReq.Attribute("objectClass", []string{"inetOrgPerson"})
 	addReq.Attribute("uid", []string{username})
 	addReq.Attribute("cn", []string{username})
 	addReq.Attribute("sn", []string{"TestUser"})
-	addReq.Attribute("mail", []string{username + "@" + s.LdapDomain})
+	addReq.Attribute("mail", []string{email})
 	addReq.Attribute("userPassword", []string{password})
 
 	err := s.LdapConn.Add(addReq)
