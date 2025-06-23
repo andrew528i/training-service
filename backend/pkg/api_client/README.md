@@ -94,7 +94,6 @@ Class | Method | HTTP request | Description
 *AdminSettingsManagementAPI* | [**AdminSettingsSystemGet**](docs/AdminSettingsManagementAPI.md#adminsettingssystemget) | **Get** /admin/settings/system | Get system settings
 *AdminSettingsManagementAPI* | [**AdminSettingsSystemPut**](docs/AdminSettingsManagementAPI.md#adminsettingssystemput) | **Put** /admin/settings/system | Update system settings
 *AdminTemplateManagementAPI* | [**ApiV1AdminTemplateGet**](docs/AdminTemplateManagementAPI.md#apiv1admintemplateget) | **Get** /api/v1/admin/template | Get templates list
-*AdminTemplateManagementAPI* | [**ApiV1AdminTemplateIdArchivePost**](docs/AdminTemplateManagementAPI.md#apiv1admintemplateidarchivepost) | **Post** /api/v1/admin/template/{id}/archive | Archive a template
 *AdminTemplateManagementAPI* | [**ApiV1AdminTemplateIdPut**](docs/AdminTemplateManagementAPI.md#apiv1admintemplateidput) | **Put** /api/v1/admin/template/{id} | Update a template
 *AdminTemplateManagementAPI* | [**ApiV1AdminTemplateUploadPost**](docs/AdminTemplateManagementAPI.md#apiv1admintemplateuploadpost) | **Post** /api/v1/admin/template/upload | Upload template bundles
 *AdminUserAuthenticationAPI* | [**ApiV1AdminUserPasswordConfirmPost**](docs/AdminUserAuthenticationAPI.md#apiv1adminuserpasswordconfirmpost) | **Post** /api/v1/admin/user/password/confirm | Confirm password reset

@@ -1092,13 +1092,7 @@ paths:
       consumes:
       - application/json
       description: Retrieve a paginated list of all templates with their metadata,
-        content information, and usage statistics. Supports filtering and pagination.
-      parameters:
-      - default: false
-        description: Filter by archived status
-        in: query
-        name: archived
-        type: boolean
+        content information, and usage statistics.
       produces:
       - application/json
       responses:
@@ -1155,40 +1149,6 @@ paths:
       security:
       - BearerAuth: []
       summary: Update a template
-      tags:
-      - Admin - Template Management
-  /api/v1/admin/template/{id}/archive:
-    post:
-      description: Archive a template by setting its archived timestamp
-      parameters:
-      - description: Template UUID
-        format: uuid
-        in: path
-        name: id
-        required: true
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: Template archived successfully
-          schema:
-            $ref: '#/definitions/Template'
-        "400":
-          description: Bad request - invalid UUID
-          schema:
-            $ref: '#/definitions/ErrorResponse'
-        "404":
-          description: Template not found
-          schema:
-            $ref: '#/definitions/ErrorResponse'
-        "500":
-          description: Internal server error
-          schema:
-            $ref: '#/definitions/ErrorResponse'
-      security:
-      - BearerAuth: []
-      summary: Archive a template
       tags:
       - Admin - Template Management
   /api/v1/admin/template/upload:

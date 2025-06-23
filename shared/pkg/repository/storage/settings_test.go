@@ -17,7 +17,7 @@ type SettingsStorageSuite struct {
 func (s *SettingsStorageSuite) SetupSuite() {
 	s.PostgresEnabled = true
 	s.Suite.SetupSuite()
-	s.storage = NewSettingsStorage(s.PostgresConn)
+	s.storage = NewSettingsStorage(s.PostgresConn, "http://test.example.com/static", "/tmp/test-static")
 }
 
 func (s *SettingsStorageSuite) TestSmtpSettings() {
@@ -142,10 +142,14 @@ func (s *SettingsStorageSuite) TestEmptySettings() {
 		s.NotNil(result)
 	})
 
-	s.Run("get empty system settings", func() {
+	s.Run("get default system settings", func() {
 		result, err := s.storage.SystemSettings(s.Ctx)
 		s.Require().NoError(err)
 		s.NotNil(result)
+		// Should return default settings from config when no DB settings exist
+		s.Equal("http://test.example.com/static", result.StaticBaseUrl)
+		s.Equal("/tmp/test-static", result.StaticVolumePath)
+		s.False(result.Ldap) // Should default to false
 	})
 }
 

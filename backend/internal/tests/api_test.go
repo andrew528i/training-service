@@ -155,5 +155,8 @@ func (s *ApiSuite) NewApi() *api_client.APIClient {
 }
 
 func (s *ApiSuite) TearDownSuite() {
+	if s.App != nil && s.App.Cancel != nil {
+		s.App.Cancel()
+	}
 	s.Suite.TearDownSuite()
 }

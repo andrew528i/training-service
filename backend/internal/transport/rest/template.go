@@ -66,11 +66,10 @@ func (s *templateHandler) uploadTemplates(c fiber.Ctx) error {
 
 // getTemplates retrieves a paginated list of templates
 // @Summary Get templates list
-// @Description Retrieve a paginated list of all templates with their metadata, content information, and usage statistics. Supports filtering and pagination.
+// @Description Retrieve a paginated list of all templates with their metadata, content information, and usage statistics.
 // @Tags Admin - Template Management
 // @Accept json
 // @Produce json
-// @Param archived query bool false "Filter by archived status" default(false)
 // @Success 200 {object} TemplatesResponse "List of templates with pagination information"
 // @Failure 400 {object} ErrorResponse "Bad request - invalid pagination parameters"
 // @Security BearerAuth
@@ -99,7 +98,7 @@ func (s *templateHandler) getTemplates(c fiber.Ctx) error {
 // @Security BearerAuth
 // @Router /api/v1/admin/template/{id} [put]
 func (s *templateHandler) updateTemplate(c fiber.Ctx) error {
-	id, err := uuid.Parse(c.Params("id"))
+	id, err := uuid.Parse(c.Params("template_id"))
 	if err != nil {
 		return fiber.NewError(fiber.StatusBadRequest, err.Error())
 	}
@@ -115,30 +114,4 @@ func (s *templateHandler) updateTemplate(c fiber.Ctx) error {
 	}
 
 	return c.JSON(NewTemplate(updatedTemplate))
-}
-
-// archiveTemplate handles template archive requests
-// @Summary Archive a template
-// @Description Archive a template by setting its archived timestamp
-// @Tags Admin - Template Management
-// @Produce json
-// @Param id path string true "Template UUID" format(uuid)
-// @Success 200 {object} Template "Template archived successfully"
-// @Failure 400 {object} ErrorResponse "Bad request - invalid UUID"
-// @Failure 404 {object} ErrorResponse "Template not found"
-// @Failure 500 {object} ErrorResponse "Internal server error"
-// @Security BearerAuth
-// @Router /api/v1/admin/template/{id}/archive [post]
-func (s *templateHandler) archiveTemplate(c fiber.Ctx) error {
-	id, err := uuid.Parse(c.Params("id"))
-	if err != nil {
-		return fiber.NewError(fiber.StatusBadRequest, err.Error())
-	}
-
-	archivedTemplate, err := s.templateAppService.ArchiveTemplate(c.Context(), id)
-	if err != nil {
-		return fiber.NewError(fiber.StatusInternalServerError, err.Error())
-	}
-
-	return c.JSON(NewTemplate(archivedTemplate))
 }

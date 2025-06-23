@@ -16,8 +16,8 @@ func NewTemplateStorage(pool *pgxpool.Pool) domain.TemplateStorage {
 	return &templateStorage{
 		pool: pool,
 		psql: sq.StatementBuilder.PlaceholderFormat(sq.Dollar),
-		cache: ttlcache.New[struct{}, []*domain.Template](
-			ttlcache.WithTTL[struct{}, []*domain.Template](time.Hour),
+		cache: ttlcache.New[domain.CacheKey, []*domain.Template](
+			ttlcache.WithTTL[domain.CacheKey, []*domain.Template](time.Hour),
 		),
 	}
 }
@@ -25,7 +25,7 @@ func NewTemplateStorage(pool *pgxpool.Pool) domain.TemplateStorage {
 type templateStorage struct {
 	pool  *pgxpool.Pool
 	psql  sq.StatementBuilderType
-	cache *ttlcache.Cache[struct{}, []*domain.Template]
+	cache *ttlcache.Cache[domain.CacheKey, []*domain.Template]
 }
 
 func (s *templateStorage) CreateTemplate(ctx context.Context, template *domain.Template) error {
@@ -62,17 +62,26 @@ func (s *templateStorage) CreateTemplate(ctx context.Context, template *domain.T
 	return err
 }
 
-func (s *templateStorage) Templates(ctx context.Context) ([]*domain.Template, error) {
+func (s *templateStorage) Templates(ctx context.Context, req *domain.GetTemplatesRequest) ([]*domain.Template, error) {
 	s.cache.DeleteExpired()
 
-	if cacheTemplates := s.cache.Get(struct{}{}); cacheTemplates != nil {
+	cacheKey := req.CacheKey()
+	if cacheTemplates := s.cache.Get(cacheKey); cacheTemplates != nil {
 		return cacheTemplates.Value(), nil
 	}
 
 	query := s.psql.Select("id", "metadata", "content", "archived_at").
 		From("template").
-		Where(sq.Eq{"archived_at": nil}).
 		OrderBy("id")
+
+	// Apply filters
+	if len(req.Ids) > 0 {
+		query = query.Where(sq.Eq{"id": req.Ids})
+	}
+
+	if !req.IncludeArchived {
+		query = query.Where(sq.Eq{"archived_at": nil})
+	}
 
 	sql, args, err := query.ToSql()
 	if err != nil {
@@ -121,7 +130,7 @@ func (s *templateStorage) Templates(ctx context.Context) ([]*domain.Template, er
 		return nil, err
 	}
 
-	s.cache.Set(struct{}{}, templates, ttlcache.DefaultTTL)
+	s.cache.Set(cacheKey, templates, ttlcache.DefaultTTL)
 
 	return templates, nil
 }
@@ -179,7 +188,7 @@ func (s *templateStorage) UpdateTemplate(ctx context.Context, req *domain.Update
 		template.Content = req.Content
 	}
 
-	if req.ArchivedAt != nil {
+	if req.ArchivedAt != nil || req.UpdateArchivedAt {
 		template.ArchivedAt = req.ArchivedAt
 	}
 

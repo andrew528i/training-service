@@ -610,7 +610,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "Retrieve a paginated list of all templates with their metadata, content information, and usage statistics. Supports filtering and pagination.",
+                "description": "Retrieve a paginated list of all templates with their metadata, content information, and usage statistics.",
                 "consumes": [
                     "application/json"
                 ],
@@ -621,15 +621,6 @@ const docTemplate = `{
                     "Admin - Template Management"
                 ],
                 "summary": "Get templates list",
-                "parameters": [
-                    {
-                        "type": "boolean",
-                        "default": false,
-                        "description": "Filter by archived status",
-                        "name": "archived",
-                        "in": "query"
-                    }
-                ],
                 "responses": {
                     "200": {
                         "description": "List of templates with pagination information",
@@ -739,59 +730,6 @@ const docTemplate = `{
                     },
                     "400": {
                         "description": "Bad request - invalid UUID or request body",
-                        "schema": {
-                            "$ref": "#/definitions/ErrorResponse"
-                        }
-                    },
-                    "404": {
-                        "description": "Template not found",
-                        "schema": {
-                            "$ref": "#/definitions/ErrorResponse"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal server error",
-                        "schema": {
-                            "$ref": "#/definitions/ErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/api/v1/admin/template/{id}/archive": {
-            "post": {
-                "security": [
-                    {
-                        "BearerAuth": []
-                    }
-                ],
-                "description": "Archive a template by setting its archived timestamp",
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "Admin - Template Management"
-                ],
-                "summary": "Archive a template",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "format": "uuid",
-                        "description": "Template UUID",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Template archived successfully",
-                        "schema": {
-                            "$ref": "#/definitions/Template"
-                        }
-                    },
-                    "400": {
-                        "description": "Bad request - invalid UUID",
                         "schema": {
                             "$ref": "#/definitions/ErrorResponse"
                         }

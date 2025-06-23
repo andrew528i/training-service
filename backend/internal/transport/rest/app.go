@@ -85,8 +85,7 @@ func New(
 		Use(rest.AuthorizeMiddleware(userService)).
 		Post("upload", template.uploadTemplates).
 		Get("", template.getTemplates).
-		Put(":template_id", template.updateTemplate).
-		Delete(":template_id", template.archiveTemplate)
+		Put(":template_id", template.updateTemplate)
 
 	clientHandler := NewClientHandler(clientAppService)
 	clientMiddleware := NewClientMiddleware(clientAppService)

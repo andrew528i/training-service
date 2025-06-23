@@ -431,14 +431,7 @@ paths:
   /api/v1/admin/template:
     get:
       description: "Retrieve a paginated list of all templates with their metadata,\
-        \ content information, and usage statistics. Supports filtering and pagination."
-      parameters:
-      - description: Filter by archived status
-        in: query
-        name: archived
-        schema:
-          default: false
-          type: boolean
+        \ content information, and usage statistics."
       responses:
         "200":
           content:
@@ -536,47 +529,6 @@ paths:
       tags:
       - Admin - Template Management
       x-codegen-request-body-name: request
-  /api/v1/admin/template/{id}/archive:
-    post:
-      description: Archive a template by setting its archived timestamp
-      parameters:
-      - description: Template UUID
-        in: path
-        name: id
-        required: true
-        schema:
-          format: uuid
-          type: string
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Template'
-          description: Template archived successfully
-        "400":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-          description: Bad request - invalid UUID
-        "404":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-          description: Template not found
-        "500":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-          description: Internal server error
-      security:
-      - BearerAuth: []
-      summary: Archive a template
-      tags:
-      - Admin - Template Management
   /api/v1/admin/user:
     get:
       description: Retrieve a paginated list of all users in the system. Supports

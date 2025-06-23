@@ -105,7 +105,7 @@ func (s *Application) Initialize() error {
 	s.UserStorage = sharedStorage.NewUserStorage(s.PostgresConnection)
 	s.UserCredentialsStorage = sharedStorage.NewUserCredentialsStorage(s.PostgresConnection)
 	s.LicenseStorage = sharedStorage.NewLicenseStorage(s.PostgresConnection)
-	s.SettingsStorage = sharedStorage.NewSettingsStorage(s.PostgresConnection)
+	s.SettingsStorage = sharedStorage.NewSettingsStorage(s.PostgresConnection, s.Config.Service.StaticBaseUrl, s.Config.Service.StaticFilePath)
 	s.TemplateStorage = storage.NewTemplateStorage(s.PostgresConnection)
 	s.TrainingStorage = storage.NewTrainingStorage(s.PostgresConnection)
 	s.ClientCredentialsStorage = storage.NewClientCredentialsStorage(s.PostgresConnection)

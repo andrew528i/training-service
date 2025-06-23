@@ -5,7 +5,6 @@ All URIs are relative to *http://localhost:8888*
 Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**ApiV1AdminTemplateGet**](AdminTemplateManagementAPI.md#ApiV1AdminTemplateGet) | **Get** /api/v1/admin/template | Get templates list
-[**ApiV1AdminTemplateIdArchivePost**](AdminTemplateManagementAPI.md#ApiV1AdminTemplateIdArchivePost) | **Post** /api/v1/admin/template/{id}/archive | Archive a template
 [**ApiV1AdminTemplateIdPut**](AdminTemplateManagementAPI.md#ApiV1AdminTemplateIdPut) | **Put** /api/v1/admin/template/{id} | Update a template
 [**ApiV1AdminTemplateUploadPost**](AdminTemplateManagementAPI.md#ApiV1AdminTemplateUploadPost) | **Post** /api/v1/admin/template/upload | Upload template bundles
 
@@ -13,7 +12,7 @@ Method | HTTP request | Description
 
 ## ApiV1AdminTemplateGet
 
-> TemplatesResponse ApiV1AdminTemplateGet(ctx).Archived(archived).Execute()
+> TemplatesResponse ApiV1AdminTemplateGet(ctx).Execute()
 
 Get templates list
 
@@ -32,11 +31,10 @@ import (
 )
 
 func main() {
-	archived := true // bool | Filter by archived status (optional) (default to false)
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.AdminTemplateManagementAPI.ApiV1AdminTemplateGet(context.Background()).Archived(archived).Execute()
+	resp, r, err := apiClient.AdminTemplateManagementAPI.ApiV1AdminTemplateGet(context.Background()).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `AdminTemplateManagementAPI.ApiV1AdminTemplateGet``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -48,90 +46,16 @@ func main() {
 
 ### Path Parameters
 
-
+This endpoint does not need any parameter.
 
 ### Other Parameters
 
 Other parameters are passed through a pointer to a apiApiV1AdminTemplateGetRequest struct via the builder pattern
 
 
-Name | Type | Description  | Notes
-------------- | ------------- | ------------- | -------------
- **archived** | **bool** | Filter by archived status | [default to false]
-
 ### Return type
 
 [**TemplatesResponse**](TemplatesResponse.md)
-
-### Authorization
-
-[BearerAuth](../README.md#BearerAuth)
-
-### HTTP request headers
-
-- **Content-Type**: Not defined
-- **Accept**: application/json
-
-[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
-[[Back to Model list]](../README.md#documentation-for-models)
-[[Back to README]](../README.md)
-
-
-## ApiV1AdminTemplateIdArchivePost
-
-> Template ApiV1AdminTemplateIdArchivePost(ctx, id).Execute()
-
-Archive a template
-
-
-
-### Example
-
-```go
-package main
-
-import (
-	"context"
-	"fmt"
-	"os"
-	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
-)
-
-func main() {
-	id := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | Template UUID
-
-	configuration := openapiclient.NewConfiguration()
-	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.AdminTemplateManagementAPI.ApiV1AdminTemplateIdArchivePost(context.Background(), id).Execute()
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "Error when calling `AdminTemplateManagementAPI.ApiV1AdminTemplateIdArchivePost``: %v\n", err)
-		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
-	}
-	// response from `ApiV1AdminTemplateIdArchivePost`: Template
-	fmt.Fprintf(os.Stdout, "Response from `AdminTemplateManagementAPI.ApiV1AdminTemplateIdArchivePost`: %v\n", resp)
-}
-```
-
-### Path Parameters
-
-
-Name | Type | Description  | Notes
-------------- | ------------- | ------------- | -------------
-**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
-**id** | **string** | Template UUID | 
-
-### Other Parameters
-
-Other parameters are passed through a pointer to a apiApiV1AdminTemplateIdArchivePostRequest struct via the builder pattern
-
-
-Name | Type | Description  | Notes
-------------- | ------------- | ------------- | -------------
-
-
-### Return type
-
-[**Template**](Template.md)
 
 ### Authorization
 

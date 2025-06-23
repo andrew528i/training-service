@@ -32,13 +32,17 @@ func (s *TemplateStorageSuite) TestCreateTemplate_QueryTemplates() {
 	})
 
 	s.Run("query templates", func() {
-		templates, err := s.storage.Templates(s.Ctx)
+		templates, err := s.storage.Templates(s.Ctx, &domain.GetTemplatesRequest{
+			IncludeArchived: false,
+		})
 		s.Require().NoError(err)
 		s.Require().Len(templates, 1)
 		s.Equal(template.Id, templates[0].Id)
 
 		s.Run("query cached templates", func() {
-			templates, err = s.storage.Templates(s.Ctx)
+			templates, err = s.storage.Templates(s.Ctx, &domain.GetTemplatesRequest{
+				IncludeArchived: false,
+			})
 			s.Require().NoError(err)
 			s.Require().Len(templates, 1)
 			s.Equal(template.Id, templates[0].Id)
@@ -214,7 +218,9 @@ func (s *TemplateStorageSuite) TestUpdateTemplate() {
 
 	s.Run("cache is cleared after update", func() {
 		// First query to populate cache
-		templates, err := s.storage.Templates(s.Ctx)
+		templates, err := s.storage.Templates(s.Ctx, &domain.GetTemplatesRequest{
+			IncludeArchived: false,
+		})
 		s.Require().NoError(err)
 		s.Require().NotEmpty(templates)
 
@@ -231,7 +237,9 @@ func (s *TemplateStorageSuite) TestUpdateTemplate() {
 		s.Require().NoError(err)
 
 		// Query again to verify cache was cleared and data is fresh
-		templatesAfterUpdate, err := s.storage.Templates(s.Ctx)
+		templatesAfterUpdate, err := s.storage.Templates(s.Ctx, &domain.GetTemplatesRequest{
+			IncludeArchived: false,
+		})
 		s.Require().NoError(err)
 		s.Require().NotEmpty(templatesAfterUpdate)
 

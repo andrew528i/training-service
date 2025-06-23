@@ -31,7 +31,9 @@ type trainingService struct {
 
 func (s *trainingService) Trainings(ctx context.Context, req *domain.GetTrainingsRequest) ([]*domain.Training, error) {
 	// Get all active templates (non-archived)
-	templates, err := s.templateStorage.Templates(ctx)
+	templates, err := s.templateStorage.Templates(ctx, &domain.GetTemplatesRequest{
+		IncludeArchived: false,
+	})
 	if err != nil {
 		return nil, err
 	}

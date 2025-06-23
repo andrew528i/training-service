@@ -37,7 +37,7 @@ func (s *UserServiceSuite) SetupSuite() {
 
 	s.userStorage = storage.NewUserStorage(s.PostgresConn)
 	s.userCredentialsStorage = storage.NewUserCredentialsStorage(s.PostgresConn)
-	s.settingsStorage = storage.NewSettingsStorage(s.PostgresConn)
+	s.settingsStorage = storage.NewSettingsStorage(s.PostgresConn, "http://test.example.com/static", "/tmp/test-static")
 	s.ldapAdapterFactory = adapter.NewLdapAdapterFactory(s.settingsStorage)
 
 	s.userService = NewUserService(s.jwtSecret, s.userStorage, s.userCredentialsStorage)

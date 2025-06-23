@@ -12,20 +12,22 @@ import (
 	"aft/shared/pkg/domain"
 )
 
-func NewSettingsStorage(pool *pgxpool.Pool) domain.SettingsStorage {
+func NewSettingsStorage(pool *pgxpool.Pool, staticBaseUrl, staticVolumePath string) domain.SettingsStorage {
 	return &settingsStorage{
-		pool: pool,
-		psql: sq.StatementBuilder.PlaceholderFormat(sq.Dollar),
-		cache: ttlcache.New[string, any](
-			ttlcache.WithTTL[string, any](time.Hour),
-		),
+		pool:             pool,
+		psql:             sq.StatementBuilder.PlaceholderFormat(sq.Dollar),
+		cache:            ttlcache.New[string, any](ttlcache.WithTTL[string, any](time.Hour)),
+		staticBaseUrl:    staticBaseUrl,
+		staticVolumePath: staticVolumePath,
 	}
 }
 
 type settingsStorage struct {
-	pool  *pgxpool.Pool
-	psql  sq.StatementBuilderType
-	cache *ttlcache.Cache[string, any]
+	pool             *pgxpool.Pool
+	psql             sq.StatementBuilderType
+	cache            *ttlcache.Cache[string, any]
+	staticBaseUrl    string
+	staticVolumePath string
 }
 
 func (s *settingsStorage) SmtpSettings(ctx context.Context) (*domain.SmtpSettings, error) {
@@ -193,7 +195,14 @@ func (s *settingsStorage) SystemSettings(ctx context.Context) (*domain.SystemSet
 
 	err = row.Scan(&dto.Id, &dto.Category, &settingsDataJson, &dto.CreatedAt, &dto.UpdatedAt)
 	if err != nil {
-		return &domain.SystemSettings{}, nil // Return empty settings if not found
+		// Return default settings from config if not found in database
+		defaultSettings := &domain.SystemSettings{
+			Ldap:             false,
+			StaticBaseUrl:    s.staticBaseUrl,
+			StaticVolumePath: s.staticVolumePath,
+		}
+		s.cache.Set(cacheKey, defaultSettings, ttlcache.DefaultTTL)
+		return defaultSettings, nil
 	}
 
 	dto.SettingsData = settingsDataJson

@@ -79,6 +79,7 @@ func (req *UpdateTemplateRequest) ToDomain(id uuid.UUID) *domain.UpdateTemplateR
 			now := time.Now()
 			domainReq.ArchivedAt = &now
 		}
+		domainReq.UpdateArchivedAt = true
 	}
 
 	return domainReq
