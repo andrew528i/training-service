@@ -17,228 +17,6 @@ const docTemplate = `{
     "host": "{{.Host}}",
     "basePath": "{{.BasePath}}",
     "paths": {
-        "/admin/settings/ldap": {
-            "get": {
-                "security": [
-                    {
-                        "BearerAuth": []
-                    }
-                ],
-                "description": "Retrieves the current LDAP server configuration",
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "Admin - Settings Management"
-                ],
-                "summary": "Get LDAP settings",
-                "responses": {
-                    "200": {
-                        "description": "LDAP settings retrieved successfully",
-                        "schema": {
-                            "$ref": "#/definitions/LdapSettings"
-                        }
-                    },
-                    "400": {
-                        "description": "Bad request",
-                        "schema": {
-                            "$ref": "#/definitions/ErrorResponse"
-                        }
-                    }
-                }
-            },
-            "put": {
-                "security": [
-                    {
-                        "BearerAuth": []
-                    }
-                ],
-                "description": "Updates the LDAP server configuration",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "Admin - Settings Management"
-                ],
-                "summary": "Update LDAP settings",
-                "parameters": [
-                    {
-                        "description": "LDAP settings to update",
-                        "name": "request",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/LdapSettings"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "LDAP settings updated successfully",
-                        "schema": {
-                            "$ref": "#/definitions/LdapSettings"
-                        }
-                    },
-                    "400": {
-                        "description": "Bad request or validation error",
-                        "schema": {
-                            "$ref": "#/definitions/ErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/admin/settings/smtp": {
-            "get": {
-                "security": [
-                    {
-                        "BearerAuth": []
-                    }
-                ],
-                "description": "Retrieves the current SMTP server configuration",
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "Admin - Settings Management"
-                ],
-                "summary": "Get SMTP settings",
-                "responses": {
-                    "200": {
-                        "description": "SMTP settings retrieved successfully",
-                        "schema": {
-                            "$ref": "#/definitions/SmtpSettings"
-                        }
-                    },
-                    "400": {
-                        "description": "Bad request",
-                        "schema": {
-                            "$ref": "#/definitions/ErrorResponse"
-                        }
-                    }
-                }
-            },
-            "put": {
-                "security": [
-                    {
-                        "BearerAuth": []
-                    }
-                ],
-                "description": "Updates the SMTP server configuration",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "Admin - Settings Management"
-                ],
-                "summary": "Update SMTP settings",
-                "parameters": [
-                    {
-                        "description": "SMTP settings to update",
-                        "name": "request",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/SmtpSettings"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "SMTP settings updated successfully",
-                        "schema": {
-                            "$ref": "#/definitions/SmtpSettings"
-                        }
-                    },
-                    "400": {
-                        "description": "Bad request or validation error",
-                        "schema": {
-                            "$ref": "#/definitions/ErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/admin/settings/system": {
-            "get": {
-                "security": [
-                    {
-                        "BearerAuth": []
-                    }
-                ],
-                "description": "Retrieves the current system-wide configuration",
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "Admin - Settings Management"
-                ],
-                "summary": "Get system settings",
-                "responses": {
-                    "200": {
-                        "description": "System settings retrieved successfully",
-                        "schema": {
-                            "$ref": "#/definitions/SystemSettings"
-                        }
-                    },
-                    "400": {
-                        "description": "Bad request",
-                        "schema": {
-                            "$ref": "#/definitions/ErrorResponse"
-                        }
-                    }
-                }
-            },
-            "put": {
-                "security": [
-                    {
-                        "BearerAuth": []
-                    }
-                ],
-                "description": "Updates the system-wide configuration",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "Admin - Settings Management"
-                ],
-                "summary": "Update system settings",
-                "parameters": [
-                    {
-                        "description": "System settings to update",
-                        "name": "request",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/SystemSettings"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "System settings updated successfully",
-                        "schema": {
-                            "$ref": "#/definitions/SystemSettings"
-                        }
-                    },
-                    "400": {
-                        "description": "Bad request or validation error",
-                        "schema": {
-                            "$ref": "#/definitions/ErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
         "/api/v1/admin/analytics/metrics": {
             "get": {
                 "security": [
@@ -596,6 +374,228 @@ const docTemplate = `{
                     },
                     "400": {
                         "description": "Bad request - invalid file format, missing file, or invalid license data",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/settings/ldap": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Retrieves the current LDAP server configuration",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Admin - Settings Management"
+                ],
+                "summary": "Get LDAP settings",
+                "responses": {
+                    "200": {
+                        "description": "LDAP settings retrieved successfully",
+                        "schema": {
+                            "$ref": "#/definitions/LdapSettings"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Updates the LDAP server configuration",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Admin - Settings Management"
+                ],
+                "summary": "Update LDAP settings",
+                "parameters": [
+                    {
+                        "description": "LDAP settings to update",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/LdapSettings"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "LDAP settings updated successfully",
+                        "schema": {
+                            "$ref": "#/definitions/LdapSettings"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request or validation error",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/settings/smtp": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Retrieves the current SMTP server configuration",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Admin - Settings Management"
+                ],
+                "summary": "Get SMTP settings",
+                "responses": {
+                    "200": {
+                        "description": "SMTP settings retrieved successfully",
+                        "schema": {
+                            "$ref": "#/definitions/SmtpSettings"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Updates the SMTP server configuration",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Admin - Settings Management"
+                ],
+                "summary": "Update SMTP settings",
+                "parameters": [
+                    {
+                        "description": "SMTP settings to update",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/SmtpSettings"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "SMTP settings updated successfully",
+                        "schema": {
+                            "$ref": "#/definitions/SmtpSettings"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request or validation error",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/settings/system": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Retrieves the current system-wide configuration",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Admin - Settings Management"
+                ],
+                "summary": "Get system settings",
+                "responses": {
+                    "200": {
+                        "description": "System settings retrieved successfully",
+                        "schema": {
+                            "$ref": "#/definitions/SystemSettings"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Updates the system-wide configuration",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Admin - Settings Management"
+                ],
+                "summary": "Update system settings",
+                "parameters": [
+                    {
+                        "description": "System settings to update",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/SystemSettings"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "System settings updated successfully",
+                        "schema": {
+                            "$ref": "#/definitions/SystemSettings"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request or validation error",
                         "schema": {
                             "$ref": "#/definitions/ErrorResponse"
                         }

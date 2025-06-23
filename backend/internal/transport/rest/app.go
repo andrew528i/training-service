@@ -52,6 +52,7 @@ import (
 func New(
 	userService sharedDomain.UserService,
 	userAppService sharedDomain.UserAppService,
+	settingsAppService sharedDomain.SettingsAppService,
 	templateAppService domain.TemplateAppService,
 	clientAppService domain.ClientAppService,
 	trainingAppService domain.TrainingAppService,
@@ -87,6 +88,16 @@ func New(
 		Get("", template.getTemplates).
 		Put(":template_id", template.updateTemplate)
 
+	settings := newSettingsHandler(settingsAppService)
+	admin.Group("settings").
+		Use(rest.AuthorizeMiddleware(userService)).
+		Get("smtp", settings.getSmtpSettings).
+		Put("smtp", settings.updateSmtpSettings).
+		Get("ldap", settings.getLdapSettings).
+		Put("ldap", settings.updateLdapSettings).
+		Get("system", settings.getSystemSettings).
+		Put("system", settings.updateSystemSettings)
+
 	clientHandler := NewClientHandler(clientAppService)
 	clientMiddleware := NewClientMiddleware(clientAppService)
 
@@ -97,14 +108,6 @@ func New(
 	journal := admin.Group("journal")
 	journal.Get("", getJournalEntries)
 	journal.Get("download", downloadJournalEntries)
-
-	settings := admin.Group("settings")
-	settings.Get("smtp", getSmtpSettings)
-	settings.Put("smtp", updateSmtpSettings)
-	settings.Get("ldap", getLdapSettings)
-	settings.Put("ldap", updateLdapSettings)
-	settings.Get("system", getSystemSettings)
-	settings.Put("system", updateSystemSettings)
 
 	adminAnalytics := admin.Group("analytics")
 	adminAnalytics.Get("metrics", getMetrics)

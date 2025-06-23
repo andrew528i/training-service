@@ -64,6 +64,7 @@ type Application struct {
 
 	// application service
 	UserAppService     sharedDomain.UserAppService
+	SettingsAppService sharedDomain.SettingsAppService
 	ClientAppService   domain.ClientAppService
 	TemplateAppService domain.TemplateAppService
 	TrainingAppService domain.TrainingAppService
@@ -144,6 +145,10 @@ func (s *Application) Initialize() error {
 		ldapAdapterFactory,
 	)
 
+	s.SettingsAppService = sharedApplication.NewSettingsAppService(
+		s.SettingsStorage,
+	)
+
 	s.ClientAppService = internalApplication.NewClientAppService(
 		s.Config.Service.TokenLifetime,
 		s.Config.Service.RefreshTokenLifetime,
@@ -166,7 +171,14 @@ func (s *Application) Initialize() error {
 	)
 
 	// transport
-	s.RestServer = rest.New(s.UserService, s.UserAppService, s.TemplateAppService, s.ClientAppService, s.TrainingAppService)
+	s.RestServer = rest.New(
+		s.UserService,
+		s.UserAppService,
+		s.SettingsAppService,
+		s.TemplateAppService,
+		s.ClientAppService,
+		s.TrainingAppService,
+	)
 
 	s.Logger.Info().Msg("application initialized")
 

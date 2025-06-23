@@ -1,5 +1,7 @@
 package rest
 
+import "aft/shared/pkg/domain"
+
 // SmtpSettings represents SMTP server configuration
 // @Description SMTP settings for email delivery
 type SmtpSettings struct {
@@ -33,6 +35,28 @@ type SmtpSettings struct {
 	// @Example noreply@example.com
 	From string `json:"from" validate:"required" example:"noreply@example.com"`
 } // @name SmtpSettings
+
+func NewSmtpSettings(domainSettings *domain.SmtpSettings) *SmtpSettings {
+	return &SmtpSettings{
+		Hostname: domainSettings.Hostname,
+		Port:     domainSettings.Port,
+		Ssl:      domainSettings.Ssl,
+		Username: domainSettings.Username,
+		Password: domainSettings.Password,
+		From:     domainSettings.From,
+	}
+}
+
+func (s *SmtpSettings) ToDomain() *domain.SmtpSettings {
+	return &domain.SmtpSettings{
+		Hostname: s.Hostname,
+		Port:     s.Port,
+		Ssl:      s.Ssl,
+		Username: s.Username,
+		Password: s.Password,
+		From:     s.From,
+	}
+}
 
 // LdapSettings represents LDAP server configuration
 // @Description LDAP settings for user authentication
@@ -68,6 +92,28 @@ type LdapSettings struct {
 	Password string `json:"password" validate:"required" example:"qwerty123"`
 } // @name LdapSettings
 
+func NewLdapSettings(domainSettings *domain.LdapSettings) *LdapSettings {
+	return &LdapSettings{
+		Hostname: domainSettings.Hostname,
+		Port:     domainSettings.Port,
+		Ssl:      domainSettings.Ssl,
+		Domain:   domainSettings.Domain,
+		Username: domainSettings.Username,
+		Password: domainSettings.Password,
+	}
+}
+
+func (s *LdapSettings) ToDomain() *domain.LdapSettings {
+	return &domain.LdapSettings{
+		Hostname: s.Hostname,
+		Port:     s.Port,
+		Ssl:      s.Ssl,
+		Domain:   s.Domain,
+		Username: s.Username,
+		Password: s.Password,
+	}
+}
+
 // SystemSettings represents general system configuration
 // @Description System-wide configuration settings
 type SystemSettings struct {
@@ -86,3 +132,19 @@ type SystemSettings struct {
 	// @Example /var/www/static
 	StaticVolumePath string `json:"static_volume_path" validate:"required" example:"/var/www/static"`
 } // @name SystemSettings
+
+func NewSystemSettings(domainSettings *domain.SystemSettings) *SystemSettings {
+	return &SystemSettings{
+		Ldap:             domainSettings.Ldap,
+		StaticBaseUrl:    domainSettings.StaticBaseUrl,
+		StaticVolumePath: domainSettings.StaticVolumePath,
+	}
+}
+
+func (s *SystemSettings) ToDomain() *domain.SystemSettings {
+	return &domain.SystemSettings{
+		Ldap:             s.Ldap,
+		StaticBaseUrl:    s.StaticBaseUrl,
+		StaticVolumePath: s.StaticVolumePath,
+	}
+}

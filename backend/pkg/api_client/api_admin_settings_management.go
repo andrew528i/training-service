@@ -22,25 +22,25 @@ import (
 // AdminSettingsManagementAPIService AdminSettingsManagementAPI service
 type AdminSettingsManagementAPIService service
 
-type ApiAdminSettingsLdapGetRequest struct {
+type ApiApiV1AdminSettingsLdapGetRequest struct {
 	ctx context.Context
 	ApiService *AdminSettingsManagementAPIService
 }
 
-func (r ApiAdminSettingsLdapGetRequest) Execute() (*LdapSettings, *http.Response, error) {
-	return r.ApiService.AdminSettingsLdapGetExecute(r)
+func (r ApiApiV1AdminSettingsLdapGetRequest) Execute() (*LdapSettings, *http.Response, error) {
+	return r.ApiService.ApiV1AdminSettingsLdapGetExecute(r)
 }
 
 /*
-AdminSettingsLdapGet Get LDAP settings
+ApiV1AdminSettingsLdapGet Get LDAP settings
 
 Retrieves the current LDAP server configuration
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
- @return ApiAdminSettingsLdapGetRequest
+ @return ApiApiV1AdminSettingsLdapGetRequest
 */
-func (a *AdminSettingsManagementAPIService) AdminSettingsLdapGet(ctx context.Context) ApiAdminSettingsLdapGetRequest {
-	return ApiAdminSettingsLdapGetRequest{
+func (a *AdminSettingsManagementAPIService) ApiV1AdminSettingsLdapGet(ctx context.Context) ApiApiV1AdminSettingsLdapGetRequest {
+	return ApiApiV1AdminSettingsLdapGetRequest{
 		ApiService: a,
 		ctx: ctx,
 	}
@@ -48,7 +48,7 @@ func (a *AdminSettingsManagementAPIService) AdminSettingsLdapGet(ctx context.Con
 
 // Execute executes the request
 //  @return LdapSettings
-func (a *AdminSettingsManagementAPIService) AdminSettingsLdapGetExecute(r ApiAdminSettingsLdapGetRequest) (*LdapSettings, *http.Response, error) {
+func (a *AdminSettingsManagementAPIService) ApiV1AdminSettingsLdapGetExecute(r ApiApiV1AdminSettingsLdapGetRequest) (*LdapSettings, *http.Response, error) {
 	var (
 		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
@@ -56,12 +56,12 @@ func (a *AdminSettingsManagementAPIService) AdminSettingsLdapGetExecute(r ApiAdm
 		localVarReturnValue  *LdapSettings
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "AdminSettingsManagementAPIService.AdminSettingsLdapGet")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "AdminSettingsManagementAPIService.ApiV1AdminSettingsLdapGet")
 	if err != nil {
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/admin/settings/ldap"
+	localVarPath := localBasePath + "/api/v1/admin/settings/ldap"
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
@@ -145,32 +145,32 @@ func (a *AdminSettingsManagementAPIService) AdminSettingsLdapGetExecute(r ApiAdm
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
-type ApiAdminSettingsLdapPutRequest struct {
+type ApiApiV1AdminSettingsLdapPutRequest struct {
 	ctx context.Context
 	ApiService *AdminSettingsManagementAPIService
 	request *LdapSettings
 }
 
 // LDAP settings to update
-func (r ApiAdminSettingsLdapPutRequest) Request(request LdapSettings) ApiAdminSettingsLdapPutRequest {
+func (r ApiApiV1AdminSettingsLdapPutRequest) Request(request LdapSettings) ApiApiV1AdminSettingsLdapPutRequest {
 	r.request = &request
 	return r
 }
 
-func (r ApiAdminSettingsLdapPutRequest) Execute() (*LdapSettings, *http.Response, error) {
-	return r.ApiService.AdminSettingsLdapPutExecute(r)
+func (r ApiApiV1AdminSettingsLdapPutRequest) Execute() (*LdapSettings, *http.Response, error) {
+	return r.ApiService.ApiV1AdminSettingsLdapPutExecute(r)
 }
 
 /*
-AdminSettingsLdapPut Update LDAP settings
+ApiV1AdminSettingsLdapPut Update LDAP settings
 
 Updates the LDAP server configuration
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
- @return ApiAdminSettingsLdapPutRequest
+ @return ApiApiV1AdminSettingsLdapPutRequest
 */
-func (a *AdminSettingsManagementAPIService) AdminSettingsLdapPut(ctx context.Context) ApiAdminSettingsLdapPutRequest {
-	return ApiAdminSettingsLdapPutRequest{
+func (a *AdminSettingsManagementAPIService) ApiV1AdminSettingsLdapPut(ctx context.Context) ApiApiV1AdminSettingsLdapPutRequest {
+	return ApiApiV1AdminSettingsLdapPutRequest{
 		ApiService: a,
 		ctx: ctx,
 	}
@@ -178,7 +178,7 @@ func (a *AdminSettingsManagementAPIService) AdminSettingsLdapPut(ctx context.Con
 
 // Execute executes the request
 //  @return LdapSettings
-func (a *AdminSettingsManagementAPIService) AdminSettingsLdapPutExecute(r ApiAdminSettingsLdapPutRequest) (*LdapSettings, *http.Response, error) {
+func (a *AdminSettingsManagementAPIService) ApiV1AdminSettingsLdapPutExecute(r ApiApiV1AdminSettingsLdapPutRequest) (*LdapSettings, *http.Response, error) {
 	var (
 		localVarHTTPMethod   = http.MethodPut
 		localVarPostBody     interface{}
@@ -186,12 +186,12 @@ func (a *AdminSettingsManagementAPIService) AdminSettingsLdapPutExecute(r ApiAdm
 		localVarReturnValue  *LdapSettings
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "AdminSettingsManagementAPIService.AdminSettingsLdapPut")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "AdminSettingsManagementAPIService.ApiV1AdminSettingsLdapPut")
 	if err != nil {
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/admin/settings/ldap"
+	localVarPath := localBasePath + "/api/v1/admin/settings/ldap"
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
@@ -280,25 +280,25 @@ func (a *AdminSettingsManagementAPIService) AdminSettingsLdapPutExecute(r ApiAdm
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
-type ApiAdminSettingsSmtpGetRequest struct {
+type ApiApiV1AdminSettingsSmtpGetRequest struct {
 	ctx context.Context
 	ApiService *AdminSettingsManagementAPIService
 }
 
-func (r ApiAdminSettingsSmtpGetRequest) Execute() (*SmtpSettings, *http.Response, error) {
-	return r.ApiService.AdminSettingsSmtpGetExecute(r)
+func (r ApiApiV1AdminSettingsSmtpGetRequest) Execute() (*SmtpSettings, *http.Response, error) {
+	return r.ApiService.ApiV1AdminSettingsSmtpGetExecute(r)
 }
 
 /*
-AdminSettingsSmtpGet Get SMTP settings
+ApiV1AdminSettingsSmtpGet Get SMTP settings
 
 Retrieves the current SMTP server configuration
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
- @return ApiAdminSettingsSmtpGetRequest
+ @return ApiApiV1AdminSettingsSmtpGetRequest
 */
-func (a *AdminSettingsManagementAPIService) AdminSettingsSmtpGet(ctx context.Context) ApiAdminSettingsSmtpGetRequest {
-	return ApiAdminSettingsSmtpGetRequest{
+func (a *AdminSettingsManagementAPIService) ApiV1AdminSettingsSmtpGet(ctx context.Context) ApiApiV1AdminSettingsSmtpGetRequest {
+	return ApiApiV1AdminSettingsSmtpGetRequest{
 		ApiService: a,
 		ctx: ctx,
 	}
@@ -306,7 +306,7 @@ func (a *AdminSettingsManagementAPIService) AdminSettingsSmtpGet(ctx context.Con
 
 // Execute executes the request
 //  @return SmtpSettings
-func (a *AdminSettingsManagementAPIService) AdminSettingsSmtpGetExecute(r ApiAdminSettingsSmtpGetRequest) (*SmtpSettings, *http.Response, error) {
+func (a *AdminSettingsManagementAPIService) ApiV1AdminSettingsSmtpGetExecute(r ApiApiV1AdminSettingsSmtpGetRequest) (*SmtpSettings, *http.Response, error) {
 	var (
 		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
@@ -314,12 +314,12 @@ func (a *AdminSettingsManagementAPIService) AdminSettingsSmtpGetExecute(r ApiAdm
 		localVarReturnValue  *SmtpSettings
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "AdminSettingsManagementAPIService.AdminSettingsSmtpGet")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "AdminSettingsManagementAPIService.ApiV1AdminSettingsSmtpGet")
 	if err != nil {
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/admin/settings/smtp"
+	localVarPath := localBasePath + "/api/v1/admin/settings/smtp"
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
@@ -403,32 +403,32 @@ func (a *AdminSettingsManagementAPIService) AdminSettingsSmtpGetExecute(r ApiAdm
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
-type ApiAdminSettingsSmtpPutRequest struct {
+type ApiApiV1AdminSettingsSmtpPutRequest struct {
 	ctx context.Context
 	ApiService *AdminSettingsManagementAPIService
 	request *SmtpSettings
 }
 
 // SMTP settings to update
-func (r ApiAdminSettingsSmtpPutRequest) Request(request SmtpSettings) ApiAdminSettingsSmtpPutRequest {
+func (r ApiApiV1AdminSettingsSmtpPutRequest) Request(request SmtpSettings) ApiApiV1AdminSettingsSmtpPutRequest {
 	r.request = &request
 	return r
 }
 
-func (r ApiAdminSettingsSmtpPutRequest) Execute() (*SmtpSettings, *http.Response, error) {
-	return r.ApiService.AdminSettingsSmtpPutExecute(r)
+func (r ApiApiV1AdminSettingsSmtpPutRequest) Execute() (*SmtpSettings, *http.Response, error) {
+	return r.ApiService.ApiV1AdminSettingsSmtpPutExecute(r)
 }
 
 /*
-AdminSettingsSmtpPut Update SMTP settings
+ApiV1AdminSettingsSmtpPut Update SMTP settings
 
 Updates the SMTP server configuration
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
- @return ApiAdminSettingsSmtpPutRequest
+ @return ApiApiV1AdminSettingsSmtpPutRequest
 */
-func (a *AdminSettingsManagementAPIService) AdminSettingsSmtpPut(ctx context.Context) ApiAdminSettingsSmtpPutRequest {
-	return ApiAdminSettingsSmtpPutRequest{
+func (a *AdminSettingsManagementAPIService) ApiV1AdminSettingsSmtpPut(ctx context.Context) ApiApiV1AdminSettingsSmtpPutRequest {
+	return ApiApiV1AdminSettingsSmtpPutRequest{
 		ApiService: a,
 		ctx: ctx,
 	}
@@ -436,7 +436,7 @@ func (a *AdminSettingsManagementAPIService) AdminSettingsSmtpPut(ctx context.Con
 
 // Execute executes the request
 //  @return SmtpSettings
-func (a *AdminSettingsManagementAPIService) AdminSettingsSmtpPutExecute(r ApiAdminSettingsSmtpPutRequest) (*SmtpSettings, *http.Response, error) {
+func (a *AdminSettingsManagementAPIService) ApiV1AdminSettingsSmtpPutExecute(r ApiApiV1AdminSettingsSmtpPutRequest) (*SmtpSettings, *http.Response, error) {
 	var (
 		localVarHTTPMethod   = http.MethodPut
 		localVarPostBody     interface{}
@@ -444,12 +444,12 @@ func (a *AdminSettingsManagementAPIService) AdminSettingsSmtpPutExecute(r ApiAdm
 		localVarReturnValue  *SmtpSettings
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "AdminSettingsManagementAPIService.AdminSettingsSmtpPut")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "AdminSettingsManagementAPIService.ApiV1AdminSettingsSmtpPut")
 	if err != nil {
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/admin/settings/smtp"
+	localVarPath := localBasePath + "/api/v1/admin/settings/smtp"
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
@@ -538,25 +538,25 @@ func (a *AdminSettingsManagementAPIService) AdminSettingsSmtpPutExecute(r ApiAdm
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
-type ApiAdminSettingsSystemGetRequest struct {
+type ApiApiV1AdminSettingsSystemGetRequest struct {
 	ctx context.Context
 	ApiService *AdminSettingsManagementAPIService
 }
 
-func (r ApiAdminSettingsSystemGetRequest) Execute() (*SystemSettings, *http.Response, error) {
-	return r.ApiService.AdminSettingsSystemGetExecute(r)
+func (r ApiApiV1AdminSettingsSystemGetRequest) Execute() (*SystemSettings, *http.Response, error) {
+	return r.ApiService.ApiV1AdminSettingsSystemGetExecute(r)
 }
 
 /*
-AdminSettingsSystemGet Get system settings
+ApiV1AdminSettingsSystemGet Get system settings
 
 Retrieves the current system-wide configuration
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
- @return ApiAdminSettingsSystemGetRequest
+ @return ApiApiV1AdminSettingsSystemGetRequest
 */
-func (a *AdminSettingsManagementAPIService) AdminSettingsSystemGet(ctx context.Context) ApiAdminSettingsSystemGetRequest {
-	return ApiAdminSettingsSystemGetRequest{
+func (a *AdminSettingsManagementAPIService) ApiV1AdminSettingsSystemGet(ctx context.Context) ApiApiV1AdminSettingsSystemGetRequest {
+	return ApiApiV1AdminSettingsSystemGetRequest{
 		ApiService: a,
 		ctx: ctx,
 	}
@@ -564,7 +564,7 @@ func (a *AdminSettingsManagementAPIService) AdminSettingsSystemGet(ctx context.C
 
 // Execute executes the request
 //  @return SystemSettings
-func (a *AdminSettingsManagementAPIService) AdminSettingsSystemGetExecute(r ApiAdminSettingsSystemGetRequest) (*SystemSettings, *http.Response, error) {
+func (a *AdminSettingsManagementAPIService) ApiV1AdminSettingsSystemGetExecute(r ApiApiV1AdminSettingsSystemGetRequest) (*SystemSettings, *http.Response, error) {
 	var (
 		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
@@ -572,12 +572,12 @@ func (a *AdminSettingsManagementAPIService) AdminSettingsSystemGetExecute(r ApiA
 		localVarReturnValue  *SystemSettings
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "AdminSettingsManagementAPIService.AdminSettingsSystemGet")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "AdminSettingsManagementAPIService.ApiV1AdminSettingsSystemGet")
 	if err != nil {
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/admin/settings/system"
+	localVarPath := localBasePath + "/api/v1/admin/settings/system"
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
@@ -661,32 +661,32 @@ func (a *AdminSettingsManagementAPIService) AdminSettingsSystemGetExecute(r ApiA
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
-type ApiAdminSettingsSystemPutRequest struct {
+type ApiApiV1AdminSettingsSystemPutRequest struct {
 	ctx context.Context
 	ApiService *AdminSettingsManagementAPIService
 	request *SystemSettings
 }
 
 // System settings to update
-func (r ApiAdminSettingsSystemPutRequest) Request(request SystemSettings) ApiAdminSettingsSystemPutRequest {
+func (r ApiApiV1AdminSettingsSystemPutRequest) Request(request SystemSettings) ApiApiV1AdminSettingsSystemPutRequest {
 	r.request = &request
 	return r
 }
 
-func (r ApiAdminSettingsSystemPutRequest) Execute() (*SystemSettings, *http.Response, error) {
-	return r.ApiService.AdminSettingsSystemPutExecute(r)
+func (r ApiApiV1AdminSettingsSystemPutRequest) Execute() (*SystemSettings, *http.Response, error) {
+	return r.ApiService.ApiV1AdminSettingsSystemPutExecute(r)
 }
 
 /*
-AdminSettingsSystemPut Update system settings
+ApiV1AdminSettingsSystemPut Update system settings
 
 Updates the system-wide configuration
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
- @return ApiAdminSettingsSystemPutRequest
+ @return ApiApiV1AdminSettingsSystemPutRequest
 */
-func (a *AdminSettingsManagementAPIService) AdminSettingsSystemPut(ctx context.Context) ApiAdminSettingsSystemPutRequest {
-	return ApiAdminSettingsSystemPutRequest{
+func (a *AdminSettingsManagementAPIService) ApiV1AdminSettingsSystemPut(ctx context.Context) ApiApiV1AdminSettingsSystemPutRequest {
+	return ApiApiV1AdminSettingsSystemPutRequest{
 		ApiService: a,
 		ctx: ctx,
 	}
@@ -694,7 +694,7 @@ func (a *AdminSettingsManagementAPIService) AdminSettingsSystemPut(ctx context.C
 
 // Execute executes the request
 //  @return SystemSettings
-func (a *AdminSettingsManagementAPIService) AdminSettingsSystemPutExecute(r ApiAdminSettingsSystemPutRequest) (*SystemSettings, *http.Response, error) {
+func (a *AdminSettingsManagementAPIService) ApiV1AdminSettingsSystemPutExecute(r ApiApiV1AdminSettingsSystemPutRequest) (*SystemSettings, *http.Response, error) {
 	var (
 		localVarHTTPMethod   = http.MethodPut
 		localVarPostBody     interface{}
@@ -702,12 +702,12 @@ func (a *AdminSettingsManagementAPIService) AdminSettingsSystemPutExecute(r ApiA
 		localVarReturnValue  *SystemSettings
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "AdminSettingsManagementAPIService.AdminSettingsSystemPut")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "AdminSettingsManagementAPIService.ApiV1AdminSettingsSystemPut")
 	if err != nil {
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/admin/settings/system"
+	localVarPath := localBasePath + "/api/v1/admin/settings/system"
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}

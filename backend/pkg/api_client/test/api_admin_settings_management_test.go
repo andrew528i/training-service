@@ -22,11 +22,11 @@ func Test_api_client_AdminSettingsManagementAPIService(t *testing.T) {
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
 
-	t.Run("Test AdminSettingsManagementAPIService AdminSettingsLdapGet", func(t *testing.T) {
+	t.Run("Test AdminSettingsManagementAPIService ApiV1AdminSettingsLdapGet", func(t *testing.T) {
 
 		t.Skip("skip test")  // remove to run test
 
-		resp, httpRes, err := apiClient.AdminSettingsManagementAPI.AdminSettingsLdapGet(context.Background()).Execute()
+		resp, httpRes, err := apiClient.AdminSettingsManagementAPI.ApiV1AdminSettingsLdapGet(context.Background()).Execute()
 
 		require.Nil(t, err)
 		require.NotNil(t, resp)
@@ -34,11 +34,11 @@ func Test_api_client_AdminSettingsManagementAPIService(t *testing.T) {
 
 	})
 
-	t.Run("Test AdminSettingsManagementAPIService AdminSettingsLdapPut", func(t *testing.T) {
+	t.Run("Test AdminSettingsManagementAPIService ApiV1AdminSettingsLdapPut", func(t *testing.T) {
 
 		t.Skip("skip test")  // remove to run test
 
-		resp, httpRes, err := apiClient.AdminSettingsManagementAPI.AdminSettingsLdapPut(context.Background()).Execute()
+		resp, httpRes, err := apiClient.AdminSettingsManagementAPI.ApiV1AdminSettingsLdapPut(context.Background()).Execute()
 
 		require.Nil(t, err)
 		require.NotNil(t, resp)
@@ -46,11 +46,11 @@ func Test_api_client_AdminSettingsManagementAPIService(t *testing.T) {
 
 	})
 
-	t.Run("Test AdminSettingsManagementAPIService AdminSettingsSmtpGet", func(t *testing.T) {
+	t.Run("Test AdminSettingsManagementAPIService ApiV1AdminSettingsSmtpGet", func(t *testing.T) {
 
 		t.Skip("skip test")  // remove to run test
 
-		resp, httpRes, err := apiClient.AdminSettingsManagementAPI.AdminSettingsSmtpGet(context.Background()).Execute()
+		resp, httpRes, err := apiClient.AdminSettingsManagementAPI.ApiV1AdminSettingsSmtpGet(context.Background()).Execute()
 
 		require.Nil(t, err)
 		require.NotNil(t, resp)
@@ -58,11 +58,11 @@ func Test_api_client_AdminSettingsManagementAPIService(t *testing.T) {
 
 	})
 
-	t.Run("Test AdminSettingsManagementAPIService AdminSettingsSmtpPut", func(t *testing.T) {
+	t.Run("Test AdminSettingsManagementAPIService ApiV1AdminSettingsSmtpPut", func(t *testing.T) {
 
 		t.Skip("skip test")  // remove to run test
 
-		resp, httpRes, err := apiClient.AdminSettingsManagementAPI.AdminSettingsSmtpPut(context.Background()).Execute()
+		resp, httpRes, err := apiClient.AdminSettingsManagementAPI.ApiV1AdminSettingsSmtpPut(context.Background()).Execute()
 
 		require.Nil(t, err)
 		require.NotNil(t, resp)
@@ -70,11 +70,11 @@ func Test_api_client_AdminSettingsManagementAPIService(t *testing.T) {
 
 	})
 
-	t.Run("Test AdminSettingsManagementAPIService AdminSettingsSystemGet", func(t *testing.T) {
+	t.Run("Test AdminSettingsManagementAPIService ApiV1AdminSettingsSystemGet", func(t *testing.T) {
 
 		t.Skip("skip test")  // remove to run test
 
-		resp, httpRes, err := apiClient.AdminSettingsManagementAPI.AdminSettingsSystemGet(context.Background()).Execute()
+		resp, httpRes, err := apiClient.AdminSettingsManagementAPI.ApiV1AdminSettingsSystemGet(context.Background()).Execute()
 
 		require.Nil(t, err)
 		require.NotNil(t, resp)
@@ -82,11 +82,11 @@ func Test_api_client_AdminSettingsManagementAPIService(t *testing.T) {
 
 	})
 
-	t.Run("Test AdminSettingsManagementAPIService AdminSettingsSystemPut", func(t *testing.T) {
+	t.Run("Test AdminSettingsManagementAPIService ApiV1AdminSettingsSystemPut", func(t *testing.T) {
 
 		t.Skip("skip test")  // remove to run test
 
-		resp, httpRes, err := apiClient.AdminSettingsManagementAPI.AdminSettingsSystemPut(context.Background()).Execute()
+		resp, httpRes, err := apiClient.AdminSettingsManagementAPI.ApiV1AdminSettingsSystemPut(context.Background()).Execute()
 
 		require.Nil(t, err)
 		require.NotNil(t, resp)

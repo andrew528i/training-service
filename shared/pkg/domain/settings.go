@@ -93,3 +93,14 @@ type SettingsStorage interface {
 	SystemSettings(ctx context.Context) (*SystemSettings, error)
 	SetSystemSettings(ctx context.Context, ss *SystemSettings) error
 }
+
+type SettingsAppService interface {
+	SmtpSettings(ctx context.Context) (*SmtpSettings, error)
+	SetSmtpSettings(ctx context.Context, smtpSettings *SmtpSettings) error
+
+	LdapSettings(ctx context.Context) (*LdapSettings, error)
+	SetLdapSettings(ctx context.Context, ldapSettings *LdapSettings) error
+
+	SystemSettings(ctx context.Context) (*SystemSettings, error)
+	SetSystemSettings(ctx context.Context, systemSettings *SystemSettings) error
+}

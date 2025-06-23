@@ -13,153 +13,6 @@ info:
 servers:
 - url: //localhost:8888/
 paths:
-  /admin/settings/ldap:
-    get:
-      description: Retrieves the current LDAP server configuration
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/LdapSettings'
-          description: LDAP settings retrieved successfully
-        "400":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-          description: Bad request
-      security:
-      - BearerAuth: []
-      summary: Get LDAP settings
-      tags:
-      - Admin - Settings Management
-    put:
-      description: Updates the LDAP server configuration
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/LdapSettings'
-        description: LDAP settings to update
-        required: true
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/LdapSettings'
-          description: LDAP settings updated successfully
-        "400":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-          description: Bad request or validation error
-      security:
-      - BearerAuth: []
-      summary: Update LDAP settings
-      tags:
-      - Admin - Settings Management
-      x-codegen-request-body-name: request
-  /admin/settings/smtp:
-    get:
-      description: Retrieves the current SMTP server configuration
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SmtpSettings'
-          description: SMTP settings retrieved successfully
-        "400":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-          description: Bad request
-      security:
-      - BearerAuth: []
-      summary: Get SMTP settings
-      tags:
-      - Admin - Settings Management
-    put:
-      description: Updates the SMTP server configuration
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/SmtpSettings'
-        description: SMTP settings to update
-        required: true
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SmtpSettings'
-          description: SMTP settings updated successfully
-        "400":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-          description: Bad request or validation error
-      security:
-      - BearerAuth: []
-      summary: Update SMTP settings
-      tags:
-      - Admin - Settings Management
-      x-codegen-request-body-name: request
-  /admin/settings/system:
-    get:
-      description: Retrieves the current system-wide configuration
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SystemSettings'
-          description: System settings retrieved successfully
-        "400":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-          description: Bad request
-      security:
-      - BearerAuth: []
-      summary: Get system settings
-      tags:
-      - Admin - Settings Management
-    put:
-      description: Updates the system-wide configuration
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/SystemSettings'
-        description: System settings to update
-        required: true
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SystemSettings'
-          description: System settings updated successfully
-        "400":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-          description: Bad request or validation error
-      security:
-      - BearerAuth: []
-      summary: Update system settings
-      tags:
-      - Admin - Settings Management
-      x-codegen-request-body-name: request
   /api/v1/admin/analytics/metrics:
     get:
       description: "Retrieve detailed analytics metrics for user behavior analysis,\
@@ -428,6 +281,153 @@ paths:
       summary: Upload license file
       tags:
       - Admin - License Management
+  /api/v1/admin/settings/ldap:
+    get:
+      description: Retrieves the current LDAP server configuration
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LdapSettings'
+          description: LDAP settings retrieved successfully
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Bad request
+      security:
+      - BearerAuth: []
+      summary: Get LDAP settings
+      tags:
+      - Admin - Settings Management
+    put:
+      description: Updates the LDAP server configuration
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LdapSettings'
+        description: LDAP settings to update
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LdapSettings'
+          description: LDAP settings updated successfully
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Bad request or validation error
+      security:
+      - BearerAuth: []
+      summary: Update LDAP settings
+      tags:
+      - Admin - Settings Management
+      x-codegen-request-body-name: request
+  /api/v1/admin/settings/smtp:
+    get:
+      description: Retrieves the current SMTP server configuration
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SmtpSettings'
+          description: SMTP settings retrieved successfully
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Bad request
+      security:
+      - BearerAuth: []
+      summary: Get SMTP settings
+      tags:
+      - Admin - Settings Management
+    put:
+      description: Updates the SMTP server configuration
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SmtpSettings'
+        description: SMTP settings to update
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SmtpSettings'
+          description: SMTP settings updated successfully
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Bad request or validation error
+      security:
+      - BearerAuth: []
+      summary: Update SMTP settings
+      tags:
+      - Admin - Settings Management
+      x-codegen-request-body-name: request
+  /api/v1/admin/settings/system:
+    get:
+      description: Retrieves the current system-wide configuration
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemSettings'
+          description: System settings retrieved successfully
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Bad request
+      security:
+      - BearerAuth: []
+      summary: Get system settings
+      tags:
+      - Admin - Settings Management
+    put:
+      description: Updates the system-wide configuration
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SystemSettings'
+        description: System settings to update
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemSettings'
+          description: System settings updated successfully
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Bad request or validation error
+      security:
+      - BearerAuth: []
+      summary: Update system settings
+      tags:
+      - Admin - Settings Management
+      x-codegen-request-body-name: request
   /api/v1/admin/template:
     get:
       description: "Retrieve a paginated list of all templates with their metadata,\

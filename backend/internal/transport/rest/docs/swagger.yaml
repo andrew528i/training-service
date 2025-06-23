@@ -689,144 +689,6 @@ info:
   title: Anti-Phishing API
   version: "1.0"
 paths:
-  /admin/settings/ldap:
-    get:
-      description: Retrieves the current LDAP server configuration
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: LDAP settings retrieved successfully
-          schema:
-            $ref: '#/definitions/LdapSettings'
-        "400":
-          description: Bad request
-          schema:
-            $ref: '#/definitions/ErrorResponse'
-      security:
-      - BearerAuth: []
-      summary: Get LDAP settings
-      tags:
-      - Admin - Settings Management
-    put:
-      consumes:
-      - application/json
-      description: Updates the LDAP server configuration
-      parameters:
-      - description: LDAP settings to update
-        in: body
-        name: request
-        required: true
-        schema:
-          $ref: '#/definitions/LdapSettings'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: LDAP settings updated successfully
-          schema:
-            $ref: '#/definitions/LdapSettings'
-        "400":
-          description: Bad request or validation error
-          schema:
-            $ref: '#/definitions/ErrorResponse'
-      security:
-      - BearerAuth: []
-      summary: Update LDAP settings
-      tags:
-      - Admin - Settings Management
-  /admin/settings/smtp:
-    get:
-      description: Retrieves the current SMTP server configuration
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: SMTP settings retrieved successfully
-          schema:
-            $ref: '#/definitions/SmtpSettings'
-        "400":
-          description: Bad request
-          schema:
-            $ref: '#/definitions/ErrorResponse'
-      security:
-      - BearerAuth: []
-      summary: Get SMTP settings
-      tags:
-      - Admin - Settings Management
-    put:
-      consumes:
-      - application/json
-      description: Updates the SMTP server configuration
-      parameters:
-      - description: SMTP settings to update
-        in: body
-        name: request
-        required: true
-        schema:
-          $ref: '#/definitions/SmtpSettings'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: SMTP settings updated successfully
-          schema:
-            $ref: '#/definitions/SmtpSettings'
-        "400":
-          description: Bad request or validation error
-          schema:
-            $ref: '#/definitions/ErrorResponse'
-      security:
-      - BearerAuth: []
-      summary: Update SMTP settings
-      tags:
-      - Admin - Settings Management
-  /admin/settings/system:
-    get:
-      description: Retrieves the current system-wide configuration
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: System settings retrieved successfully
-          schema:
-            $ref: '#/definitions/SystemSettings'
-        "400":
-          description: Bad request
-          schema:
-            $ref: '#/definitions/ErrorResponse'
-      security:
-      - BearerAuth: []
-      summary: Get system settings
-      tags:
-      - Admin - Settings Management
-    put:
-      consumes:
-      - application/json
-      description: Updates the system-wide configuration
-      parameters:
-      - description: System settings to update
-        in: body
-        name: request
-        required: true
-        schema:
-          $ref: '#/definitions/SystemSettings'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: System settings updated successfully
-          schema:
-            $ref: '#/definitions/SystemSettings'
-        "400":
-          description: Bad request or validation error
-          schema:
-            $ref: '#/definitions/ErrorResponse'
-      security:
-      - BearerAuth: []
-      summary: Update system settings
-      tags:
-      - Admin - Settings Management
   /api/v1/admin/analytics/metrics:
     get:
       consumes:
@@ -1087,6 +949,144 @@ paths:
       summary: Upload license file
       tags:
       - Admin - License Management
+  /api/v1/admin/settings/ldap:
+    get:
+      description: Retrieves the current LDAP server configuration
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: LDAP settings retrieved successfully
+          schema:
+            $ref: '#/definitions/LdapSettings'
+        "400":
+          description: Bad request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get LDAP settings
+      tags:
+      - Admin - Settings Management
+    put:
+      consumes:
+      - application/json
+      description: Updates the LDAP server configuration
+      parameters:
+      - description: LDAP settings to update
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/LdapSettings'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: LDAP settings updated successfully
+          schema:
+            $ref: '#/definitions/LdapSettings'
+        "400":
+          description: Bad request or validation error
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Update LDAP settings
+      tags:
+      - Admin - Settings Management
+  /api/v1/admin/settings/smtp:
+    get:
+      description: Retrieves the current SMTP server configuration
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: SMTP settings retrieved successfully
+          schema:
+            $ref: '#/definitions/SmtpSettings'
+        "400":
+          description: Bad request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get SMTP settings
+      tags:
+      - Admin - Settings Management
+    put:
+      consumes:
+      - application/json
+      description: Updates the SMTP server configuration
+      parameters:
+      - description: SMTP settings to update
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/SmtpSettings'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: SMTP settings updated successfully
+          schema:
+            $ref: '#/definitions/SmtpSettings'
+        "400":
+          description: Bad request or validation error
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Update SMTP settings
+      tags:
+      - Admin - Settings Management
+  /api/v1/admin/settings/system:
+    get:
+      description: Retrieves the current system-wide configuration
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: System settings retrieved successfully
+          schema:
+            $ref: '#/definitions/SystemSettings'
+        "400":
+          description: Bad request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get system settings
+      tags:
+      - Admin - Settings Management
+    put:
+      consumes:
+      - application/json
+      description: Updates the system-wide configuration
+      parameters:
+      - description: System settings to update
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/SystemSettings'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: System settings updated successfully
+          schema:
+            $ref: '#/definitions/SystemSettings'
+        "400":
+          description: Bad request or validation error
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Update system settings
+      tags:
+      - Admin - Settings Management
   /api/v1/admin/template:
     get:
       consumes:

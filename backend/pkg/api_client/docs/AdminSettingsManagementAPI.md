@@ -4,18 +4,18 @@ All URIs are relative to *http://localhost:8888*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
-[**AdminSettingsLdapGet**](AdminSettingsManagementAPI.md#AdminSettingsLdapGet) | **Get** /admin/settings/ldap | Get LDAP settings
-[**AdminSettingsLdapPut**](AdminSettingsManagementAPI.md#AdminSettingsLdapPut) | **Put** /admin/settings/ldap | Update LDAP settings
-[**AdminSettingsSmtpGet**](AdminSettingsManagementAPI.md#AdminSettingsSmtpGet) | **Get** /admin/settings/smtp | Get SMTP settings
-[**AdminSettingsSmtpPut**](AdminSettingsManagementAPI.md#AdminSettingsSmtpPut) | **Put** /admin/settings/smtp | Update SMTP settings
-[**AdminSettingsSystemGet**](AdminSettingsManagementAPI.md#AdminSettingsSystemGet) | **Get** /admin/settings/system | Get system settings
-[**AdminSettingsSystemPut**](AdminSettingsManagementAPI.md#AdminSettingsSystemPut) | **Put** /admin/settings/system | Update system settings
+[**ApiV1AdminSettingsLdapGet**](AdminSettingsManagementAPI.md#ApiV1AdminSettingsLdapGet) | **Get** /api/v1/admin/settings/ldap | Get LDAP settings
+[**ApiV1AdminSettingsLdapPut**](AdminSettingsManagementAPI.md#ApiV1AdminSettingsLdapPut) | **Put** /api/v1/admin/settings/ldap | Update LDAP settings
+[**ApiV1AdminSettingsSmtpGet**](AdminSettingsManagementAPI.md#ApiV1AdminSettingsSmtpGet) | **Get** /api/v1/admin/settings/smtp | Get SMTP settings
+[**ApiV1AdminSettingsSmtpPut**](AdminSettingsManagementAPI.md#ApiV1AdminSettingsSmtpPut) | **Put** /api/v1/admin/settings/smtp | Update SMTP settings
+[**ApiV1AdminSettingsSystemGet**](AdminSettingsManagementAPI.md#ApiV1AdminSettingsSystemGet) | **Get** /api/v1/admin/settings/system | Get system settings
+[**ApiV1AdminSettingsSystemPut**](AdminSettingsManagementAPI.md#ApiV1AdminSettingsSystemPut) | **Put** /api/v1/admin/settings/system | Update system settings
 
 
 
-## AdminSettingsLdapGet
+## ApiV1AdminSettingsLdapGet
 
-> LdapSettings AdminSettingsLdapGet(ctx).Execute()
+> LdapSettings ApiV1AdminSettingsLdapGet(ctx).Execute()
 
 Get LDAP settings
 
@@ -37,13 +37,13 @@ func main() {
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.AdminSettingsManagementAPI.AdminSettingsLdapGet(context.Background()).Execute()
+	resp, r, err := apiClient.AdminSettingsManagementAPI.ApiV1AdminSettingsLdapGet(context.Background()).Execute()
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "Error when calling `AdminSettingsManagementAPI.AdminSettingsLdapGet``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Error when calling `AdminSettingsManagementAPI.ApiV1AdminSettingsLdapGet``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
 	}
-	// response from `AdminSettingsLdapGet`: LdapSettings
-	fmt.Fprintf(os.Stdout, "Response from `AdminSettingsManagementAPI.AdminSettingsLdapGet`: %v\n", resp)
+	// response from `ApiV1AdminSettingsLdapGet`: LdapSettings
+	fmt.Fprintf(os.Stdout, "Response from `AdminSettingsManagementAPI.ApiV1AdminSettingsLdapGet`: %v\n", resp)
 }
 ```
 
@@ -53,7 +53,7 @@ This endpoint does not need any parameter.
 
 ### Other Parameters
 
-Other parameters are passed through a pointer to a apiAdminSettingsLdapGetRequest struct via the builder pattern
+Other parameters are passed through a pointer to a apiApiV1AdminSettingsLdapGetRequest struct via the builder pattern
 
 
 ### Return type
@@ -74,9 +74,9 @@ Other parameters are passed through a pointer to a apiAdminSettingsLdapGetReques
 [[Back to README]](../README.md)
 
 
-## AdminSettingsLdapPut
+## ApiV1AdminSettingsLdapPut
 
-> LdapSettings AdminSettingsLdapPut(ctx).Request(request).Execute()
+> LdapSettings ApiV1AdminSettingsLdapPut(ctx).Request(request).Execute()
 
 Update LDAP settings
 
@@ -99,13 +99,13 @@ func main() {
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.AdminSettingsManagementAPI.AdminSettingsLdapPut(context.Background()).Request(request).Execute()
+	resp, r, err := apiClient.AdminSettingsManagementAPI.ApiV1AdminSettingsLdapPut(context.Background()).Request(request).Execute()
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "Error when calling `AdminSettingsManagementAPI.AdminSettingsLdapPut``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Error when calling `AdminSettingsManagementAPI.ApiV1AdminSettingsLdapPut``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
 	}
-	// response from `AdminSettingsLdapPut`: LdapSettings
-	fmt.Fprintf(os.Stdout, "Response from `AdminSettingsManagementAPI.AdminSettingsLdapPut`: %v\n", resp)
+	// response from `ApiV1AdminSettingsLdapPut`: LdapSettings
+	fmt.Fprintf(os.Stdout, "Response from `AdminSettingsManagementAPI.ApiV1AdminSettingsLdapPut`: %v\n", resp)
 }
 ```
 
@@ -115,7 +115,7 @@ func main() {
 
 ### Other Parameters
 
-Other parameters are passed through a pointer to a apiAdminSettingsLdapPutRequest struct via the builder pattern
+Other parameters are passed through a pointer to a apiApiV1AdminSettingsLdapPutRequest struct via the builder pattern
 
 
 Name | Type | Description  | Notes
@@ -140,9 +140,9 @@ Name | Type | Description  | Notes
 [[Back to README]](../README.md)
 
 
-## AdminSettingsSmtpGet
+## ApiV1AdminSettingsSmtpGet
 
-> SmtpSettings AdminSettingsSmtpGet(ctx).Execute()
+> SmtpSettings ApiV1AdminSettingsSmtpGet(ctx).Execute()
 
 Get SMTP settings
 
@@ -164,13 +164,13 @@ func main() {
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.AdminSettingsManagementAPI.AdminSettingsSmtpGet(context.Background()).Execute()
+	resp, r, err := apiClient.AdminSettingsManagementAPI.ApiV1AdminSettingsSmtpGet(context.Background()).Execute()
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "Error when calling `AdminSettingsManagementAPI.AdminSettingsSmtpGet``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Error when calling `AdminSettingsManagementAPI.ApiV1AdminSettingsSmtpGet``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
 	}
-	// response from `AdminSettingsSmtpGet`: SmtpSettings
-	fmt.Fprintf(os.Stdout, "Response from `AdminSettingsManagementAPI.AdminSettingsSmtpGet`: %v\n", resp)
+	// response from `ApiV1AdminSettingsSmtpGet`: SmtpSettings
+	fmt.Fprintf(os.Stdout, "Response from `AdminSettingsManagementAPI.ApiV1AdminSettingsSmtpGet`: %v\n", resp)
 }
 ```
 
@@ -180,7 +180,7 @@ This endpoint does not need any parameter.
 
 ### Other Parameters
 
-Other parameters are passed through a pointer to a apiAdminSettingsSmtpGetRequest struct via the builder pattern
+Other parameters are passed through a pointer to a apiApiV1AdminSettingsSmtpGetRequest struct via the builder pattern
 
 
 ### Return type
@@ -201,9 +201,9 @@ Other parameters are passed through a pointer to a apiAdminSettingsSmtpGetReques
 [[Back to README]](../README.md)
 
 
-## AdminSettingsSmtpPut
+## ApiV1AdminSettingsSmtpPut
 
-> SmtpSettings AdminSettingsSmtpPut(ctx).Request(request).Execute()
+> SmtpSettings ApiV1AdminSettingsSmtpPut(ctx).Request(request).Execute()
 
 Update SMTP settings
 
@@ -226,13 +226,13 @@ func main() {
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.AdminSettingsManagementAPI.AdminSettingsSmtpPut(context.Background()).Request(request).Execute()
+	resp, r, err := apiClient.AdminSettingsManagementAPI.ApiV1AdminSettingsSmtpPut(context.Background()).Request(request).Execute()
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "Error when calling `AdminSettingsManagementAPI.AdminSettingsSmtpPut``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Error when calling `AdminSettingsManagementAPI.ApiV1AdminSettingsSmtpPut``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
 	}
-	// response from `AdminSettingsSmtpPut`: SmtpSettings
-	fmt.Fprintf(os.Stdout, "Response from `AdminSettingsManagementAPI.AdminSettingsSmtpPut`: %v\n", resp)
+	// response from `ApiV1AdminSettingsSmtpPut`: SmtpSettings
+	fmt.Fprintf(os.Stdout, "Response from `AdminSettingsManagementAPI.ApiV1AdminSettingsSmtpPut`: %v\n", resp)
 }
 ```
 
@@ -242,7 +242,7 @@ func main() {
 
 ### Other Parameters
 
-Other parameters are passed through a pointer to a apiAdminSettingsSmtpPutRequest struct via the builder pattern
+Other parameters are passed through a pointer to a apiApiV1AdminSettingsSmtpPutRequest struct via the builder pattern
 
 
 Name | Type | Description  | Notes
@@ -267,9 +267,9 @@ Name | Type | Description  | Notes
 [[Back to README]](../README.md)
 
 
-## AdminSettingsSystemGet
+## ApiV1AdminSettingsSystemGet
 
-> SystemSettings AdminSettingsSystemGet(ctx).Execute()
+> SystemSettings ApiV1AdminSettingsSystemGet(ctx).Execute()
 
 Get system settings
 
@@ -291,13 +291,13 @@ func main() {
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.AdminSettingsManagementAPI.AdminSettingsSystemGet(context.Background()).Execute()
+	resp, r, err := apiClient.AdminSettingsManagementAPI.ApiV1AdminSettingsSystemGet(context.Background()).Execute()
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "Error when calling `AdminSettingsManagementAPI.AdminSettingsSystemGet``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Error when calling `AdminSettingsManagementAPI.ApiV1AdminSettingsSystemGet``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
 	}
-	// response from `AdminSettingsSystemGet`: SystemSettings
-	fmt.Fprintf(os.Stdout, "Response from `AdminSettingsManagementAPI.AdminSettingsSystemGet`: %v\n", resp)
+	// response from `ApiV1AdminSettingsSystemGet`: SystemSettings
+	fmt.Fprintf(os.Stdout, "Response from `AdminSettingsManagementAPI.ApiV1AdminSettingsSystemGet`: %v\n", resp)
 }
 ```
 
@@ -307,7 +307,7 @@ This endpoint does not need any parameter.
 
 ### Other Parameters
 
-Other parameters are passed through a pointer to a apiAdminSettingsSystemGetRequest struct via the builder pattern
+Other parameters are passed through a pointer to a apiApiV1AdminSettingsSystemGetRequest struct via the builder pattern
 
 
 ### Return type
@@ -328,9 +328,9 @@ Other parameters are passed through a pointer to a apiAdminSettingsSystemGetRequ
 [[Back to README]](../README.md)
 
 
-## AdminSettingsSystemPut
+## ApiV1AdminSettingsSystemPut
 
-> SystemSettings AdminSettingsSystemPut(ctx).Request(request).Execute()
+> SystemSettings ApiV1AdminSettingsSystemPut(ctx).Request(request).Execute()
 
 Update system settings
 
@@ -353,13 +353,13 @@ func main() {
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.AdminSettingsManagementAPI.AdminSettingsSystemPut(context.Background()).Request(request).Execute()
+	resp, r, err := apiClient.AdminSettingsManagementAPI.ApiV1AdminSettingsSystemPut(context.Background()).Request(request).Execute()
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "Error when calling `AdminSettingsManagementAPI.AdminSettingsSystemPut``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Error when calling `AdminSettingsManagementAPI.ApiV1AdminSettingsSystemPut``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
 	}
-	// response from `AdminSettingsSystemPut`: SystemSettings
-	fmt.Fprintf(os.Stdout, "Response from `AdminSettingsManagementAPI.AdminSettingsSystemPut`: %v\n", resp)
+	// response from `ApiV1AdminSettingsSystemPut`: SystemSettings
+	fmt.Fprintf(os.Stdout, "Response from `AdminSettingsManagementAPI.ApiV1AdminSettingsSystemPut`: %v\n", resp)
 }
 ```
 
@@ -369,7 +369,7 @@ func main() {
 
 ### Other Parameters
 
-Other parameters are passed through a pointer to a apiAdminSettingsSystemPutRequest struct via the builder pattern
+Other parameters are passed through a pointer to a apiApiV1AdminSettingsSystemPutRequest struct via the builder pattern
 
 
 Name | Type | Description  | Notes

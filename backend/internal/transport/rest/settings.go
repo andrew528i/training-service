@@ -2,7 +2,20 @@ package rest
 
 import (
 	"github.com/gofiber/fiber/v3"
+
+	"aft/shared/pkg/domain"
+	"aft/shared/pkg/transport/rest"
 )
+
+func newSettingsHandler(settingsAppService domain.SettingsAppService) *settingsHandler {
+	return &settingsHandler{
+		settingsAppService: settingsAppService,
+	}
+}
+
+type settingsHandler struct {
+	settingsAppService domain.SettingsAppService
+}
 
 // getSmtpSettings retrieves SMTP configuration
 // @Summary Get SMTP settings
@@ -12,9 +25,14 @@ import (
 // @Produce json
 // @Success 200 {object} SmtpSettings "SMTP settings retrieved successfully"
 // @Failure 400 {object} ErrorResponse "Bad request"
-// @Router /admin/settings/smtp [get]
-func getSmtpSettings(c fiber.Ctx) error {
-	return nil
+// @Router /api/v1/admin/settings/smtp [get]
+func (s *settingsHandler) getSmtpSettings(c fiber.Ctx) error {
+	smtpSettings, err := s.settingsAppService.SmtpSettings(c.Context())
+	if err != nil {
+		return fiber.NewError(fiber.StatusInternalServerError, err.Error())
+	}
+
+	return c.JSON(rest.NewSmtpSettings(smtpSettings))
 }
 
 // updateSmtpSettings updates SMTP configuration
@@ -27,9 +45,20 @@ func getSmtpSettings(c fiber.Ctx) error {
 // @Param request body SmtpSettings true "SMTP settings to update"
 // @Success 200 {object} SmtpSettings "SMTP settings updated successfully"
 // @Failure 400 {object} ErrorResponse "Bad request or validation error"
-// @Router /admin/settings/smtp [put]
-func updateSmtpSettings(c fiber.Ctx) error {
-	return nil
+// @Router /api/v1/admin/settings/smtp [put]
+func (s *settingsHandler) updateSmtpSettings(c fiber.Ctx) error {
+	var req rest.SmtpSettings
+	if err := c.Bind().JSON(&req); err != nil {
+		return fiber.NewError(fiber.StatusBadRequest, err.Error())
+	}
+
+	domainSettings := req.ToDomain()
+	err := s.settingsAppService.SetSmtpSettings(c.Context(), domainSettings)
+	if err != nil {
+		return fiber.NewError(fiber.StatusInternalServerError, err.Error())
+	}
+
+	return c.JSON(rest.NewSmtpSettings(domainSettings))
 }
 
 // getLdapSettings retrieves LDAP configuration
@@ -40,9 +69,14 @@ func updateSmtpSettings(c fiber.Ctx) error {
 // @Produce json
 // @Success 200 {object} LdapSettings "LDAP settings retrieved successfully"
 // @Failure 400 {object} ErrorResponse "Bad request"
-// @Router /admin/settings/ldap [get]
-func getLdapSettings(c fiber.Ctx) error {
-	return nil
+// @Router /api/v1/admin/settings/ldap [get]
+func (s *settingsHandler) getLdapSettings(c fiber.Ctx) error {
+	ldapSettings, err := s.settingsAppService.LdapSettings(c.Context())
+	if err != nil {
+		return fiber.NewError(fiber.StatusInternalServerError, err.Error())
+	}
+
+	return c.JSON(rest.NewLdapSettings(ldapSettings))
 }
 
 // updateLdapSettings updates LDAP configuration
@@ -55,9 +89,20 @@ func getLdapSettings(c fiber.Ctx) error {
 // @Param request body LdapSettings true "LDAP settings to update"
 // @Success 200 {object} LdapSettings "LDAP settings updated successfully"
 // @Failure 400 {object} ErrorResponse "Bad request or validation error"
-// @Router /admin/settings/ldap [put]
-func updateLdapSettings(c fiber.Ctx) error {
-	return nil
+// @Router /api/v1/admin/settings/ldap [put]
+func (s *settingsHandler) updateLdapSettings(c fiber.Ctx) error {
+	var req rest.LdapSettings
+	if err := c.Bind().JSON(&req); err != nil {
+		return fiber.NewError(fiber.StatusBadRequest, err.Error())
+	}
+
+	domainSettings := req.ToDomain()
+	err := s.settingsAppService.SetLdapSettings(c.Context(), domainSettings)
+	if err != nil {
+		return fiber.NewError(fiber.StatusInternalServerError, err.Error())
+	}
+
+	return c.JSON(rest.NewLdapSettings(domainSettings))
 }
 
 // getSystemSettings retrieves system configuration
@@ -68,9 +113,14 @@ func updateLdapSettings(c fiber.Ctx) error {
 // @Produce json
 // @Success 200 {object} SystemSettings "System settings retrieved successfully"
 // @Failure 400 {object} ErrorResponse "Bad request"
-// @Router /admin/settings/system [get]
-func getSystemSettings(c fiber.Ctx) error {
-	return nil
+// @Router /api/v1/admin/settings/system [get]
+func (s *settingsHandler) getSystemSettings(c fiber.Ctx) error {
+	systemSettings, err := s.settingsAppService.SystemSettings(c.Context())
+	if err != nil {
+		return fiber.NewError(fiber.StatusInternalServerError, err.Error())
+	}
+
+	return c.JSON(rest.NewSystemSettings(systemSettings))
 }
 
 // updateSystemSettings updates system configuration
@@ -83,7 +133,18 @@ func getSystemSettings(c fiber.Ctx) error {
 // @Param request body SystemSettings true "System settings to update"
 // @Success 200 {object} SystemSettings "System settings updated successfully"
 // @Failure 400 {object} ErrorResponse "Bad request or validation error"
-// @Router /admin/settings/system [put]
-func updateSystemSettings(c fiber.Ctx) error {
-	return nil
+// @Router /api/v1/admin/settings/system [put]
+func (s *settingsHandler) updateSystemSettings(c fiber.Ctx) error {
+	var req rest.SystemSettings
+	if err := c.Bind().JSON(&req); err != nil {
+		return fiber.NewError(fiber.StatusBadRequest, err.Error())
+	}
+
+	domainSettings := req.ToDomain()
+	err := s.settingsAppService.SetSystemSettings(c.Context(), domainSettings)
+	if err != nil {
+		return fiber.NewError(fiber.StatusInternalServerError, err.Error())
+	}
+
+	return c.JSON(rest.NewSystemSettings(domainSettings))
 }
