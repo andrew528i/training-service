@@ -4,10 +4,12 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/brianvoe/gofakeit"
 	"github.com/gofiber/fiber/v3"
 	"github.com/stretchr/testify/suite"
 
 	"aft/backend/pkg/api_client"
+	"aft/shared/pkg/domain"
 )
 
 type AdminUserSuite struct {
@@ -129,6 +131,120 @@ func (s *AdminUserSuite) TestGet_SearchLdapUsers() {
 		s.Require().NoError(err)
 		s.Require().Equal(fiber.StatusOK, resp.StatusCode)
 		s.Require().NotEmpty(ldapResult.Users)
+	})
+}
+
+func (s *AdminUserSuite) TestCreateUser() {
+	userApi, _ := s.UserApi()
+
+	s.Run("regular", func() {
+		username := gofakeit.Username()
+		email := gofakeit.Email()
+		password := gofakeit.Password(true, true, true, true, true, 16)
+
+		createResult, resp, err := userApi.AdminUserManagementAPI.ApiV1AdminUserPost(s.Ctx).Request(api_client.CreateUserRequest{
+			Username: username,
+			Email:    email,
+			Password: password,
+		}).Execute()
+		s.Require().NoError(err)
+		s.Require().Equal(fiber.StatusCreated, resp.StatusCode)
+		s.Require().Equal(username, *createResult.Username)
+		s.Require().Equal(email, *createResult.Email)
+		s.Require().True(*createResult.Active)
+		s.Require().Empty(*createResult.LdapDn)
+
+		// Verify user can authenticate with the password
+		api := s.NewApi()
+		userSession, resp, err := api.AdminUserAuthenticationAPI.ApiV1AdminUserSignInPost(s.Ctx).Request(api_client.UserSignInRequest{
+			Login:    username,
+			Password: password,
+		}).Execute()
+		s.Require().NoError(err)
+		s.Require().Equal(fiber.StatusOK, resp.StatusCode)
+		s.Require().NotNil(userSession.Token)
+		s.Require().Equal(username, *userSession.User.Username)
+	})
+
+	s.Run("ldap with password", func() {
+		username := gofakeit.Username()
+		email := gofakeit.Email()
+		password := gofakeit.Password(true, true, true, true, true, 16)
+		ldapDn := s.CreateLdapUser(username, password, email)
+
+		// Update LDAP settings to enable LDAP authentication
+		err := s.App.SettingsStorage.SetLdapSettings(s.Ctx, &domain.LdapSettings{
+			Hostname: "localhost",
+			Port:     s.LdapPort,
+			Ssl:      "none",
+			Domain:   s.LdapDomain,
+			Username: s.LdapUsername,
+			Password: s.LdapPassword,
+		})
+		s.Require().NoError(err)
+		systemSettings, err := s.App.SettingsStorage.SystemSettings(s.Ctx)
+		s.Require().NoError(err)
+		systemSettings.Ldap = true
+		s.Require().NoError(s.App.SettingsStorage.SetSystemSettings(s.Ctx, systemSettings))
+
+		// Create user via API with LDAP DN and password
+		createResult, resp, err := userApi.AdminUserManagementAPI.ApiV1AdminUserPost(s.Ctx).Request(api_client.CreateUserRequest{
+			Username: username,
+			Email:    email,
+			Password: password,
+			LdapDn:   &ldapDn,
+		}).Execute()
+		s.Require().NoError(err)
+		s.Require().Equal(fiber.StatusCreated, resp.StatusCode)
+		s.Require().Equal(username, *createResult.Username)
+		s.Require().Equal(email, *createResult.Email)
+		s.Require().True(*createResult.Active)
+		s.Require().True(createResult.HasLdapDn())
+		s.Require().Equal(ldapDn, *createResult.LdapDn)
+
+		// Verify user can authenticate via LDAP with the password
+		api := s.NewApi()
+		userSession, resp, err := api.AdminUserAuthenticationAPI.ApiV1AdminUserSignInPost(s.Ctx).Request(api_client.UserSignInRequest{
+			Login:    username,
+			Password: password,
+		}).Execute()
+		s.Require().NoError(err)
+		s.Require().Equal(fiber.StatusOK, resp.StatusCode)
+		s.Require().NotNil(userSession.Token)
+		s.Require().Equal(username, *userSession.User.Username)
+	})
+
+	s.Run("ldap no password", func() {
+		username := gofakeit.Username()
+		email := gofakeit.Email()
+		password := gofakeit.Password(true, true, true, true, true, 16)
+		ldapDn := s.CreateLdapUser(username, password, email)
+
+		// Create user via API with LDAP DN but without password
+		createResult, resp, err := userApi.AdminUserManagementAPI.ApiV1AdminUserPost(s.Ctx).Request(api_client.CreateUserRequest{
+			Username: username,
+			Email:    email,
+			Password: "", // Empty password
+			LdapDn:   &ldapDn,
+		}).Execute()
+		s.Require().NoError(err)
+		s.Require().Equal(fiber.StatusCreated, resp.StatusCode)
+		s.Require().Equal(username, *createResult.Username)
+		s.Require().Equal(email, *createResult.Email)
+		s.Require().True(*createResult.Active)
+		s.Require().True(createResult.HasLdapDn())
+		s.Require().Equal(ldapDn, *createResult.LdapDn)
+
+		// Verify user can still authenticate via LDAP (LDAP server has the password)
+		api := s.NewApi()
+		userSession, resp, err := api.AdminUserAuthenticationAPI.ApiV1AdminUserSignInPost(s.Ctx).Request(api_client.UserSignInRequest{
+			Login:    username,
+			Password: password, // Use the password from LDAP
+		}).Execute()
+		s.Require().NoError(err)
+		s.Require().Equal(fiber.StatusOK, resp.StatusCode)
+		s.Require().NotNil(userSession.Token)
+		s.Require().Equal(username, *userSession.User.Username)
 	})
 }
 
