@@ -232,7 +232,18 @@ paths:
   /api/v1/admin/license:
     get:
       description: "Retrieve a list of all licenses in the system with their details,\
-        \ including status, expiration dates, and available modules."
+        \ including status, expiration dates, and available modules. Supports filtering\
+        \ by license IDs."
+      parameters:
+      - description: License IDs to filter by (comma-separated UUIDs)
+        explode: false
+        in: query
+        name: ids
+        schema:
+          items:
+            type: string
+          type: array
+        style: form
       responses:
         "200":
           content:
@@ -245,16 +256,16 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-          description: Bad request - invalid parameters
+          description: Bad request - invalid parameters or UUID format
       security:
       - BearerAuth: []
       summary: Get licenses list
       tags:
       - Admin - License Management
     post:
-      description: "Upload a new license file as a JSON file. The license file should\
-        \ contain all necessary license information including modules, expiration\
-        \ dates, and signature."
+      description: "Upload a new license file as a JSON file containing license data,\
+        \ modules, and signature. The file is validated and stored in the system for\
+        \ license management."
       requestBody:
         content:
           multipart/form-data:

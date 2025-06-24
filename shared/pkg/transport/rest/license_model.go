@@ -22,6 +22,40 @@ type License struct {
 	Signature   string           `json:"signature" description:"License signature for validation"`
 } // @name License
 
+// MarshalJSON implements custom JSON marshaling to ensure GracePeriod is marshaled as a string
+func (l License) MarshalJSON() ([]byte, error) {
+	type Alias License
+	return json.Marshal(&struct {
+		*Alias
+		GracePeriod string `json:"grace_period"`
+	}{
+		Alias:       (*Alias)(&l),
+		GracePeriod: l.GracePeriod.String(),
+	})
+}
+
+// UnmarshalJSON implements custom JSON unmarshaling to parse GracePeriod from string
+func (l *License) UnmarshalJSON(data []byte) error {
+	type Alias License
+	aux := &struct {
+		*Alias
+		GracePeriod string `json:"grace_period"`
+	}{
+		Alias: (*Alias)(l),
+	}
+	if err := json.Unmarshal(data, &aux); err != nil {
+		return err
+	}
+	if aux.GracePeriod != "" {
+		duration, err := time.ParseDuration(aux.GracePeriod)
+		if err != nil {
+			return err
+		}
+		l.GracePeriod = duration
+	}
+	return nil
+}
+
 // LicenseModule represents module of the license
 type LicenseModule struct {
 	ModuleId    uuid.UUID       `json:"module_id" example:"456e7890-e89b-12d3-a456-426614174000" description:"Unique module identifier" swaggertype:"string"`

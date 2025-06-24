@@ -11,7 +11,7 @@ Method | HTTP request | Description
 
 ## ApiV1AdminLicenseGet
 
-> LicensesResponse ApiV1AdminLicenseGet(ctx).Execute()
+> LicensesResponse ApiV1AdminLicenseGet(ctx).Ids(ids).Execute()
 
 Get licenses list
 
@@ -30,10 +30,11 @@ import (
 )
 
 func main() {
+	ids := []string{"Inner_example"} // []string | License IDs to filter by (comma-separated UUIDs) (optional)
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.AdminLicenseManagementAPI.ApiV1AdminLicenseGet(context.Background()).Execute()
+	resp, r, err := apiClient.AdminLicenseManagementAPI.ApiV1AdminLicenseGet(context.Background()).Ids(ids).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `AdminLicenseManagementAPI.ApiV1AdminLicenseGet``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -45,12 +46,16 @@ func main() {
 
 ### Path Parameters
 
-This endpoint does not need any parameter.
+
 
 ### Other Parameters
 
 Other parameters are passed through a pointer to a apiApiV1AdminLicenseGetRequest struct via the builder pattern
 
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **ids** | **[]string** | License IDs to filter by (comma-separated UUIDs) | 
 
 ### Return type
 

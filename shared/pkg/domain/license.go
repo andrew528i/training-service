@@ -14,9 +14,19 @@ import (
 	"aft/shared"
 )
 
+type GetLicensesRequest struct {
+	Ids []uuid.UUID
+}
+
 type LicenseStorage interface {
 	CreateLicense(ctx context.Context, license *License) error
-	QueryLicenses(ctx context.Context) ([]*License, error)
+	Licenses(ctx context.Context, req *GetLicensesRequest) ([]*License, error)
+}
+
+type LicenseAppService interface {
+	SignLicense(ctx context.Context, license *License) error
+	CreateLicense(ctx context.Context, license *License) error
+	Licenses(ctx context.Context, req *GetLicensesRequest) ([]*License, error)
 }
 
 type License struct {
@@ -138,4 +148,19 @@ func (s *License) Verify(ctx context.Context, publicKey ed25519.PublicKey) error
 	}
 
 	return nil
+}
+
+func (s *License) Active(ctx context.Context) bool {
+	now := time.Now()
+	active := now.After(s.StartsAt) && now.Before(s.ExpiresAt.Add(s.GracePeriod))
+
+	zerolog.Ctx(ctx).Debug().
+		Str("id", s.Id.String()).
+		Time("now", now).
+		Time("starts_at", s.StartsAt).
+		Time("expires_at", s.ExpiresAt).
+		Bool("active", active).
+		Msg("license is active check")
+
+	return active
 }

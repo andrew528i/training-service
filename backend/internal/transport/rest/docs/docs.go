@@ -305,7 +305,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "Retrieve a list of all licenses in the system with their details, including status, expiration dates, and available modules.",
+                "description": "Retrieve a list of all licenses in the system with their details, including status, expiration dates, and available modules. Supports filtering by license IDs.",
                 "consumes": [
                     "application/json"
                 ],
@@ -316,6 +316,18 @@ const docTemplate = `{
                     "Admin - License Management"
                 ],
                 "summary": "Get licenses list",
+                "parameters": [
+                    {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "collectionFormat": "csv",
+                        "description": "License IDs to filter by (comma-separated UUIDs)",
+                        "name": "ids",
+                        "in": "query"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "List of licenses retrieved successfully",
@@ -324,7 +336,7 @@ const docTemplate = `{
                         }
                     },
                     "400": {
-                        "description": "Bad request - invalid parameters",
+                        "description": "Bad request - invalid parameters or UUID format",
                         "schema": {
                             "$ref": "#/definitions/ErrorResponse"
                         }
@@ -337,7 +349,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "Upload a new license file as a JSON file. The license file should contain all necessary license information including modules, expiration dates, and signature.",
+                "description": "Upload a new license file as a JSON file containing license data, modules, and signature. The file is validated and stored in the system for license management.",
                 "consumes": [
                     "multipart/form-data"
                 ],

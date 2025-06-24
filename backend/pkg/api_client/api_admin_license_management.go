@@ -26,6 +26,13 @@ type AdminLicenseManagementAPIService service
 type ApiApiV1AdminLicenseGetRequest struct {
 	ctx context.Context
 	ApiService *AdminLicenseManagementAPIService
+	ids *[]string
+}
+
+// License IDs to filter by (comma-separated UUIDs)
+func (r ApiApiV1AdminLicenseGetRequest) Ids(ids []string) ApiApiV1AdminLicenseGetRequest {
+	r.ids = &ids
+	return r
 }
 
 func (r ApiApiV1AdminLicenseGetRequest) Execute() (*LicensesResponse, *http.Response, error) {
@@ -35,7 +42,7 @@ func (r ApiApiV1AdminLicenseGetRequest) Execute() (*LicensesResponse, *http.Resp
 /*
 ApiV1AdminLicenseGet Get licenses list
 
-Retrieve a list of all licenses in the system with their details, including status, expiration dates, and available modules.
+Retrieve a list of all licenses in the system with their details, including status, expiration dates, and available modules. Supports filtering by license IDs.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiApiV1AdminLicenseGetRequest
@@ -68,6 +75,9 @@ func (a *AdminLicenseManagementAPIService) ApiV1AdminLicenseGetExecute(r ApiApiV
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
 
+	if r.ids != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "ids", r.ids, "form", "csv")
+	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
 
@@ -165,7 +175,7 @@ func (r ApiApiV1AdminLicensePostRequest) Execute() (*License, *http.Response, er
 /*
 ApiV1AdminLicensePost Upload license file
 
-Upload a new license file as a JSON file. The license file should contain all necessary license information including modules, expiration dates, and signature.
+Upload a new license file as a JSON file containing license data, modules, and signature. The file is validated and stored in the system for license management.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiApiV1AdminLicensePostRequest

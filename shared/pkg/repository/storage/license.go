@@ -10,6 +10,8 @@ import (
 	"github.com/jellydator/ttlcache/v3"
 
 	"aft/shared/pkg/domain"
+
+	"github.com/google/uuid"
 )
 
 func NewLicenseStorage(pool *pgxpool.Pool) domain.LicenseStorage {
@@ -52,16 +54,36 @@ func (s *licenseStorage) CreateLicense(ctx context.Context, license *domain.Lice
 	return err
 }
 
-func (s *licenseStorage) QueryLicenses(ctx context.Context) ([]*domain.License, error) {
+func (s *licenseStorage) Licenses(ctx context.Context, req *domain.GetLicensesRequest) ([]*domain.License, error) {
 	s.cache.DeleteExpired()
 
 	if cacheLicenses := s.cache.Get(struct{}{}); cacheLicenses != nil {
+		// Apply filtering to cached results if Ids are specified
+		if req != nil && len(req.Ids) > 0 {
+			filtered := make([]*domain.License, 0)
+			idMap := make(map[uuid.UUID]bool)
+			for _, id := range req.Ids {
+				idMap[id] = true
+			}
+			for _, license := range cacheLicenses.Value() {
+				if idMap[license.Id] {
+					filtered = append(filtered, license)
+				}
+			}
+			return filtered, nil
+		}
 		return cacheLicenses.Value(), nil
 	}
 
 	query := s.psql.Select("id", "capacity", "grace_period", "comment", "type", "contract", "created_at", "starts_at", "expires_at", "modules", "signature").
-		From("license").
-		OrderBy("id")
+		From("license")
+
+	// Add filtering by Ids if provided
+	if req != nil && len(req.Ids) > 0 {
+		query = query.Where(sq.Eq{"id": req.Ids})
+	}
+
+	query = query.OrderBy("id")
 
 	sql, args, err := query.ToSql()
 	if err != nil {
@@ -100,7 +122,10 @@ func (s *licenseStorage) QueryLicenses(ctx context.Context) ([]*domain.License, 
 		return nil, err
 	}
 
-	s.cache.Set(struct{}{}, licenses, ttlcache.DefaultTTL)
+	// Only cache if no filtering was applied
+	if req == nil || len(req.Ids) == 0 {
+		s.cache.Set(struct{}{}, licenses, ttlcache.DefaultTTL)
+	}
 
 	return licenses, nil
 }

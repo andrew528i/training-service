@@ -53,6 +53,7 @@ func New(
 	userService sharedDomain.UserService,
 	userAppService sharedDomain.UserAppService,
 	settingsAppService sharedDomain.SettingsAppService,
+	licenseAppService sharedDomain.LicenseAppService,
 	templateAppService domain.TemplateAppService,
 	clientAppService domain.ClientAppService,
 	trainingAppService domain.TrainingAppService,
@@ -100,10 +101,11 @@ func New(
 		Get("system", settings.getSystemSettings).
 		Put("system", settings.updateSystemSettings)
 
+	license := newLicenseHandler(licenseAppService)
 	admin.Group("license").
 		Use(userMiddleware).
-		Post("", uploadLicense).
-		Get("", getLicenses)
+		Post("", license.uploadLicense).
+		Get("", license.getLicenses)
 
 	admin.Group("journal").
 		Use(userMiddleware).
@@ -116,9 +118,9 @@ func New(
 		Get("metrics", analytics.getMetrics)
 
 	// client routes
-	client := NewClientHandler(clientAppService)
 	clientMiddleware := NewClientMiddleware(clientAppService)
 
+	client := NewClientHandler(clientAppService)
 	v1.Group("client").Post("/sign-in", client.clientSignIn)
 
 	training := newTrainingHandler(trainingAppService, templateAppService)

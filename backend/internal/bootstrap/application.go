@@ -2,6 +2,7 @@ package bootstrap
 
 import (
 	"context"
+	"crypto/ed25519"
 	"os/signal"
 	"syscall"
 	"time"
@@ -70,6 +71,7 @@ type Application struct {
 	// application service
 	UserAppService      sharedDomain.UserAppService
 	SettingsAppService  sharedDomain.SettingsAppService
+	LicenseAppService   sharedDomain.LicenseAppService
 	ClientAppService    domain.ClientAppService
 	TemplateAppService  domain.TemplateAppService
 	TrainingAppService  domain.TrainingAppService
@@ -154,6 +156,17 @@ func (s *Application) Initialize() error {
 		s.SettingsStorage,
 	)
 
+	// TODO: Replace with proper key generation/loading from config
+	publicKey, privateKey, err := ed25519.GenerateKey(nil)
+	if err != nil {
+		return err
+	}
+	s.LicenseAppService = sharedApplication.NewLicenseAppService(
+		publicKey,
+		privateKey,
+		s.LicenseStorage,
+	)
+
 	s.ClientAppService = internalApplication.NewClientAppService(
 		s.Config.Service.TokenLifetime,
 		s.Config.Service.RefreshTokenLifetime,
@@ -182,6 +195,7 @@ func (s *Application) Initialize() error {
 		s.UserService,
 		s.UserAppService,
 		s.SettingsAppService,
+		s.LicenseAppService,
 		s.TemplateAppService,
 		s.ClientAppService,
 		s.TrainingAppService,

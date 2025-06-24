@@ -56,3 +56,33 @@ func TestLicense_Sign_Verify(t *testing.T) {
 		require.ErrorIs(t, err, shared.ErrLicenseVerification)
 	})
 }
+
+func TestLicense_Active(t *testing.T) {
+	now := time.Now()
+	license := new(Factory).License()
+	ctx := shared.Logger.WithContext(t.Context())
+
+	t.Run("active within period", func(t *testing.T) {
+		license.StartsAt = now.Add(-time.Hour)
+		license.ExpiresAt = now.Add(time.Hour)
+		require.True(t, license.Active(ctx))
+	})
+
+	t.Run("inactive before start", func(t *testing.T) {
+		license.StartsAt = now.Add(time.Hour)
+		license.ExpiresAt = now.Add(2 * time.Hour)
+		require.False(t, license.Active(ctx))
+	})
+
+	t.Run("inactive after expiration", func(t *testing.T) {
+		license.StartsAt = now.Add(-2 * time.Hour)
+		license.ExpiresAt = now.Add(-time.Hour).Add(-license.GracePeriod)
+		require.False(t, license.Active(ctx))
+	})
+
+	t.Run("active at start time", func(t *testing.T) {
+		license.StartsAt = now
+		license.ExpiresAt = now.Add(time.Hour)
+		require.True(t, license.Active(ctx))
+	})
+}

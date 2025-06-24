@@ -29,13 +29,13 @@ func (s *LicenseStorageSuite) TestCreateLicense_QueryLicenses() {
 	})
 
 	s.Run("query licenses", func() {
-		licenses, err := s.storage.QueryLicenses(s.Ctx)
+		licenses, err := s.storage.Licenses(s.Ctx, nil)
 		s.Require().NoError(err)
 		s.Require().Len(licenses, 1)
 		s.Equal(license.Id, licenses[0].Id)
 
 		s.Run("query cached licenses", func() {
-			licenses, err = s.storage.QueryLicenses(s.Ctx)
+			licenses, err = s.storage.Licenses(s.Ctx, nil)
 			s.Require().NoError(err)
 			s.Require().Len(licenses, 1)
 			s.Equal(license.Id, licenses[0].Id)
