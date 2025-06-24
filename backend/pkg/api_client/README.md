@@ -106,6 +106,7 @@ Class | Method | HTTP request | Description
 *AdminUserManagementAPI* | [**ApiV1AdminUserPost**](docs/AdminUserManagementAPI.md#apiv1adminuserpost) | **Post** /api/v1/admin/user | Create new user
 *AdminUserManagementAPI* | [**ApiV1AdminUserUserIdGet**](docs/AdminUserManagementAPI.md#apiv1adminuseruseridget) | **Get** /api/v1/admin/user/{user_id} | Get user by ID
 *AdminUserManagementAPI* | [**ApiV1AdminUserUserIdPut**](docs/AdminUserManagementAPI.md#apiv1adminuseruseridput) | **Put** /api/v1/admin/user/{user_id} | Update user
+*ClientAnalyticsAPI* | [**ApiV1AnalyticsMetricsPost**](docs/ClientAnalyticsAPI.md#apiv1analyticsmetricspost) | **Post** /api/v1/analytics/metrics | Save analytics metrics
 *ClientAuthenticationAPI* | [**ApiV1ClientSignInPost**](docs/ClientAuthenticationAPI.md#apiv1clientsigninpost) | **Post** /api/v1/client/sign-in | Client sign-in
 *ClientTrainingAPI* | [**TrainingGet**](docs/ClientTrainingAPI.md#trainingget) | **Get** /training | Get training sessions
 *ClientTrainingAPI* | [**TrainingPost**](docs/ClientTrainingAPI.md#trainingpost) | **Post** /training | Start new training
@@ -118,6 +119,7 @@ Class | Method | HTTP request | Description
  - [ClientSession](docs/ClientSession.md)
  - [ClientSignInRequest](docs/ClientSignInRequest.md)
  - [ConfirmUserPasswordRequest](docs/ConfirmUserPasswordRequest.md)
+ - [CreateMetricsRequest](docs/CreateMetricsRequest.md)
  - [CreateUserRequest](docs/CreateUserRequest.md)
  - [ErrorResponse](docs/ErrorResponse.md)
  - [JournalEntriesResponse](docs/JournalEntriesResponse.md)
@@ -131,6 +133,7 @@ Class | Method | HTTP request | Description
  - [MetricsResponse](docs/MetricsResponse.md)
  - [Pagination](docs/Pagination.md)
  - [ResetUserPasswordRequest](docs/ResetUserPasswordRequest.md)
+ - [SaveMetricsResponse](docs/SaveMetricsResponse.md)
  - [SearchLdapUsersRequest](docs/SearchLdapUsersRequest.md)
  - [SearchLdapUsersResponse](docs/SearchLdapUsersResponse.md)
  - [SmtpSettings](docs/SmtpSettings.md)

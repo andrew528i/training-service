@@ -57,7 +57,7 @@ func (dto *templateDto) toDomain() (*domain.Template, error) {
 	return template, nil
 }
 
-func toDto(template *domain.Template) (*templateDto, error) {
+func toTemplateDto(template *domain.Template) (*templateDto, error) {
 	dto := &templateDto{
 		Id:         template.Id,
 		ArchivedAt: template.ArchivedAt,

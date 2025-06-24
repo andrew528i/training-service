@@ -10,4 +10,6 @@ var (
 	ErrTrainingValidate = errors.New("training validate")
 
 	ErrClientUnauthorized = errors.New("client unauthorized")
+
+	ErrAnalyticsMissingUser = errors.New("analytics missing user")
 )

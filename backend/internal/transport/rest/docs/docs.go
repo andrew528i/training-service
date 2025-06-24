@@ -54,59 +54,58 @@ const docTemplate = `{
                         "in": "query"
                     },
                     {
-                        "type": "string",
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "collectionFormat": "csv",
                         "example": "\"user_789\"",
-                        "description": "Filter by specific user ID",
+                        "description": "Filter by specific user IDs",
                         "name": "user_id",
                         "in": "query"
                     },
                     {
-                        "type": "string",
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "collectionFormat": "csv",
                         "example": "\"session_abc123\"",
-                        "description": "Filter by session ID",
+                        "description": "Filter by session IDs",
                         "name": "session_id",
                         "in": "query"
                     },
                     {
-                        "type": "string",
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "collectionFormat": "csv",
                         "example": "\"template_def456\"",
-                        "description": "Filter by template ID",
+                        "description": "Filter by template IDs",
                         "name": "template_id",
                         "in": "query"
                     },
                     {
-                        "type": "string",
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "collectionFormat": "csv",
                         "example": "\"SCREEN_VIEW\"",
-                        "description": "Filter by event type",
+                        "description": "Filter by event types",
                         "name": "event_type",
                         "in": "query"
                     },
                     {
-                        "type": "string",
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "collectionFormat": "csv",
                         "example": "\"android\"",
-                        "description": "Filter by platform",
+                        "description": "Filter by platforms",
                         "name": "platform",
-                        "in": "query"
-                    },
-                    {
-                        "type": "string",
-                        "example": "\"screen_intro\"",
-                        "description": "Filter by screen ID",
-                        "name": "screen_id",
-                        "in": "query"
-                    },
-                    {
-                        "type": "string",
-                        "example": "\"button\"",
-                        "description": "Filter by element type",
-                        "name": "element_type",
-                        "in": "query"
-                    },
-                    {
-                        "type": "string",
-                        "example": "\"completed\"",
-                        "description": "Filter by completion status",
-                        "name": "completion_status",
                         "in": "query"
                     },
                     {
@@ -121,13 +120,6 @@ const docTemplate = `{
                         "example": "\"2024-12-31T23:59:59Z\"",
                         "description": "Filter metrics to this date (ISO 8601)",
                         "name": "to_date",
-                        "in": "query"
-                    },
-                    {
-                        "type": "boolean",
-                        "default": false,
-                        "description": "Return aggregated metrics instead of individual entries",
-                        "name": "aggregate",
                         "in": "query"
                     }
                 ],
@@ -1185,6 +1177,51 @@ const docTemplate = `{
                 }
             }
         },
+        "/api/v1/analytics/metrics": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Record analytics metrics from client applications for user behavior tracking, training progress monitoring, and system usage analysis. Accepts batch submissions for efficient data collection.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Client - Analytics"
+                ],
+                "summary": "Save analytics metrics",
+                "parameters": [
+                    {
+                        "description": "Array of analytics metrics to record",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/CreateMetricsRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Metrics recorded successfully",
+                        "schema": {
+                            "$ref": "#/definitions/SaveMetricsResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request - invalid metrics data or missing required fields",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/client/sign-in": {
             "post": {
                 "description": "Authenticate a client using external ID and return session with tokens",
@@ -1417,6 +1454,20 @@ const docTemplate = `{
                 "one_time_token": {
                     "type": "string",
                     "example": "abc123def456ghi789"
+                }
+            }
+        },
+        "CreateMetricsRequest": {
+            "type": "object",
+            "required": [
+                "metrics"
+            ],
+            "properties": {
+                "metrics": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/Metric"
+                    }
                 }
             }
         },
@@ -1837,6 +1888,19 @@ const docTemplate = `{
                 "email": {
                     "type": "string",
                     "example": "john.doe@example.com"
+                }
+            }
+        },
+        "SaveMetricsResponse": {
+            "type": "object",
+            "properties": {
+                "count": {
+                    "type": "integer",
+                    "example": 5
+                },
+                "message": {
+                    "type": "string",
+                    "example": "Metrics recorded successfully"
                 }
             }
         },

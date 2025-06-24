@@ -34,7 +34,7 @@ func (s *templateStorage) CreateTemplate(ctx context.Context, template *domain.T
 		return err
 	}
 
-	dto, err := toDto(template)
+	dto, err := toTemplateDto(template)
 	if err != nil {
 		return err
 	}
@@ -193,7 +193,7 @@ func (s *templateStorage) UpdateTemplate(ctx context.Context, req *domain.Update
 	}
 
 	// Convert back to DTO for storage
-	updatedDto, err := toDto(template)
+	updatedDto, err := toTemplateDto(template)
 	if err != nil {
 		return nil, err
 	}

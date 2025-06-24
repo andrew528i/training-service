@@ -94,7 +94,7 @@ func (s *UserAuthenticatorSuite) TestLdapAuthentication() {
 	username := gofakeit.Username()
 	password := gofakeit.Password(true, true, true, true, true, 16)
 
-	userDn := s.CreateLdapUser(username, password)
+	userDn := s.CreateLdapUser(username, password, "")
 
 	credentials, err := domain.NewUserCredentials(s.Ctx, s.testUser.Id, username, password)
 	s.Require().NoError(err)

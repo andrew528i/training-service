@@ -10,7 +10,7 @@ Method | HTTP request | Description
 
 ## ApiV1AdminAnalyticsMetricsGet
 
-> MetricsResponse ApiV1AdminAnalyticsMetricsGet(ctx).Page(page).Size(size).UserId(userId).SessionId(sessionId).TemplateId(templateId).EventType(eventType).Platform(platform).ScreenId(screenId).ElementType(elementType).CompletionStatus(completionStatus).FromDate(fromDate).ToDate(toDate).Aggregate(aggregate).Execute()
+> MetricsResponse ApiV1AdminAnalyticsMetricsGet(ctx).Page(page).Size(size).UserId(userId).SessionId(sessionId).TemplateId(templateId).EventType(eventType).Platform(platform).FromDate(fromDate).ToDate(toDate).Execute()
 
 Get analytics metrics
 
@@ -31,21 +31,17 @@ import (
 func main() {
 	page := int32(56) // int32 | Page number for pagination (optional) (default to 1)
 	size := int32(56) // int32 | Number of metrics per page (optional) (default to 10)
-	userId := "userId_example" // string | Filter by specific user ID (optional)
-	sessionId := "sessionId_example" // string | Filter by session ID (optional)
-	templateId := "templateId_example" // string | Filter by template ID (optional)
-	eventType := "eventType_example" // string | Filter by event type (optional)
-	platform := "platform_example" // string | Filter by platform (optional)
-	screenId := "screenId_example" // string | Filter by screen ID (optional)
-	elementType := "elementType_example" // string | Filter by element type (optional)
-	completionStatus := "completionStatus_example" // string | Filter by completion status (optional)
+	userId := []string{"Inner_example"} // []string | Filter by specific user IDs (optional)
+	sessionId := []string{"Inner_example"} // []string | Filter by session IDs (optional)
+	templateId := []string{"Inner_example"} // []string | Filter by template IDs (optional)
+	eventType := []string{"Inner_example"} // []string | Filter by event types (optional)
+	platform := []string{"Inner_example"} // []string | Filter by platforms (optional)
 	fromDate := "fromDate_example" // string | Filter metrics from this date (ISO 8601) (optional)
 	toDate := "toDate_example" // string | Filter metrics to this date (ISO 8601) (optional)
-	aggregate := true // bool | Return aggregated metrics instead of individual entries (optional) (default to false)
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.AdminAnalyticsManagementAPI.ApiV1AdminAnalyticsMetricsGet(context.Background()).Page(page).Size(size).UserId(userId).SessionId(sessionId).TemplateId(templateId).EventType(eventType).Platform(platform).ScreenId(screenId).ElementType(elementType).CompletionStatus(completionStatus).FromDate(fromDate).ToDate(toDate).Aggregate(aggregate).Execute()
+	resp, r, err := apiClient.AdminAnalyticsManagementAPI.ApiV1AdminAnalyticsMetricsGet(context.Background()).Page(page).Size(size).UserId(userId).SessionId(sessionId).TemplateId(templateId).EventType(eventType).Platform(platform).FromDate(fromDate).ToDate(toDate).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `AdminAnalyticsManagementAPI.ApiV1AdminAnalyticsMetricsGet``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -68,17 +64,13 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **page** | **int32** | Page number for pagination | [default to 1]
  **size** | **int32** | Number of metrics per page | [default to 10]
- **userId** | **string** | Filter by specific user ID | 
- **sessionId** | **string** | Filter by session ID | 
- **templateId** | **string** | Filter by template ID | 
- **eventType** | **string** | Filter by event type | 
- **platform** | **string** | Filter by platform | 
- **screenId** | **string** | Filter by screen ID | 
- **elementType** | **string** | Filter by element type | 
- **completionStatus** | **string** | Filter by completion status | 
+ **userId** | **[]string** | Filter by specific user IDs | 
+ **sessionId** | **[]string** | Filter by session IDs | 
+ **templateId** | **[]string** | Filter by template IDs | 
+ **eventType** | **[]string** | Filter by event types | 
+ **platform** | **[]string** | Filter by platforms | 
  **fromDate** | **string** | Filter metrics from this date (ISO 8601) | 
  **toDate** | **string** | Filter metrics to this date (ISO 8601) | 
- **aggregate** | **bool** | Return aggregated metrics instead of individual entries | [default to false]
 
 ### Return type
 

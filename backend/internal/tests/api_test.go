@@ -24,7 +24,7 @@ type ApiSuite struct {
 
 func (s *ApiSuite) SetupSuite() {
 	s.PostgresEnabled = true
-	//s.ClickhouseEnabled = true
+	s.ClickhouseEnabled = true
 	s.LdapEnabled = true
 	s.Suite.SetupSuite()
 

@@ -55,6 +55,7 @@ type Application struct {
 	TemplateStorage          domain.TemplateStorage
 	TrainingStorage          domain.TrainingStorage
 	ClientCredentialsStorage domain.ClientCredentialsStorage
+	AnalyticsStorage         domain.AnalyticsStorage
 
 	// service
 	UserService            sharedDomain.UserService
@@ -62,17 +63,20 @@ type Application struct {
 	TrainingService        domain.TrainingService
 	TemplateArchiveService domain.TemplateArchiveService
 
-	// application service
-	UserAppService     sharedDomain.UserAppService
-	SettingsAppService sharedDomain.SettingsAppService
-	ClientAppService   domain.ClientAppService
-	TemplateAppService domain.TemplateAppService
-	TrainingAppService domain.TrainingAppService
-
-	// transport
-	RestServer                        *fiber.App
+	// service factory
 	UserAuthenticatorServiceFactory   sharedDomain.UserAuthenticatorServiceFactory
 	ClientAuthenticatorServiceFactory domain.ClientAuthenticatorServiceFactory
+
+	// application service
+	UserAppService      sharedDomain.UserAppService
+	SettingsAppService  sharedDomain.SettingsAppService
+	ClientAppService    domain.ClientAppService
+	TemplateAppService  domain.TemplateAppService
+	TrainingAppService  domain.TrainingAppService
+	AnalyticsAppService domain.AnalyticsAppService
+
+	// transport
+	RestServer *fiber.App
 }
 
 func (s *Application) Initialize() error {
@@ -98,10 +102,10 @@ func (s *Application) Initialize() error {
 		return err
 	}
 
-	//s.ClickhouseConnection, err = shared.ConnectClickhouse(s.Ctx, s.Config.Clickhouse)
-	//if err != nil {
-	//	return err
-	//}
+	s.ClickhouseConnection, err = shared.ConnectClickhouse(s.Ctx, s.Config.Clickhouse)
+	if err != nil {
+		return err
+	}
 
 	s.UserStorage = sharedStorage.NewUserStorage(s.PostgresConnection)
 	s.UserCredentialsStorage = sharedStorage.NewUserCredentialsStorage(s.PostgresConnection)
@@ -110,6 +114,7 @@ func (s *Application) Initialize() error {
 	s.TemplateStorage = storage.NewTemplateStorage(s.PostgresConnection)
 	s.TrainingStorage = storage.NewTrainingStorage(s.PostgresConnection)
 	s.ClientCredentialsStorage = storage.NewClientCredentialsStorage(s.PostgresConnection)
+	s.AnalyticsStorage = storage.NewAnalyticsStorage(s.ClickhouseConnection)
 
 	// service
 	jwtSecret, err := s.Config.Service.JwtSecretBytes()
@@ -170,6 +175,8 @@ func (s *Application) Initialize() error {
 		s.TemplateStorage,
 	)
 
+	s.AnalyticsAppService = internalApplication.NewAnalyticsAppService(s.AnalyticsStorage)
+
 	// transport
 	s.RestServer = rest.New(
 		s.UserService,
@@ -178,6 +185,7 @@ func (s *Application) Initialize() error {
 		s.TemplateAppService,
 		s.ClientAppService,
 		s.TrainingAppService,
+		s.AnalyticsAppService,
 	)
 
 	s.Logger.Info().Msg("application initialized")
@@ -193,9 +201,9 @@ func (s *Application) Start() error {
 	if err := shared.ApplyMigrations(s.Config.Postgres); err != nil {
 		return err
 	}
-	//if err := shared.ApplyMigrations(s.Service.Clickhouse); err != nil {
-	//	return err
-	//}
+	if err := shared.ApplyMigrations(s.Config.Clickhouse); err != nil {
+		return err
+	}
 
 	// create initial user once if needed
 	if err := s.UserService.CreateInitialUser(s.Ctx); err != nil {

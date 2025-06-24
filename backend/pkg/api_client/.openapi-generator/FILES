@@ -9,6 +9,7 @@ api_admin_settings_management.go
 api_admin_template_management.go
 api_admin_user_authentication.go
 api_admin_user_management.go
+api_client_analytics.go
 api_client_authentication.go
 api_client_training.go
 client.go
@@ -21,11 +22,13 @@ docs/AdminTemplateManagementAPI.md
 docs/AdminUserAuthenticationAPI.md
 docs/AdminUserManagementAPI.md
 docs/Client.md
+docs/ClientAnalyticsAPI.md
 docs/ClientAuthenticationAPI.md
 docs/ClientSession.md
 docs/ClientSignInRequest.md
 docs/ClientTrainingAPI.md
 docs/ConfirmUserPasswordRequest.md
+docs/CreateMetricsRequest.md
 docs/CreateUserRequest.md
 docs/ErrorResponse.md
 docs/JournalEntriesResponse.md
@@ -39,6 +42,7 @@ docs/Metric.md
 docs/MetricsResponse.md
 docs/Pagination.md
 docs/ResetUserPasswordRequest.md
+docs/SaveMetricsResponse.md
 docs/SearchLdapUsersRequest.md
 docs/SearchLdapUsersResponse.md
 docs/SmtpSettings.md
@@ -63,6 +67,7 @@ model_client.go
 model_client_session.go
 model_client_sign_in_request.go
 model_confirm_user_password_request.go
+model_create_metrics_request.go
 model_create_user_request.go
 model_error_response.go
 model_journal_entries_response.go
@@ -76,6 +81,7 @@ model_metric.go
 model_metrics_response.go
 model_pagination.go
 model_reset_user_password_request.go
+model_save_metrics_response.go
 model_search_ldap_users_request.go
 model_search_ldap_users_response.go
 model_smtp_settings.go
@@ -103,6 +109,7 @@ test/api_admin_settings_management_test.go
 test/api_admin_template_management_test.go
 test/api_admin_user_authentication_test.go
 test/api_admin_user_management_test.go
+test/api_client_analytics_test.go
 test/api_client_authentication_test.go
 test/api_client_training_test.go
 utils.go

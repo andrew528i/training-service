@@ -27,17 +27,13 @@ type ApiApiV1AdminAnalyticsMetricsGetRequest struct {
 	ApiService *AdminAnalyticsManagementAPIService
 	page *int32
 	size *int32
-	userId *string
-	sessionId *string
-	templateId *string
-	eventType *string
-	platform *string
-	screenId *string
-	elementType *string
-	completionStatus *string
+	userId *[]string
+	sessionId *[]string
+	templateId *[]string
+	eventType *[]string
+	platform *[]string
 	fromDate *string
 	toDate *string
-	aggregate *bool
 }
 
 // Page number for pagination
@@ -52,51 +48,33 @@ func (r ApiApiV1AdminAnalyticsMetricsGetRequest) Size(size int32) ApiApiV1AdminA
 	return r
 }
 
-// Filter by specific user ID
-func (r ApiApiV1AdminAnalyticsMetricsGetRequest) UserId(userId string) ApiApiV1AdminAnalyticsMetricsGetRequest {
+// Filter by specific user IDs
+func (r ApiApiV1AdminAnalyticsMetricsGetRequest) UserId(userId []string) ApiApiV1AdminAnalyticsMetricsGetRequest {
 	r.userId = &userId
 	return r
 }
 
-// Filter by session ID
-func (r ApiApiV1AdminAnalyticsMetricsGetRequest) SessionId(sessionId string) ApiApiV1AdminAnalyticsMetricsGetRequest {
+// Filter by session IDs
+func (r ApiApiV1AdminAnalyticsMetricsGetRequest) SessionId(sessionId []string) ApiApiV1AdminAnalyticsMetricsGetRequest {
 	r.sessionId = &sessionId
 	return r
 }
 
-// Filter by template ID
-func (r ApiApiV1AdminAnalyticsMetricsGetRequest) TemplateId(templateId string) ApiApiV1AdminAnalyticsMetricsGetRequest {
+// Filter by template IDs
+func (r ApiApiV1AdminAnalyticsMetricsGetRequest) TemplateId(templateId []string) ApiApiV1AdminAnalyticsMetricsGetRequest {
 	r.templateId = &templateId
 	return r
 }
 
-// Filter by event type
-func (r ApiApiV1AdminAnalyticsMetricsGetRequest) EventType(eventType string) ApiApiV1AdminAnalyticsMetricsGetRequest {
+// Filter by event types
+func (r ApiApiV1AdminAnalyticsMetricsGetRequest) EventType(eventType []string) ApiApiV1AdminAnalyticsMetricsGetRequest {
 	r.eventType = &eventType
 	return r
 }
 
-// Filter by platform
-func (r ApiApiV1AdminAnalyticsMetricsGetRequest) Platform(platform string) ApiApiV1AdminAnalyticsMetricsGetRequest {
+// Filter by platforms
+func (r ApiApiV1AdminAnalyticsMetricsGetRequest) Platform(platform []string) ApiApiV1AdminAnalyticsMetricsGetRequest {
 	r.platform = &platform
-	return r
-}
-
-// Filter by screen ID
-func (r ApiApiV1AdminAnalyticsMetricsGetRequest) ScreenId(screenId string) ApiApiV1AdminAnalyticsMetricsGetRequest {
-	r.screenId = &screenId
-	return r
-}
-
-// Filter by element type
-func (r ApiApiV1AdminAnalyticsMetricsGetRequest) ElementType(elementType string) ApiApiV1AdminAnalyticsMetricsGetRequest {
-	r.elementType = &elementType
-	return r
-}
-
-// Filter by completion status
-func (r ApiApiV1AdminAnalyticsMetricsGetRequest) CompletionStatus(completionStatus string) ApiApiV1AdminAnalyticsMetricsGetRequest {
-	r.completionStatus = &completionStatus
 	return r
 }
 
@@ -109,12 +87,6 @@ func (r ApiApiV1AdminAnalyticsMetricsGetRequest) FromDate(fromDate string) ApiAp
 // Filter metrics to this date (ISO 8601)
 func (r ApiApiV1AdminAnalyticsMetricsGetRequest) ToDate(toDate string) ApiApiV1AdminAnalyticsMetricsGetRequest {
 	r.toDate = &toDate
-	return r
-}
-
-// Return aggregated metrics instead of individual entries
-func (r ApiApiV1AdminAnalyticsMetricsGetRequest) Aggregate(aggregate bool) ApiApiV1AdminAnalyticsMetricsGetRequest {
-	r.aggregate = &aggregate
 	return r
 }
 
@@ -171,40 +143,25 @@ func (a *AdminAnalyticsManagementAPIService) ApiV1AdminAnalyticsMetricsGetExecut
 		r.size = &defaultValue
 	}
 	if r.userId != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "user_id", r.userId, "", "")
+		parameterAddToHeaderOrQuery(localVarQueryParams, "user_id", r.userId, "form", "csv")
 	}
 	if r.sessionId != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "session_id", r.sessionId, "", "")
+		parameterAddToHeaderOrQuery(localVarQueryParams, "session_id", r.sessionId, "form", "csv")
 	}
 	if r.templateId != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "template_id", r.templateId, "", "")
+		parameterAddToHeaderOrQuery(localVarQueryParams, "template_id", r.templateId, "form", "csv")
 	}
 	if r.eventType != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "event_type", r.eventType, "", "")
+		parameterAddToHeaderOrQuery(localVarQueryParams, "event_type", r.eventType, "form", "csv")
 	}
 	if r.platform != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "platform", r.platform, "", "")
-	}
-	if r.screenId != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "screen_id", r.screenId, "", "")
-	}
-	if r.elementType != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "element_type", r.elementType, "", "")
-	}
-	if r.completionStatus != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "completion_status", r.completionStatus, "", "")
+		parameterAddToHeaderOrQuery(localVarQueryParams, "platform", r.platform, "form", "csv")
 	}
 	if r.fromDate != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "from_date", r.fromDate, "", "")
 	}
 	if r.toDate != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "to_date", r.toDate, "", "")
-	}
-	if r.aggregate != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "aggregate", r.aggregate, "", "")
-	} else {
-		var defaultValue bool = false
-		r.aggregate = &defaultValue
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}

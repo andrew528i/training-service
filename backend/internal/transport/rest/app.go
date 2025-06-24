@@ -56,6 +56,7 @@ func New(
 	templateAppService domain.TemplateAppService,
 	clientAppService domain.ClientAppService,
 	trainingAppService domain.TrainingAppService,
+	analyticsAppService domain.AnalyticsAppService,
 ) *fiber.App {
 	app := fiber.New()
 	app.Use(rest.LoggerMiddleware(shared.Logger))
@@ -66,12 +67,13 @@ func New(
 
 	// admin routes
 	admin := v1.Group("/admin")
+	userMiddleware := rest.AuthorizeMiddleware(userService)
 
 	user := newUserHandler(userAppService)
 	admin.Group("/user").
 		Post("sign-in", user.signInUser).
 		Post("refresh", user.refreshUserToken).
-		Use(rest.AuthorizeMiddleware(userService)).
+		Use(userMiddleware).
 		Get("verify", user.verifyUserToken).
 		Post("ldap", user.searchLdapUsers).
 		Get("", user.getUsers).
@@ -83,14 +85,14 @@ func New(
 
 	template := newTemplateHandler(templateAppService)
 	admin.Group("template").
-		Use(rest.AuthorizeMiddleware(userService)).
+		Use(userMiddleware).
 		Post("upload", template.uploadTemplates).
 		Get("", template.getTemplates).
 		Put(":template_id", template.updateTemplate)
 
 	settings := newSettingsHandler(settingsAppService)
 	admin.Group("settings").
-		Use(rest.AuthorizeMiddleware(userService)).
+		Use(userMiddleware).
 		Get("smtp", settings.getSmtpSettings).
 		Put("smtp", settings.updateSmtpSettings).
 		Get("ldap", settings.getLdapSettings).
@@ -98,34 +100,37 @@ func New(
 		Get("system", settings.getSystemSettings).
 		Put("system", settings.updateSystemSettings)
 
-	clientHandler := NewClientHandler(clientAppService)
-	clientMiddleware := NewClientMiddleware(clientAppService)
+	admin.Group("license").
+		Use(userMiddleware).
+		Post("", uploadLicense).
+		Get("", getLicenses)
 
-	license := admin.Group("license")
-	license.Post("", uploadLicense)
-	license.Get("", getLicenses)
+	admin.Group("journal").
+		Use(userMiddleware).
+		Get("", getJournalEntries).
+		Get("download", downloadJournalEntries)
 
-	journal := admin.Group("journal")
-	journal.Get("", getJournalEntries)
-	journal.Get("download", downloadJournalEntries)
-
-	adminAnalytics := admin.Group("analytics")
-	adminAnalytics.Get("metrics", getMetrics)
+	analytics := newAnalyticsHandler(analyticsAppService)
+	admin.Group("analytics").
+		Use(userMiddleware).
+		Get("metrics", analytics.getMetrics)
 
 	// client routes
-	client := v1.Group("client")
-	client.Post("/sign-in", clientHandler.clientSignIn)
+	client := NewClientHandler(clientAppService)
+	clientMiddleware := NewClientMiddleware(clientAppService)
 
-	trainingHandler := newTrainingHandler(trainingAppService, templateAppService)
-	training := v1.Group("training")
-	training.Use(clientMiddleware) // Protect training routes with client auth
-	training.Get("", trainingHandler.getTrainings)
-	training.Post("", trainingHandler.startTraining)
-	training.Put(":training_id", trainingHandler.updateTraining)
+	v1.Group("client").Post("/sign-in", client.clientSignIn)
 
-	clientAnalytics := v1.Group("analytics")
-	clientAnalytics.Use(clientMiddleware) // Protect analytics routes with client auth
-	clientAnalytics.Post("metrics", saveMetrics)
+	training := newTrainingHandler(trainingAppService, templateAppService)
+	v1.Group("training").
+		Use(clientMiddleware).
+		Get("", training.getTrainings).
+		Post("", training.startTraining).
+		Put(":training_id", training.updateTraining)
+
+	v1.Group("analytics").
+		Use(clientMiddleware).
+		Post("metrics", analytics.createMetrics)
 
 	return app
 }

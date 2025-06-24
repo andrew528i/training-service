@@ -35,46 +35,51 @@ paths:
           maximum: 100
           minimum: 1
           type: integer
-      - description: Filter by specific user ID
+      - description: Filter by specific user IDs
+        explode: false
         in: query
         name: user_id
         schema:
-          type: string
-      - description: Filter by session ID
+          items:
+            type: string
+          type: array
+        style: form
+      - description: Filter by session IDs
+        explode: false
         in: query
         name: session_id
         schema:
-          type: string
-      - description: Filter by template ID
+          items:
+            type: string
+          type: array
+        style: form
+      - description: Filter by template IDs
+        explode: false
         in: query
         name: template_id
         schema:
-          type: string
-      - description: Filter by event type
+          items:
+            type: string
+          type: array
+        style: form
+      - description: Filter by event types
+        explode: false
         in: query
         name: event_type
         schema:
-          type: string
-      - description: Filter by platform
+          items:
+            type: string
+          type: array
+        style: form
+      - description: Filter by platforms
+        explode: false
         in: query
         name: platform
         schema:
-          type: string
-      - description: Filter by screen ID
-        in: query
-        name: screen_id
-        schema:
-          type: string
-      - description: Filter by element type
-        in: query
-        name: element_type
-        schema:
-          type: string
-      - description: Filter by completion status
-        in: query
-        name: completion_status
-        schema:
-          type: string
+          items:
+            type: string
+          type: array
+        style: form
       - description: Filter metrics from this date (ISO 8601)
         in: query
         name: from_date
@@ -85,12 +90,6 @@ paths:
         name: to_date
         schema:
           type: string
-      - description: Return aggregated metrics instead of individual entries
-        in: query
-        name: aggregate
-        schema:
-          default: false
-          type: boolean
       responses:
         "200":
           content:
@@ -837,6 +836,37 @@ paths:
       tags:
       - Admin - User Management
       x-codegen-request-body-name: request
+  /api/v1/analytics/metrics:
+    post:
+      description: "Record analytics metrics from client applications for user behavior\
+        \ tracking, training progress monitoring, and system usage analysis. Accepts\
+        \ batch submissions for efficient data collection."
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateMetricsRequest'
+        description: Array of analytics metrics to record
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SaveMetricsResponse'
+          description: Metrics recorded successfully
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Bad request - invalid metrics data or missing required fields
+      security:
+      - BearerAuth: []
+      summary: Save analytics metrics
+      tags:
+      - Client - Analytics
+      x-codegen-request-body-name: request
   /api/v1/client/sign-in:
     post:
       description: Authenticate a client using external ID and return session with
@@ -1014,6 +1044,81 @@ components:
       required:
       - new_password
       - one_time_token
+      type: object
+    CreateMetricsRequest:
+      example:
+        metrics:
+        - navigation_timestamp: 2024-01-01T12:05:00Z
+          screen_type: training
+          app_version: 1.2.3
+          exit_timestamp: 2024-01-01T12:05:00Z
+          navigation_type: FORWARD
+          playback_completed: 2024-01-01T12:08:00Z
+          created_at: 2024-01-01T12:00:00Z
+          interaction_type: click
+          time_to_interact: 15
+          element_type: button
+          event_timestamp: 2024-01-01T12:00:00Z
+          platform: android
+          time_spent: 300
+          event_type: SCREEN_VIEW
+          to_screen_id: screen_quiz
+          media_type: video
+          completion_status: completed
+          media_id: video_training_001
+          id: metric_123456
+          is_complete: true
+          playback_started: 2024-01-01T12:03:00Z
+          session_id: session_abc123
+          element_id: button_next
+          from_screen_id: screen_intro
+          interaction_result: success
+          playback_duration: 300
+          device_info: iPhone 14 Pro
+          entry_timestamp: 2024-01-01T12:00:00Z
+          user_id: user_789
+          screen_id: screen_intro
+          template_id: template_def456
+          action_timestamp: 2024-01-01T12:02:30Z
+        - navigation_timestamp: 2024-01-01T12:05:00Z
+          screen_type: training
+          app_version: 1.2.3
+          exit_timestamp: 2024-01-01T12:05:00Z
+          navigation_type: FORWARD
+          playback_completed: 2024-01-01T12:08:00Z
+          created_at: 2024-01-01T12:00:00Z
+          interaction_type: click
+          time_to_interact: 15
+          element_type: button
+          event_timestamp: 2024-01-01T12:00:00Z
+          platform: android
+          time_spent: 300
+          event_type: SCREEN_VIEW
+          to_screen_id: screen_quiz
+          media_type: video
+          completion_status: completed
+          media_id: video_training_001
+          id: metric_123456
+          is_complete: true
+          playback_started: 2024-01-01T12:03:00Z
+          session_id: session_abc123
+          element_id: button_next
+          from_screen_id: screen_intro
+          interaction_result: success
+          playback_duration: 300
+          device_info: iPhone 14 Pro
+          entry_timestamp: 2024-01-01T12:00:00Z
+          user_id: user_789
+          screen_id: screen_intro
+          template_id: template_def456
+          action_timestamp: 2024-01-01T12:02:30Z
+      properties:
+        metrics:
+          items:
+            $ref: '#/components/schemas/Metric'
+          type: array
+      required:
+      - metrics
       type: object
     CreateUserRequest:
       example:
@@ -1630,6 +1735,18 @@ components:
           type: string
       required:
       - email
+      type: object
+    SaveMetricsResponse:
+      example:
+        count: 5
+        message: Metrics recorded successfully
+      properties:
+        count:
+          example: 5
+          type: integer
+        message:
+          example: Metrics recorded successfully
+          type: string
       type: object
     SearchLdapUsersRequest:
       example:

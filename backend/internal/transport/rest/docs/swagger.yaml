@@ -40,6 +40,15 @@ definitions:
     - new_password
     - one_time_token
     type: object
+  CreateMetricsRequest:
+    properties:
+      metrics:
+        items:
+          $ref: '#/definitions/Metric'
+        type: array
+    required:
+    - metrics
+    type: object
   CreateUserRequest:
     properties:
       email:
@@ -363,6 +372,15 @@ definitions:
         type: string
     required:
     - email
+    type: object
+  SaveMetricsResponse:
+    properties:
+      count:
+        example: 5
+        type: integer
+      message:
+        example: Metrics recorded successfully
+        type: string
     type: object
   SearchLdapUsersRequest:
     properties:
@@ -711,46 +729,46 @@ paths:
         minimum: 1
         name: size
         type: integer
-      - description: Filter by specific user ID
+      - collectionFormat: csv
+        description: Filter by specific user IDs
         example: '"user_789"'
         in: query
+        items:
+          type: string
         name: user_id
-        type: string
-      - description: Filter by session ID
+        type: array
+      - collectionFormat: csv
+        description: Filter by session IDs
         example: '"session_abc123"'
         in: query
+        items:
+          type: string
         name: session_id
-        type: string
-      - description: Filter by template ID
+        type: array
+      - collectionFormat: csv
+        description: Filter by template IDs
         example: '"template_def456"'
         in: query
+        items:
+          type: string
         name: template_id
-        type: string
-      - description: Filter by event type
+        type: array
+      - collectionFormat: csv
+        description: Filter by event types
         example: '"SCREEN_VIEW"'
         in: query
+        items:
+          type: string
         name: event_type
-        type: string
-      - description: Filter by platform
+        type: array
+      - collectionFormat: csv
+        description: Filter by platforms
         example: '"android"'
         in: query
+        items:
+          type: string
         name: platform
-        type: string
-      - description: Filter by screen ID
-        example: '"screen_intro"'
-        in: query
-        name: screen_id
-        type: string
-      - description: Filter by element type
-        example: '"button"'
-        in: query
-        name: element_type
-        type: string
-      - description: Filter by completion status
-        example: '"completed"'
-        in: query
-        name: completion_status
-        type: string
+        type: array
       - description: Filter metrics from this date (ISO 8601)
         example: '"2024-01-01T00:00:00Z"'
         in: query
@@ -761,11 +779,6 @@ paths:
         in: query
         name: to_date
         type: string
-      - default: false
-        description: Return aggregated metrics instead of individual entries
-        in: query
-        name: aggregate
-        type: boolean
       produces:
       - application/json
       responses:
@@ -1478,6 +1491,36 @@ paths:
       summary: Verify JWT token
       tags:
       - Admin - User Authentication
+  /api/v1/analytics/metrics:
+    post:
+      consumes:
+      - application/json
+      description: Record analytics metrics from client applications for user behavior
+        tracking, training progress monitoring, and system usage analysis. Accepts
+        batch submissions for efficient data collection.
+      parameters:
+      - description: Array of analytics metrics to record
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/CreateMetricsRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Metrics recorded successfully
+          schema:
+            $ref: '#/definitions/SaveMetricsResponse'
+        "400":
+          description: Bad request - invalid metrics data or missing required fields
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Save analytics metrics
+      tags:
+      - Client - Analytics
   /api/v1/client/sign-in:
     post:
       consumes:

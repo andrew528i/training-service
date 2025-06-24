@@ -63,6 +63,8 @@ type APIClient struct {
 
 	AdminUserManagementAPI *AdminUserManagementAPIService
 
+	ClientAnalyticsAPI *ClientAnalyticsAPIService
+
 	ClientAuthenticationAPI *ClientAuthenticationAPIService
 
 	ClientTrainingAPI *ClientTrainingAPIService
@@ -91,6 +93,7 @@ func NewAPIClient(cfg *Configuration) *APIClient {
 	c.AdminTemplateManagementAPI = (*AdminTemplateManagementAPIService)(&c.common)
 	c.AdminUserAuthenticationAPI = (*AdminUserAuthenticationAPIService)(&c.common)
 	c.AdminUserManagementAPI = (*AdminUserManagementAPIService)(&c.common)
+	c.ClientAnalyticsAPI = (*ClientAnalyticsAPIService)(&c.common)
 	c.ClientAuthenticationAPI = (*ClientAuthenticationAPIService)(&c.common)
 	c.ClientTrainingAPI = (*ClientTrainingAPIService)(&c.common)
 

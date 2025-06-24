@@ -7,6 +7,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"math/rand"
+	"time"
 
 	"github.com/brianvoe/gofakeit"
 	"github.com/google/uuid"
@@ -90,5 +92,74 @@ func (s *Factory) Training(templateId uuid.UUID, userId uuid.UUID) *Training {
 	return &Training{
 		TemplateId: templateId,
 		UserId:     userId,
+	}
+}
+
+func (s *Factory) AnalyticsMetric(userId uuid.UUID, templateId *uuid.UUID) *AnalyticsMetric {
+	randomChoice := func(options []string) string {
+		return options[rand.Intn(len(options)-1)]
+	}
+
+	sessionId := gofakeit.UUID()
+	platform := randomChoice([]string{"ios", "android", "web"})
+	eventType := randomChoice([]string{"SCREEN_VIEW", "NAVIGATION", "INTERACTION", "MEDIA", "SESSION"})
+
+	screenId := gofakeit.Word()
+	screenType := randomChoice([]string{"INTRO", "CONTENT", "QUIZ", "RESULT"})
+	timeSpent := gofakeit.Uint32()
+	isComplete := gofakeit.Bool()
+
+	elementId := gofakeit.Word()
+	elementType := randomChoice([]string{"BUTTON", "LINK", "VIDEO", "IMAGE"})
+	interactionType := randomChoice([]string{"CLICK", "TAP", "SWIPE", "SCROLL"})
+	interactionResult := randomChoice([]string{"SUCCESS", "FAILED", "CANCELLED"})
+	timeToInteract := gofakeit.Uint32()
+
+	mediaId := gofakeit.Word()
+	mediaType := randomChoice([]string{"VIDEO", "AUDIO", "IMAGE"})
+	playbackDuration := gofakeit.Uint32()
+
+	completionStatus := randomChoice([]string{"COMPLETED", "PARTIAL", "ABANDONED"})
+	deviceInfo := uuid.New().String()
+	appVersion := gofakeit.StreetNumber()
+
+	now := time.Now()
+
+	return &AnalyticsMetric{
+		UserId:         userId,
+		SessionId:      &sessionId,
+		TemplateId:     templateId,
+		EventType:      eventType,
+		EventTimestamp: gofakeit.DateRange(time.Now().Add(-24*time.Hour), time.Now()),
+		Platform:       &platform,
+
+		ScreenId:       &screenId,
+		ScreenType:     &screenType,
+		EntryTimestamp: &now,
+		ExitTimestamp:  &now,
+		TimeSpent:      &timeSpent,
+		IsComplete:     &isComplete,
+
+		NavigationType:      &eventType,
+		NavigationTimestamp: &now,
+		FromScreenId:        &screenId,
+		ToScreenId:          &screenId,
+
+		ElementId:         &elementId,
+		ElementType:       &elementType,
+		ActionTimestamp:   &now,
+		InteractionType:   &interactionType,
+		InteractionResult: &interactionResult,
+		TimeToInteract:    &timeToInteract,
+
+		MediaId:           &mediaId,
+		MediaType:         &mediaType,
+		PlaybackStarted:   &now,
+		PlaybackCompleted: &now,
+		PlaybackDuration:  &playbackDuration,
+
+		CompletionStatus: &completionStatus,
+		DeviceInfo:       &deviceInfo,
+		AppVersion:       &appVersion,
 	}
 }
