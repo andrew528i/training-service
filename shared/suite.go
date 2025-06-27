@@ -34,6 +34,8 @@ const (
 	clickhouseDatabase = "default"
 
 	ldapImage = "osixia/openldap:1.5.0"
+
+	mailhogImage = "mailhog/mailhog:v1.0.1"
 )
 
 type Suite[S any] struct {
@@ -59,6 +61,10 @@ type Suite[S any] struct {
 	LdapPassword  string
 	LdapConn      *ldap.Conn
 	LdapPort      int
+
+	MailhogEnabled   bool
+	MailhogContainer testcontainers.Container
+	MailhogPort      int
 }
 
 func (s *Suite[S]) SetupSuite() {
@@ -85,6 +91,10 @@ func (s *Suite[S]) SetupSuite() {
 	if s.ClickhouseEnabled {
 		s.startClickhouse()
 		s.migrateClickhouse()
+	}
+
+	if s.MailhogEnabled {
+		s.startMailhog()
 	}
 
 	if s.LdapEnabled {
@@ -225,6 +235,26 @@ func (s *Suite[S]) migrateClickhouse() {
 	s.NoError(goose.Up(clickhouseNativeConn, clickhouseMigrationDir))
 }
 
+func (s *Suite[S]) startMailhog() {
+	req := testcontainers.ContainerRequest{
+		Image:        mailhogImage,
+		ExposedPorts: []string{"1025/tcp", "8025/tcp"},
+		WaitingFor: wait.ForAll(
+			wait.ForListeningPort("1025/tcp"),
+		),
+	}
+	var err error
+	s.MailhogContainer, err = testcontainers.GenericContainer(s.Ctx, testcontainers.GenericContainerRequest{
+		ContainerRequest: req,
+		Started:          true,
+	})
+	s.Require().NoError(err)
+
+	mailhogPort, err := s.MailhogContainer.MappedPort(s.Ctx, "1025")
+	s.Require().NoError(err)
+	s.MailhogPort = mailhogPort.Int()
+}
+
 func (s *Suite[S]) startLdap() {
 	s.NoError(os.Setenv("TESTCONTAINERS_RYUK_DISABLED", "true"))
 
@@ -272,12 +302,7 @@ func (s *Suite[S]) startLdap() {
 		Msg("ldap up")
 
 	// Set up LDAP connection
-	s.setupLdapConnection()
-}
-
-func (s *Suite[S]) setupLdapConnection() {
 	ldapUrl := fmt.Sprintf("ldap://localhost:%d", s.LdapPort)
-	var err error
 	s.LdapConn, err = ldap.DialURL(ldapUrl)
 	s.Require().NoError(err)
 
@@ -316,6 +341,10 @@ func (s *Suite[S]) TearDownSuite() {
 
 	if s.ClickhouseContainer != nil {
 		s.NoError(s.ClickhouseContainer.Terminate(s.Ctx))
+	}
+
+	if s.MailhogContainer != nil {
+		s.NoError(s.MailhogContainer.Terminate(s.Ctx))
 	}
 
 	if s.LdapContainer != nil {

@@ -16,6 +16,10 @@ type SmtpSettings struct {
 	From     string
 }
 
+func (s *SmtpSettings) Address() string {
+	return fmt.Sprintf("%s:%d", s.Hostname, s.Port)
+}
+
 type LdapSettings struct {
 	Hostname string
 	Port     int
