@@ -17,6 +17,7 @@ func NewUserAppService(
 	userStorage domain.UserStorage,
 	userCredentialsStorage domain.UserCredentialsStorage,
 	ldapAdapterFactory domain.LdapAdapterFactory,
+	journalStorage domain.JournalStorage,
 ) domain.UserAppService {
 	return &userAppService{
 		tokenLifetime:                   tokenLifetime,
@@ -26,6 +27,7 @@ func NewUserAppService(
 		userStorage:                     userStorage,
 		userCredentialsStorage:          userCredentialsStorage,
 		ldapAdapterFactory:              ldapAdapterFactory,
+		journalStorage:                  journalStorage,
 	}
 }
 
@@ -37,6 +39,7 @@ type userAppService struct {
 	userStorage                     domain.UserStorage
 	userCredentialsStorage          domain.UserCredentialsStorage
 	ldapAdapterFactory              domain.LdapAdapterFactory
+	journalStorage                  domain.JournalStorage
 }
 
 func (s *userAppService) SignInUser(ctx context.Context, login string, password string) (*domain.UserSession, error) {
@@ -65,12 +68,16 @@ func (s *userAppService) SignInUser(ctx context.Context, login string, password 
 		return nil, err
 	}
 
-	return &domain.UserSession{
+	userSession := &domain.UserSession{
 		User:            user,
 		UserCredentials: userCredentials,
 		Token:           token,
 		RefreshToken:    refreshToken,
-	}, nil
+	}
+
+	_ = s.journalStorage.CreateJournalEntry(ctx, domain.NewUserSignInJournalEntry(userSession))
+
+	return userSession, nil
 }
 
 func (s *userAppService) RefreshUserToken(ctx context.Context, refreshToken string) (*domain.UserSession, error) {
@@ -126,6 +133,11 @@ func (s *userAppService) Users(ctx context.Context, req *domain.GetUsersRequest)
 			User:            user,
 			UserCredentials: userCredentials,
 		})
+	}
+
+	userSession, err := domain.GetUserSession(ctx)
+	if err == nil {
+		_ = s.journalStorage.CreateJournalEntry(ctx, domain.NewUserListJournalEntry(userSession))
 	}
 
 	return usersWithCredentials, nil
@@ -193,6 +205,33 @@ func (s *userAppService) UpdateUser(ctx context.Context, req *domain.UpdateUserR
 		return nil, err
 	}
 
+	userSession, err := domain.GetUserSession(ctx)
+	if err == nil {
+		if req.Password != nil {
+			_ = s.journalStorage.CreateJournalEntry(ctx, domain.NewUserChangePasswordJournalEntry(userSession, credentials.Username))
+		}
+
+		if req.LdapDn != nil {
+			_ = s.journalStorage.CreateJournalEntry(ctx, domain.NewUserChangeLdapDnJournalEntry(userSession, credentials.Username))
+		}
+
+		if req.Username != nil {
+			_ = s.journalStorage.CreateJournalEntry(ctx, domain.NewUserChangeUsernameJournalEntry(userSession, credentials.Username))
+		}
+
+		if req.Email != nil {
+			_ = s.journalStorage.CreateJournalEntry(ctx, domain.NewUserChangeEmailJournalEntry(userSession, credentials.Username))
+		}
+
+		if req.Active != nil {
+			if *req.Active {
+				_ = s.journalStorage.CreateJournalEntry(ctx, domain.NewUserActivateJournalEntry(userSession, credentials.Username))
+			} else {
+				_ = s.journalStorage.CreateJournalEntry(ctx, domain.NewUserDeactivateJournalEntry(userSession, credentials.Username))
+			}
+		}
+	}
+
 	return &domain.UserSession{
 		User:            user,
 		UserCredentials: credentials,
@@ -240,6 +279,11 @@ func (s *userAppService) CreateUser(ctx context.Context, req *domain.CreateUserR
 		return nil, err
 	}
 
+	userSession, err := domain.GetUserSession(ctx)
+	if err == nil {
+		_ = s.journalStorage.CreateJournalEntry(ctx, domain.NewUserCreateJournalEntry(userSession, credentials.Username))
+	}
+
 	return &domain.UserSession{
 		User:            user,
 		UserCredentials: credentials,
@@ -248,7 +292,17 @@ func (s *userAppService) CreateUser(ctx context.Context, req *domain.CreateUserR
 
 func (s *userAppService) SearchLdapUsers(ctx context.Context, req *domain.LdapSearchRequest) ([]*domain.LdapUser, error) {
 	ldapAdapter := s.ldapAdapterFactory()
-	return ldapAdapter.SearchUsers(ctx, req)
+	ldapUsers, err := ldapAdapter.SearchUsers(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+
+	userSession, err := domain.GetUserSession(ctx)
+	if err == nil {
+		_ = s.journalStorage.CreateJournalEntry(ctx, domain.NewUserSearchLdapJournalEntry(userSession, req.Login))
+	}
+
+	return ldapUsers, nil
 }
 
 func (s *userAppService) GetUserSession(ctx context.Context, token string) (*domain.UserSession, error) {

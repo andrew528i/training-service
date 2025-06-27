@@ -24,7 +24,6 @@ type JournalEntry struct {
 	Description *string `json:"description,omitempty"`
 	Entity *string `json:"entity,omitempty"`
 	Id *string `json:"id,omitempty"`
-	Metadata map[string]map[string]interface{} `json:"metadata,omitempty"`
 	User *User `json:"user,omitempty"`
 }
 
@@ -205,38 +204,6 @@ func (o *JournalEntry) SetId(v string) {
 	o.Id = &v
 }
 
-// GetMetadata returns the Metadata field value if set, zero value otherwise.
-func (o *JournalEntry) GetMetadata() map[string]map[string]interface{} {
-	if o == nil || IsNil(o.Metadata) {
-		var ret map[string]map[string]interface{}
-		return ret
-	}
-	return o.Metadata
-}
-
-// GetMetadataOk returns a tuple with the Metadata field value if set, nil otherwise
-// and a boolean to check if the value has been set.
-func (o *JournalEntry) GetMetadataOk() (map[string]map[string]interface{}, bool) {
-	if o == nil || IsNil(o.Metadata) {
-		return map[string]map[string]interface{}{}, false
-	}
-	return o.Metadata, true
-}
-
-// HasMetadata returns a boolean if a field has been set.
-func (o *JournalEntry) HasMetadata() bool {
-	if o != nil && !IsNil(o.Metadata) {
-		return true
-	}
-
-	return false
-}
-
-// SetMetadata gets a reference to the given map[string]map[string]interface{} and assigns it to the Metadata field.
-func (o *JournalEntry) SetMetadata(v map[string]map[string]interface{}) {
-	o.Metadata = v
-}
-
 // GetUser returns the User field value if set, zero value otherwise.
 func (o *JournalEntry) GetUser() User {
 	if o == nil || IsNil(o.User) {
@@ -293,9 +260,6 @@ func (o JournalEntry) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.Id) {
 		toSerialize["id"] = o.Id
-	}
-	if !IsNil(o.Metadata) {
-		toSerialize["metadata"] = o.Metadata
 	}
 	if !IsNil(o.User) {
 		toSerialize["user"] = o.User

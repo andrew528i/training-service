@@ -1,3 +1,3 @@
 package module
 
-type ExtendedStatisticsArgs struct{}
+type ExtendedStatisticsParams struct{}

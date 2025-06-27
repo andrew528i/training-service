@@ -11,11 +11,11 @@ type Module struct {
 	Code        string
 	Name        string
 	Description string
-	Args        json.RawMessage
+	Params      json.RawMessage
 	Version     int
 }
 
 type ModuleInstance struct {
 	ModuleId uuid.UUID
-	Args     json.RawMessage
+	Params   json.RawMessage
 }

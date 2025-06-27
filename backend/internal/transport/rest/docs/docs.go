@@ -177,14 +177,14 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
-                        "example": "\"CREATE\"",
+                        "example": "\"user_sign_in\"",
                         "description": "Filter by action type",
                         "name": "action",
                         "in": "query"
                     },
                     {
                         "type": "string",
-                        "example": "\"USER\"",
+                        "example": "\"user\"",
                         "description": "Filter by entity type",
                         "name": "entity",
                         "in": "query"
@@ -269,14 +269,14 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
-                        "example": "\"CREATE\"",
+                        "example": "\"user_sign_in\"",
                         "description": "Filter by action type",
                         "name": "action",
                         "in": "query"
                     },
                     {
                         "type": "string",
-                        "example": "\"USER\"",
+                        "example": "\"user\"",
                         "description": "Filter by entity type",
                         "name": "entity",
                         "in": "query"
@@ -1538,7 +1538,7 @@ const docTemplate = `{
             "properties": {
                 "action": {
                     "type": "string",
-                    "example": "CREATE"
+                    "example": "user_sign_in"
                 },
                 "created_at": {
                     "type": "string",
@@ -1546,19 +1546,15 @@ const docTemplate = `{
                 },
                 "description": {
                     "type": "string",
-                    "example": "Client john_doe created new template 'Phishing Training'"
+                    "example": "User john_doe signed in successfully"
                 },
                 "entity": {
                     "type": "string",
-                    "example": "USER"
+                    "example": "user"
                 },
                 "id": {
                     "type": "string",
                     "example": "123e4567-e89b-12d3-a456-426614174000"
-                },
-                "metadata": {
-                    "type": "object",
-                    "additionalProperties": {}
                 },
                 "user": {
                     "$ref": "#/definitions/User"

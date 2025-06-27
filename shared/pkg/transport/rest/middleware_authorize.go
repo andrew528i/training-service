@@ -1,6 +1,7 @@
 package rest
 
 import (
+	"context"
 	"strings"
 
 	"github.com/gofiber/fiber/v3"
@@ -25,6 +26,8 @@ func AuthorizeMiddleware(userService domain.UserService) fiber.Handler {
 		}
 		c.Locals(UserSessionKey, userSession)
 		c.Locals(UserKey, userSession.User)
+		ctx := context.WithValue(c.Context(), UserSessionKey, userSession)
+		c.SetContext(ctx)
 		return c.Next()
 	}
 }

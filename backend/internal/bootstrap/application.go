@@ -53,6 +53,7 @@ type Application struct {
 	UserCredentialsStorage   sharedDomain.UserCredentialsStorage
 	LicenseStorage           sharedDomain.LicenseStorage
 	SettingsStorage          sharedDomain.SettingsStorage
+	JournalStorage           sharedDomain.JournalStorage
 	TemplateStorage          domain.TemplateStorage
 	TrainingStorage          domain.TrainingStorage
 	ClientCredentialsStorage domain.ClientCredentialsStorage
@@ -72,6 +73,7 @@ type Application struct {
 	UserAppService      sharedDomain.UserAppService
 	SettingsAppService  sharedDomain.SettingsAppService
 	LicenseAppService   sharedDomain.LicenseAppService
+	JournalAppService   sharedDomain.JournalAppService
 	ClientAppService    domain.ClientAppService
 	TemplateAppService  domain.TemplateAppService
 	TrainingAppService  domain.TrainingAppService
@@ -113,6 +115,7 @@ func (s *Application) Initialize() error {
 	s.UserCredentialsStorage = sharedStorage.NewUserCredentialsStorage(s.PostgresConnection)
 	s.LicenseStorage = sharedStorage.NewLicenseStorage(s.PostgresConnection)
 	s.SettingsStorage = sharedStorage.NewSettingsStorage(s.PostgresConnection, s.Config.Service.StaticBaseUrl, s.Config.Service.StaticFilePath)
+	s.JournalStorage = sharedStorage.NewJournalStorage(s.ClickhouseConnection)
 	s.TemplateStorage = storage.NewTemplateStorage(s.PostgresConnection)
 	s.TrainingStorage = storage.NewTrainingStorage(s.PostgresConnection)
 	s.ClientCredentialsStorage = storage.NewClientCredentialsStorage(s.PostgresConnection)
@@ -150,11 +153,10 @@ func (s *Application) Initialize() error {
 		s.UserStorage,
 		s.UserCredentialsStorage,
 		ldapAdapterFactory,
+		s.JournalStorage,
 	)
 
-	s.SettingsAppService = sharedApplication.NewSettingsAppService(
-		s.SettingsStorage,
-	)
+	s.SettingsAppService = sharedApplication.NewSettingsAppService(s.SettingsStorage, s.JournalStorage)
 
 	// TODO: Replace with proper key generation/loading from config
 	publicKey, privateKey, err := ed25519.GenerateKey(nil)
@@ -165,7 +167,10 @@ func (s *Application) Initialize() error {
 		publicKey,
 		privateKey,
 		s.LicenseStorage,
+		s.JournalStorage,
 	)
+
+	s.JournalAppService = sharedApplication.NewJournalAppService(s.JournalStorage, s.UserAppService)
 
 	s.ClientAppService = internalApplication.NewClientAppService(
 		s.Config.Service.TokenLifetime,
@@ -179,6 +184,7 @@ func (s *Application) Initialize() error {
 
 	s.TemplateAppService = internalApplication.NewTemplateAppService(
 		s.TemplateStorage,
+		s.JournalStorage,
 		s.TemplateArchiveService,
 	)
 
@@ -196,6 +202,7 @@ func (s *Application) Initialize() error {
 		s.UserAppService,
 		s.SettingsAppService,
 		s.LicenseAppService,
+		s.JournalAppService,
 		s.TemplateAppService,
 		s.ClientAppService,
 		s.TrainingAppService,

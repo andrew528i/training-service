@@ -1,7 +1,6 @@
 package tests
 
 import (
-	"fmt"
 	"testing"
 
 	"github.com/brianvoe/gofakeit"
@@ -28,9 +27,26 @@ func (s *AdminUserSuite) TestUserSignIn_Verify_RefreshToken() {
 		s.Require().True(*userSession.User.Active)
 	})
 
+	s.Run("sign in journal entry", func() {
+		journalResult, resp, err := userApi.AdminJournalManagementAPI.ApiV1AdminJournalGet(s.Ctx).
+			UserId(*userSession.User.Id).
+			Execute()
+		s.Require().NoError(err)
+		s.Require().Equal(fiber.StatusOK, resp.StatusCode)
+		s.Require().NotEmpty(journalResult.Entries)
+		hasUserSignInEntry := false
+		for _, entry := range journalResult.Entries {
+			if *entry.Action == domain.JournalActionUserSignIn {
+				hasUserSignInEntry = true
+			}
+		}
+		s.Require().True(hasUserSignInEntry)
+	})
+
 	s.Run("ldap sign in", func() {
-		fmt.Println("ldap user session", ldapUserSession)
-		fmt.Println("ldap user api", ldapUserApi)
+		s.Require().NotEmpty(ldapUserSession.Token)
+		s.Require().NotEmpty(ldapUserSession.User.Username)
+		s.Require().NotEmpty(ldapUserApi)
 	})
 
 	s.Run("verify", func() {
@@ -71,7 +87,6 @@ func (s *AdminUserSuite) TestGet_Update_Users() {
 	newActive := false
 
 	s.Run("update", func() {
-
 		updateResult, resp, err := userApi.AdminUserManagementAPI.ApiV1AdminUserUserIdPut(
 			s.Ctx,
 			*userSession.User.Id,
@@ -85,6 +100,22 @@ func (s *AdminUserSuite) TestGet_Update_Users() {
 		s.Require().Equal(newActive, *updateResult.Active)
 		s.Require().Equal(*userSession.User.Id, *updateResult.Id)
 		s.Require().Equal(*userSession.User.Username, *updateResult.Username)
+	})
+
+	s.Run("update journal entry", func() {
+		journalResult, resp, err := userApi.AdminJournalManagementAPI.ApiV1AdminJournalGet(s.Ctx).
+			UserId(*userSession.User.Id).
+			Execute()
+		s.Require().NoError(err)
+		s.Require().Equal(fiber.StatusOK, resp.StatusCode)
+		s.Require().NotEmpty(journalResult.Entries)
+		hasUserChangeEmail := false
+		for _, entry := range journalResult.Entries {
+			if *entry.Action == domain.JournalActionUserChangeEmail {
+				hasUserChangeEmail = true
+			}
+		}
+		s.Require().True(hasUserChangeEmail)
 	})
 
 	s.Run("one", func() {

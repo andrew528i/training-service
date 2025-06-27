@@ -1,5 +1,5 @@
 package module
 
-type AnonymousUserArgs struct {
+type AnonymousUserParams struct {
 	UsernamePrefix string
 }

@@ -114,3 +114,17 @@ func (s *User) Validate() error {
 	}
 	return nil
 }
+
+func GetUserSession(ctx context.Context) (*UserSession, error) {
+	userSession := ctx.Value("user_session")
+	if userSession == nil {
+		return nil, ErrUserUnauthorized
+	}
+
+	result, ok := userSession.(*UserSession)
+	if !ok {
+		return nil, fmt.Errorf("%w: convert to *UserSession: %v", ErrUserUnauthorized, userSession)
+	}
+
+	return result, nil
+}

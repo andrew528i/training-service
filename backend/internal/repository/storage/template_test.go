@@ -119,8 +119,9 @@ func (s *TemplateStorageSuite) TestUpdateTemplate() {
 	s.Run("update archived_at only", func() {
 		now := time.Now()
 		req := &domain.UpdateTemplateRequest{
-			Id:         initialTemplate.Id,
-			ArchivedAt: &now,
+			Id:               initialTemplate.Id,
+			ArchivedAt:       &now,
+			UpdateArchivedAt: true,
 		}
 
 		updatedTemplate, err := s.storage.UpdateTemplate(s.Ctx, req)
@@ -153,10 +154,11 @@ func (s *TemplateStorageSuite) TestUpdateTemplate() {
 
 		futureTime := time.Now().Add(24 * time.Hour)
 		req := &domain.UpdateTemplateRequest{
-			Id:         initialTemplate.Id,
-			Metadata:   newMetadata,
-			Content:    newContent,
-			ArchivedAt: &futureTime,
+			Id:               initialTemplate.Id,
+			Metadata:         newMetadata,
+			Content:          newContent,
+			ArchivedAt:       &futureTime,
+			UpdateArchivedAt: true,
 		}
 
 		updatedTemplate, err := s.storage.UpdateTemplate(s.Ctx, req)

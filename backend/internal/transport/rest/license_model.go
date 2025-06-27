@@ -25,7 +25,7 @@ func NewLicense(domainLicense *sharedDomain.License) *License {
 	for _, module := range domainLicense.Modules {
 		modules = append(modules, &sharedrest.LicenseModule{
 			ModuleId: module.ModuleId,
-			Args:     module.Args,
+			Args:     module.Params,
 		})
 	}
 

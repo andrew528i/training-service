@@ -20,4 +20,6 @@ var (
 	ErrLdapConnection     = errors.New("ldap connection")
 	ErrLdapAuthentication = errors.New("ldap authentication")
 	ErrLdapSearch         = errors.New("ldap search")
+
+	ErrJournalEntryValidation = errors.New("journal entry validation")
 )

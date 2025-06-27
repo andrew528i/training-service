@@ -45,6 +45,17 @@ func (s *Factory) UserCredentials(userId uuid.UUID) *UserCredentials {
 	}
 }
 
+// UserSession returns session without tokens
+func (s *Factory) UserSession() *UserSession {
+	user := s.User()
+	return &UserSession{
+		User:            user,
+		UserCredentials: s.UserCredentials(user.Id),
+		Token:           "",
+		RefreshToken:    "",
+	}
+}
+
 func (s *Factory) SmtpSettings() *SmtpSettings {
 	return &SmtpSettings{
 		Hostname: gofakeit.DomainName(),
@@ -81,6 +92,37 @@ func (s *Factory) LdapUser() *LdapUser {
 		Username: gofakeit.Username(),
 		Email:    gofakeit.Email(),
 		LdapDn:   "uid=" + gofakeit.Username() + ",dc=" + gofakeit.DomainName(),
+	}
+}
+
+func (s *Factory) UserSignInJournalEntry(userSession *UserSession) *JournalEntry {
+	return &JournalEntry{
+		UserSession: userSession,
+		Action:      JournalActionUserSignIn,
+		Entity:      JournalEntityUser,
+		Metadata: map[string]any{
+			"ip":         "192.168.1.100",
+			"user_agent": "Mozilla/5.0",
+		},
+	}
+}
+
+func (s *Factory) UserChangePasswordJournalEntry(userSession *UserSession) *JournalEntry {
+	return &JournalEntry{
+		UserSession: userSession,
+		Action:      JournalActionUserChangePassword,
+		Entity:      JournalEntityUser,
+	}
+}
+
+func (s *Factory) UserCreateJournalEntry(userSession *UserSession) *JournalEntry {
+	return &JournalEntry{
+		UserSession: userSession,
+		Action:      JournalActionUserCreate,
+		Entity:      JournalEntityUser,
+		Metadata: map[string]any{
+			"username": gofakeit.Username(),
+		},
 	}
 }
 

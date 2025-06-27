@@ -54,6 +54,7 @@ func New(
 	userAppService sharedDomain.UserAppService,
 	settingsAppService sharedDomain.SettingsAppService,
 	licenseAppService sharedDomain.LicenseAppService,
+	journalAppService sharedDomain.JournalAppService,
 	templateAppService domain.TemplateAppService,
 	clientAppService domain.ClientAppService,
 	trainingAppService domain.TrainingAppService,
@@ -107,10 +108,11 @@ func New(
 		Post("", license.uploadLicense).
 		Get("", license.getLicenses)
 
+	journal := newJournalHandler(journalAppService)
 	admin.Group("journal").
 		Use(userMiddleware).
-		Get("", getJournalEntries).
-		Get("download", downloadJournalEntries)
+		Get("", journal.getJournalEntries).
+		Get("download", journal.downloadJournalEntries)
 
 	analytics := newAnalyticsHandler(analyticsAppService)
 	admin.Group("analytics").

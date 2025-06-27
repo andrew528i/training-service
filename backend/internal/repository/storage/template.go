@@ -188,7 +188,7 @@ func (s *templateStorage) UpdateTemplate(ctx context.Context, req *domain.Update
 		template.Content = req.Content
 	}
 
-	if req.ArchivedAt != nil || req.UpdateArchivedAt {
+	if req.UpdateArchivedAt {
 		template.ArchivedAt = req.ArchivedAt
 	}
 

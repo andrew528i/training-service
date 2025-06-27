@@ -12,6 +12,8 @@ import (
 
 	"github.com/brianvoe/gofakeit"
 	"github.com/google/uuid"
+
+	sharedDomain "aft/shared/pkg/domain"
 )
 
 //go:embed test/image.jpeg
@@ -161,5 +163,19 @@ func (s *Factory) AnalyticsMetric(userId uuid.UUID, templateId *uuid.UUID) *Anal
 		CompletionStatus: &completionStatus,
 		DeviceInfo:       &deviceInfo,
 		AppVersion:       &appVersion,
+	}
+}
+
+func (s *Factory) TemplateUploadJournalEntry(userSession *sharedDomain.UserSession) *sharedDomain.JournalEntry {
+	return &sharedDomain.JournalEntry{
+		Id:          uuid.New(),
+		UserSession: userSession,
+		Action:      JournalActionTemplateUpload,
+		Entity:      JournalEntityTemplate,
+		Description: "",
+		Metadata: map[string]any{
+			"size":  gofakeit.Number(10000, 20000),
+			"title": gofakeit.Sentence(5),
+		},
 	}
 }

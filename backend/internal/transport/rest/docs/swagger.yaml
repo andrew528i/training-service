@@ -87,23 +87,20 @@ definitions:
   JournalEntry:
     properties:
       action:
-        example: CREATE
+        example: user_sign_in
         type: string
       created_at:
         example: "2024-01-01T12:00:00Z"
         type: string
       description:
-        example: Client john_doe created new template 'Phishing Training'
+        example: User john_doe signed in successfully
         type: string
       entity:
-        example: USER
+        example: user
         type: string
       id:
         example: 123e4567-e89b-12d3-a456-426614174000
         type: string
-      metadata:
-        additionalProperties: {}
-        type: object
       user:
         $ref: '#/definitions/User'
     type: object
@@ -819,12 +816,12 @@ paths:
         name: size
         type: integer
       - description: Filter by action type
-        example: '"CREATE"'
+        example: '"user_sign_in"'
         in: query
         name: action
         type: string
       - description: Filter by entity type
-        example: '"USER"'
+        example: '"user"'
         in: query
         name: entity
         type: string
@@ -885,12 +882,12 @@ paths:
         name: to_date
         type: string
       - description: Filter by action type
-        example: '"CREATE"'
+        example: '"user_sign_in"'
         in: query
         name: action
         type: string
       - description: Filter by entity type
-        example: '"USER"'
+        example: '"user"'
         in: query
         name: entity
         type: string
