@@ -1,6 +1,10 @@
 package rest
 
-import "aft/shared/pkg/domain"
+import (
+	"github.com/google/uuid"
+
+	"aft/shared/pkg/domain"
+)
 
 // SmtpSettings represents SMTP server configuration
 // @Description SMTP settings for email delivery
@@ -146,5 +150,26 @@ func (s *SystemSettings) ToDomain() *domain.SystemSettings {
 		Ldap:             s.Ldap,
 		StaticBaseUrl:    s.StaticBaseUrl,
 		StaticVolumePath: s.StaticVolumePath,
+	}
+}
+
+// LicenseSettings represents general system configuration
+// @Description License configuration settings
+type LicenseSettings struct {
+	// Active license id
+	// @Description Active license id
+	// @Example 123e4567-e89b-12d3-a456-426614174000
+	LicenseId string `json:"license_id" example:"123e4567-e89b-12d3-a456-426614174000"`
+} // @name LicenseSettings
+
+func NewLicenseSettings(licenseSettings *domain.LicenseSettings) *LicenseSettings {
+	return &LicenseSettings{
+		LicenseId: licenseSettings.LicenseId.String(),
+	}
+}
+
+func (s *LicenseSettings) ToDomain() *domain.LicenseSettings {
+	return &domain.LicenseSettings{
+		LicenseId: uuid.MustParse(s.LicenseId),
 	}
 }

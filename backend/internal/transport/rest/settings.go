@@ -148,3 +148,47 @@ func (s *settingsHandler) updateSystemSettings(c fiber.Ctx) error {
 
 	return c.JSON(rest.NewSystemSettings(domainSettings))
 }
+
+// getLicenseSettings retrieves license configuration
+// @Summary Get license settings
+// @Description Retrieves the current license configuration
+// @Tags Admin - Settings Management
+// @Security BearerAuth
+// @Produce json
+// @Success 200 {object} LicenseSettings "License settings retrieved successfully"
+// @Failure 400 {object} ErrorResponse "Bad request"
+// @Router /api/v1/admin/settings/license [get]
+func (s *settingsHandler) getLicenseSettings(c fiber.Ctx) error {
+	licenseSettings, err := s.settingsAppService.LicenseSettings(c.Context())
+	if err != nil {
+		return fiber.NewError(fiber.StatusInternalServerError, err.Error())
+	}
+
+	return c.JSON(rest.NewLicenseSettings(licenseSettings))
+}
+
+// updateLicenseSettings updates license configuration
+// @Summary Update license settings
+// @Description Updates the license configuration
+// @Tags Admin - Settings Management
+// @Security BearerAuth
+// @Accept json
+// @Produce json
+// @Param request body LicenseSettings true "License settings to update"
+// @Success 200 {object} LicenseSettings "License settings updated successfully"
+// @Failure 400 {object} ErrorResponse "Bad request or validation error"
+// @Router /api/v1/admin/settings/license [put]
+func (s *settingsHandler) updateLicenseSettings(c fiber.Ctx) error {
+	var req rest.LicenseSettings
+	if err := c.Bind().JSON(&req); err != nil {
+		return fiber.NewError(fiber.StatusBadRequest, err.Error())
+	}
+
+	domainSettings := req.ToDomain()
+	err := s.settingsAppService.SetLicenseSettings(c.Context(), domainSettings)
+	if err != nil {
+		return fiber.NewError(fiber.StatusInternalServerError, err.Error())
+	}
+
+	return c.JSON(rest.NewLicenseSettings(domainSettings))
+}

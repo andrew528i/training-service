@@ -4,7 +4,17 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/google/uuid"
 	"golang.org/x/net/context"
+)
+
+type SettingsCategory = string
+
+const (
+	SettingCategorySmtp     SettingsCategory = "smtp"
+	SettingsCategoryLdap                     = "ldap"
+	SettingsCategorySystem                   = "system"
+	SettingsCategoryLicense                  = "license"
 )
 
 type SmtpSettings struct {
@@ -87,15 +97,21 @@ func (s *SystemSettings) Validate() error {
 	return nil
 }
 
+type LicenseSettings struct {
+	LicenseId uuid.UUID // LicenseId represents active license
+}
+
+func (s *LicenseSettings) Validate() error {
+	if s.LicenseId == uuid.Nil {
+		return fmt.Errorf("%w: license_id is required", ErrSettingsValidation)
+	}
+
+	return nil
+}
+
 type SettingsStorage interface {
-	SmtpSettings(ctx context.Context) (*SmtpSettings, error)
-	SetSmtpSettings(ctx context.Context, smtpSettings *SmtpSettings) error
-
-	LdapSettings(ctx context.Context) (*LdapSettings, error)
-	SetLdapSettings(ctx context.Context, sl *LdapSettings) error
-
-	SystemSettings(ctx context.Context) (*SystemSettings, error)
-	SetSystemSettings(ctx context.Context, ss *SystemSettings) error
+	SetSettings(ctx context.Context, category SettingsCategory, settings any) error
+	Settings(ctx context.Context, category SettingsCategory, settings any) error
 }
 
 type SettingsAppService interface {
@@ -107,4 +123,7 @@ type SettingsAppService interface {
 
 	SystemSettings(ctx context.Context) (*SystemSettings, error)
 	SetSystemSettings(ctx context.Context, systemSettings *SystemSettings) error
+
+	LicenseSettings(ctx context.Context) (*LicenseSettings, error)
+	SetLicenseSettings(ctx context.Context, licenseSettings *LicenseSettings) error
 }
