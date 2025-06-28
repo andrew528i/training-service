@@ -1,6 +1,8 @@
 .idea
-docker/postgres
-docker/clickhouse
+docker/postgres-backend
+docker/clickhouse-backend
+docker/postgres-license
+docker/clickhouse-license
 docker/ldap
 docker/ldap-config
 config.yaml

@@ -1,6 +1,7 @@
 package tests
 
 import (
+	"fmt"
 	"testing"
 
 	"github.com/brianvoe/gofakeit"
@@ -277,6 +278,163 @@ func (s *AdminUserSuite) TestCreateUser() {
 		s.Require().NotNil(userSession.Token)
 		s.Require().Equal(username, *userSession.User.Username)
 	})
+}
+
+func (s *AdminUserSuite) TestResetPassword_ConfirmPassword() {
+	// Create a test user first
+	username := gofakeit.Username()
+	email := gofakeit.Email()
+	password := gofakeit.Password(true, true, true, true, true, 16)
+
+	userApi, _ := s.UserApi()
+	createResult, resp, err := userApi.AdminUserManagementAPI.ApiV1AdminUserPost(s.Ctx).Request(api_client.CreateUserRequest{
+		Username: username,
+		Email:    email,
+		Password: password,
+	}).Execute()
+	s.Require().NoError(err)
+	s.Require().Equal(fiber.StatusCreated, resp.StatusCode)
+	s.Require().Equal(email, *createResult.Email)
+
+	var oneTimeToken string
+
+	s.Run("reset request valid email", func() {
+		api := s.NewApi() // No auth required for reset
+		resp, err := api.AdminUserAuthenticationAPI.ApiV1AdminUserPasswordResetPost(s.Ctx).Request(api_client.ResetUserPasswordRequest{
+			Email: email,
+		}).Execute()
+		s.Require().NoError(err)
+		s.Require().Equal(fiber.StatusNoContent, resp.StatusCode)
+
+		// Get the one-time token from the database for testing
+		credentialsReq := &domain.GetUserCredentialsRequest{Email: email}
+		userCredentials, err := s.App.UserCredentialsStorage.UserCredentials(s.Ctx, credentialsReq)
+		s.Require().NoError(err)
+		s.Require().Len(userCredentials, 1)
+		s.Require().NotEmpty(userCredentials[0].OneTimeToken)
+		oneTimeToken = userCredentials[0].OneTimeToken.String()
+		fmt.Println(oneTimeToken)
+	})
+
+	s.Run("reset request invalid email", func() {
+		api := s.NewApi()
+		resp, err := api.AdminUserAuthenticationAPI.ApiV1AdminUserPasswordResetPost(s.Ctx).Request(api_client.ResetUserPasswordRequest{
+			Email: "nonexistent@example.com",
+		}).Execute()
+		s.Require().Error(err)
+		s.Require().Equal(fiber.StatusInternalServerError, resp.StatusCode)
+	})
+
+	//s.Run("reset request empty email", func() {
+	//	api := s.NewApi()
+	//	resp, err := api.AdminUserAuthenticationAPI.ApiV1AdminUserPasswordResetPost(s.Ctx).Request(api_client.ResetUserPasswordRequest{
+	//		Email: "",
+	//	}).Execute()
+	//	s.Require().Error(err)
+	//	s.Require().Equal(fiber.StatusBadRequest, resp.StatusCode)
+	//})
+	//
+	//s.Run("reset request malformed email", func() {
+	//	api := s.NewApi()
+	//	resp, err := api.AdminUserAuthenticationAPI.ApiV1AdminUserPasswordResetPost(s.Ctx).Request(api_client.ResetUserPasswordRequest{
+	//		Email: "invalid-email-format",
+	//	}).Execute()
+	//	s.Require().Error(err)
+	//	// Should still accept malformed email at API level, but fail at service level
+	//	s.Require().Equal(fiber.StatusInternalServerError, resp.StatusCode)
+	//})
+	//
+	//newPassword := gofakeit.Password(true, true, true, true, true, 20)
+	//
+	//s.Run("confirm password valid token", func() {
+	//	api := s.NewApi() // No auth required for confirm
+	//	resp, err := api.AdminUserAuthenticationAPI.ApiV1AdminUserPasswordConfirmPost(s.Ctx).Request(api_client.ConfirmUserPasswordRequest{
+	//		OneTimeToken: oneTimeToken,
+	//		NewPassword:  newPassword,
+	//	}).Execute()
+	//	s.Require().NoError(err)
+	//	s.Require().Equal(fiber.StatusNoContent, resp.StatusCode)
+	//})
+	//
+	//s.Run("verify new password works", func() {
+	//	// Try to sign in with the new password
+	//	api := s.NewApi()
+	//	userSession, resp, err := api.AdminUserAuthenticationAPI.ApiV1AdminUserSignInPost(s.Ctx).Request(api_client.UserSignInRequest{
+	//		Login:    email,
+	//		Password: newPassword,
+	//	}).Execute()
+	//	s.Require().NoError(err)
+	//	s.Require().Equal(fiber.StatusOK, resp.StatusCode)
+	//	s.Require().NotNil(userSession.Token)
+	//	s.Require().Equal(email, *userSession.User.Email)
+	//})
+	//
+	//s.Run("verify old password doesn't work", func() {
+	//	// Try to sign in with the old password - should fail
+	//	api := s.NewApi()
+	//	_, resp, err := api.AdminUserAuthenticationAPI.ApiV1AdminUserSignInPost(s.Ctx).Request(api_client.UserSignInRequest{
+	//		Login:    email,
+	//		Password: password, // old password
+	//	}).Execute()
+	//	s.Require().Error(err)
+	//	s.Require().Equal(fiber.StatusUnauthorized, resp.StatusCode)
+	//})
+	//
+	//s.Run("confirm password invalid token", func() {
+	//	api := s.NewApi()
+	//	resp, err := api.AdminUserAuthenticationAPI.ApiV1AdminUserPasswordConfirmPost(s.Ctx).Request(api_client.ConfirmUserPasswordRequest{
+	//		OneTimeToken: "invalid-token-123",
+	//		NewPassword:  gofakeit.Password(true, true, true, true, true, 16),
+	//	}).Execute()
+	//	s.Require().Error(err)
+	//	s.Require().Equal(fiber.StatusInternalServerError, resp.StatusCode)
+	//})
+	//
+	//s.Run("confirm password empty token", func() {
+	//	api := s.NewApi()
+	//	resp, err := api.AdminUserAuthenticationAPI.ApiV1AdminUserPasswordConfirmPost(s.Ctx).Request(api_client.ConfirmUserPasswordRequest{
+	//		OneTimeToken: "",
+	//		NewPassword:  gofakeit.Password(true, true, true, true, true, 16),
+	//	}).Execute()
+	//	s.Require().Error(err)
+	//	s.Require().Equal(fiber.StatusBadRequest, resp.StatusCode)
+	//})
+	//
+	//s.Run("confirm password empty password", func() {
+	//	// First reset password again to get a fresh token
+	//	api := s.NewApi()
+	//	resp, err := api.AdminUserAuthenticationAPI.ApiV1AdminUserPasswordResetPost(s.Ctx).Request(api_client.ResetUserPasswordRequest{
+	//		Email: email,
+	//	}).Execute()
+	//	s.Require().NoError(err)
+	//	s.Require().Equal(fiber.StatusNoContent, resp.StatusCode)
+	//
+	//	// Get the fresh token
+	//	credentialsReq := &domain.GetUserCredentialsRequest{Email: email}
+	//	userCredentials, err := s.App.UserCredentialsStorage.UserCredentials(s.Ctx, credentialsReq)
+	//	s.Require().NoError(err)
+	//	s.Require().Len(userCredentials, 1)
+	//	freshToken := userCredentials[0].OneTimeToken.String()
+	//
+	//	// Try to confirm with empty password
+	//	resp, err = api.AdminUserAuthenticationAPI.ApiV1AdminUserPasswordConfirmPost(s.Ctx).Request(api_client.ConfirmUserPasswordRequest{
+	//		OneTimeToken: freshToken,
+	//		NewPassword:  "",
+	//	}).Execute()
+	//	s.Require().Error(err)
+	//	s.Require().Equal(fiber.StatusBadRequest, resp.StatusCode)
+	//})
+	//
+	//s.Run("confirm password reused token", func() {
+	//	// Try to use the already used token again - should fail
+	//	api := s.NewApi()
+	//	resp, err := api.AdminUserAuthenticationAPI.ApiV1AdminUserPasswordConfirmPost(s.Ctx).Request(api_client.ConfirmUserPasswordRequest{
+	//		OneTimeToken: oneTimeToken, // already used token
+	//		NewPassword:  gofakeit.Password(true, true, true, true, true, 16),
+	//	}).Execute()
+	//	s.Require().Error(err)
+	//	s.Require().Equal(fiber.StatusInternalServerError, resp.StatusCode)
+	//})
 }
 
 func TestAdminUserSuite(t *testing.T) {

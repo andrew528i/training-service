@@ -37,6 +37,7 @@ docs/LdapSettings.md
 docs/LdapUser.md
 docs/License.md
 docs/LicenseModule.md
+docs/LicenseSettings.md
 docs/LicensesResponse.md
 docs/Metric.md
 docs/MetricsResponse.md
@@ -76,6 +77,7 @@ model_ldap_settings.go
 model_ldap_user.go
 model_license.go
 model_license_module.go
+model_license_settings.go
 model_licenses_response.go
 model_metric.go
 model_metrics_response.go

@@ -22,8 +22,8 @@ type smtpAdapter struct {
 }
 
 func (s *smtpAdapter) SendMessage(ctx context.Context, to string, subject string, message string) error {
-	smtpSettings, err := s.settingsStorage.SmtpSettings(ctx)
-	if err != nil {
+	var smtpSettings sharedDomain.SmtpSettings
+	if err := s.settingsStorage.Settings(ctx, sharedDomain.SettingCategorySmtp, &smtpSettings); err != nil {
 		return fmt.Errorf("%w: %w", sharedDomain.ErrSmtpSendMessage, err)
 	}
 

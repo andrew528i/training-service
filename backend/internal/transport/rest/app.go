@@ -46,7 +46,7 @@ import (
 	_ "aft/backend/internal/transport/rest/docs"
 	"aft/shared"
 	sharedDomain "aft/shared/pkg/domain"
-	"aft/shared/pkg/transport/rest"
+	sharedRest "aft/shared/pkg/transport/rest"
 )
 
 func New(
@@ -61,29 +61,29 @@ func New(
 	analyticsAppService domain.AnalyticsAppService,
 ) *fiber.App {
 	app := fiber.New()
-	app.Use(rest.LoggerMiddleware(shared.Logger))
-	app.Use(rest.ErrorMiddleware)
+	app.Use(sharedRest.LoggerMiddleware(shared.Logger))
+	app.Use(sharedRest.ErrorMiddleware)
 	app.Get("/docs/*", swagger.HandlerDefault)
 
 	v1 := app.Group("/api/v1")
 
 	// admin routes
 	admin := v1.Group("/admin")
-	userMiddleware := rest.AuthorizeMiddleware(userService)
+	userMiddleware := sharedRest.AuthorizeMiddleware(userService)
 
 	user := newUserHandler(userAppService)
 	admin.Group("/user").
 		Post("sign-in", user.signInUser).
 		Post("refresh", user.refreshUserToken).
+		Post("password/reset", user.resetUserPassword).
+		Get("password/confirm", user.confirmUserPassword).
 		Use(userMiddleware).
 		Get("verify", user.verifyUserToken).
 		Post("ldap", user.searchLdapUsers).
 		Get("", user.getUsers).
 		Get(":user_id", user.getUser).
 		Put(":user_id", user.updateUser).
-		Post("", user.createUser).
-		Post("password/reset", user.resetUserPassword).
-		Get("password/confirm", user.confirmUserPassword)
+		Post("", user.createUser)
 
 	template := newTemplateHandler(templateAppService)
 	admin.Group("template").
@@ -100,7 +100,9 @@ func New(
 		Get("ldap", settings.getLdapSettings).
 		Put("ldap", settings.updateLdapSettings).
 		Get("system", settings.getSystemSettings).
-		Put("system", settings.updateSystemSettings)
+		Put("system", settings.updateSystemSettings).
+		Get("license", settings.getLicenseSettings).
+		Put("license", settings.updateLicenseSettings)
 
 	license := newLicenseHandler(licenseAppService)
 	admin.Group("license").

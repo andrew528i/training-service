@@ -340,6 +340,55 @@ paths:
       tags:
       - Admin - Settings Management
       x-codegen-request-body-name: request
+  /api/v1/admin/settings/license:
+    get:
+      description: Retrieves the current license configuration
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LicenseSettings'
+          description: License settings retrieved successfully
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Bad request
+      security:
+      - BearerAuth: []
+      summary: Get license settings
+      tags:
+      - Admin - Settings Management
+    put:
+      description: Updates the license configuration
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LicenseSettings'
+        description: License settings to update
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LicenseSettings'
+          description: License settings updated successfully
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Bad request or validation error
+      security:
+      - BearerAuth: []
+      summary: Update license settings
+      tags:
+      - Admin - Settings Management
+      x-codegen-request-body-name: request
   /api/v1/admin/settings/smtp:
     get:
       description: Retrieves the current SMTP server configuration
@@ -1408,6 +1457,19 @@ components:
         version:
           example: 2
           type: integer
+      type: object
+    LicenseSettings:
+      description: License configuration settings
+      example:
+        license_id: 123e4567-e89b-12d3-a456-426614174000
+      properties:
+        license_id:
+          description: |-
+            Active license id
+            @Description Active license id
+            @Example 123e4567-e89b-12d3-a456-426614174000
+          example: 123e4567-e89b-12d3-a456-426614174000
+          type: string
       type: object
     LicensesResponse:
       example:

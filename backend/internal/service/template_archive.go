@@ -78,12 +78,12 @@ func (s *templateArchiveService) handleMeta(ctx context.Context, reader *zip.Rea
 }
 
 func (s *templateArchiveService) handleFiles(ctx context.Context, template *domain.Template, reader *zip.Reader) error {
-	systemSettings, err := s.settingsStorage.SystemSettings(ctx)
-	if err != nil {
+	var systemSettings sharedDomain.SystemSettings
+	if err := s.settingsStorage.Settings(ctx, sharedDomain.SettingsCategorySystem, &systemSettings); err != nil {
 		return err
 	}
 
-	if err = systemSettings.Validate(); err != nil {
+	if err := systemSettings.Validate(); err != nil {
 		return err
 	}
 

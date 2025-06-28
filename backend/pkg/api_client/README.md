@@ -89,6 +89,8 @@ Class | Method | HTTP request | Description
 *AdminLicenseManagementAPI* | [**ApiV1AdminLicensePost**](docs/AdminLicenseManagementAPI.md#apiv1adminlicensepost) | **Post** /api/v1/admin/license | Upload license file
 *AdminSettingsManagementAPI* | [**ApiV1AdminSettingsLdapGet**](docs/AdminSettingsManagementAPI.md#apiv1adminsettingsldapget) | **Get** /api/v1/admin/settings/ldap | Get LDAP settings
 *AdminSettingsManagementAPI* | [**ApiV1AdminSettingsLdapPut**](docs/AdminSettingsManagementAPI.md#apiv1adminsettingsldapput) | **Put** /api/v1/admin/settings/ldap | Update LDAP settings
+*AdminSettingsManagementAPI* | [**ApiV1AdminSettingsLicenseGet**](docs/AdminSettingsManagementAPI.md#apiv1adminsettingslicenseget) | **Get** /api/v1/admin/settings/license | Get license settings
+*AdminSettingsManagementAPI* | [**ApiV1AdminSettingsLicensePut**](docs/AdminSettingsManagementAPI.md#apiv1adminsettingslicenseput) | **Put** /api/v1/admin/settings/license | Update license settings
 *AdminSettingsManagementAPI* | [**ApiV1AdminSettingsSmtpGet**](docs/AdminSettingsManagementAPI.md#apiv1adminsettingssmtpget) | **Get** /api/v1/admin/settings/smtp | Get SMTP settings
 *AdminSettingsManagementAPI* | [**ApiV1AdminSettingsSmtpPut**](docs/AdminSettingsManagementAPI.md#apiv1adminsettingssmtpput) | **Put** /api/v1/admin/settings/smtp | Update SMTP settings
 *AdminSettingsManagementAPI* | [**ApiV1AdminSettingsSystemGet**](docs/AdminSettingsManagementAPI.md#apiv1adminsettingssystemget) | **Get** /api/v1/admin/settings/system | Get system settings
@@ -128,6 +130,7 @@ Class | Method | HTTP request | Description
  - [LdapUser](docs/LdapUser.md)
  - [License](docs/License.md)
  - [LicenseModule](docs/LicenseModule.md)
+ - [LicenseSettings](docs/LicenseSettings.md)
  - [LicensesResponse](docs/LicensesResponse.md)
  - [Metric](docs/Metric.md)
  - [MetricsResponse](docs/MetricsResponse.md)

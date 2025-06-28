@@ -116,7 +116,7 @@ func (s *Application) Initialize() error {
 	s.UserStorage = sharedStorage.NewUserStorage(s.PostgresConnection)
 	s.UserCredentialsStorage = sharedStorage.NewUserCredentialsStorage(s.PostgresConnection)
 	s.LicenseStorage = sharedStorage.NewLicenseStorage(s.PostgresConnection)
-	s.SettingsStorage = sharedStorage.NewSettingsStorage(s.PostgresConnection, s.Config.Service.StaticBaseUrl, s.Config.Service.StaticFilePath)
+	s.SettingsStorage = sharedStorage.NewSettingsStorage(s.PostgresConnection)
 	s.JournalStorage = sharedStorage.NewJournalStorage(s.ClickhouseConnection)
 	s.TemplateStorage = storage.NewTemplateStorage(s.PostgresConnection)
 	s.TrainingStorage = storage.NewTrainingStorage(s.PostgresConnection)
@@ -161,7 +161,7 @@ func (s *Application) Initialize() error {
 		s.JournalStorage,
 	)
 
-	s.SettingsAppService = sharedApplication.NewSettingsAppService(s.SettingsStorage, s.JournalStorage)
+	s.SettingsAppService = sharedApplication.NewSettingsAppService(s.SettingsStorage, s.JournalStorage, s.Config.Service.StaticBaseUrl, s.Config.Service.StaticFilePath)
 
 	// TODO: Replace with proper key generation/loading from config
 	publicKey, privateKey, err := ed25519.GenerateKey(nil)

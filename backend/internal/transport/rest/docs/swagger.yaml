@@ -227,6 +227,17 @@ definitions:
         example: 2
         type: integer
     type: object
+  LicenseSettings:
+    description: License configuration settings
+    properties:
+      license_id:
+        description: |-
+          Active license id
+          @Description Active license id
+          @Example 123e4567-e89b-12d3-a456-426614174000
+        example: 123e4567-e89b-12d3-a456-426614174000
+        type: string
+    type: object
   LicensesResponse:
     properties:
       active:
@@ -1012,6 +1023,52 @@ paths:
       security:
       - BearerAuth: []
       summary: Update LDAP settings
+      tags:
+      - Admin - Settings Management
+  /api/v1/admin/settings/license:
+    get:
+      description: Retrieves the current license configuration
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: License settings retrieved successfully
+          schema:
+            $ref: '#/definitions/LicenseSettings'
+        "400":
+          description: Bad request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get license settings
+      tags:
+      - Admin - Settings Management
+    put:
+      consumes:
+      - application/json
+      description: Updates the license configuration
+      parameters:
+      - description: License settings to update
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/LicenseSettings'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: License settings updated successfully
+          schema:
+            $ref: '#/definitions/LicenseSettings'
+        "400":
+          description: Bad request or validation error
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Update license settings
       tags:
       - Admin - Settings Management
   /api/v1/admin/settings/smtp:

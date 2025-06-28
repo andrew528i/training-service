@@ -1,5 +1,5 @@
 services:
-  postgres:
+  postgres-backend:
     image: postgres:16-alpine
     restart: always
     env_file:
@@ -7,9 +7,9 @@ services:
     ports:
       - "55432:5432"
     volumes:
-      - ./docker/postgres:/var/lib/postgresql/docker
+      - ./docker/postgres-backend:/var/lib/postgresql/docker
 
-  clickhouse:
+  clickhouse-backend:
     image: clickhouse/clickhouse-server:25.5-alpine
     restart: always
     env_file:
@@ -18,7 +18,28 @@ services:
       - "58123:8123"
       - "59000:9000"
     volumes:
-      - ./docker/clickhouse:/var/lib/clickhouse
+      - ./docker/clickhouse-backend:/var/lib/clickhouse
+
+  postgres-license:
+    image: postgres:16-alpine
+    restart: always
+    env_file:
+      - ./docker/postgres.env
+    ports:
+      - "45432:5432"
+    volumes:
+      - ./docker/postgres-license:/var/lib/postgresql/docker
+
+  clickhouse-license:
+    image: clickhouse/clickhouse-server:25.5-alpine
+    restart: always
+    env_file:
+      - ./docker/clickhouse.env
+    ports:
+      - "48123:8123"
+      - "49000:9000"
+    volumes:
+      - ./docker/clickhouse-license:/var/lib/clickhouse
 
   ldap:
     image: osixia/openldap:1.5.0

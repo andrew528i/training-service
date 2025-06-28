@@ -25,32 +25,32 @@ type ldapAdapterWithSettings struct {
 }
 
 func (s *ldapAdapterWithSettings) SearchUsers(ctx context.Context, req *domain.LdapSearchRequest) ([]*domain.LdapUser, error) {
-	settings, err := s.settingsStorage.LdapSettings(ctx)
-	if err != nil {
+	var ldapSettings domain.LdapSettings
+	if err := s.settingsStorage.Settings(ctx, domain.SettingsCategoryLdap, &ldapSettings); err != nil {
 		return nil, fmt.Errorf("failed to get ldap settings: %w", err)
 	}
 
-	adapter := NewLdapAdapter(settings)
+	adapter := NewLdapAdapter(&ldapSettings)
 	return adapter.SearchUsers(ctx, req)
 }
 
 func (s *ldapAdapterWithSettings) AuthenticateUser(ctx context.Context, req *domain.LdapAuthenticateRequest) error {
-	settings, err := s.settingsStorage.LdapSettings(ctx)
-	if err != nil {
+	var ldapSettings domain.LdapSettings
+	if err := s.settingsStorage.Settings(ctx, domain.SettingsCategoryLdap, &ldapSettings); err != nil {
 		return fmt.Errorf("failed to get ldap settings: %w", err)
 	}
 
-	adapter := NewLdapAdapter(settings)
+	adapter := NewLdapAdapter(&ldapSettings)
 	return adapter.AuthenticateUser(ctx, req)
 }
 
 func (s *ldapAdapterWithSettings) TestConnection(ctx context.Context) error {
-	settings, err := s.settingsStorage.LdapSettings(ctx)
-	if err != nil {
+	var ldapSettings domain.LdapSettings
+	if err := s.settingsStorage.Settings(ctx, domain.SettingsCategoryLdap, &ldapSettings); err != nil {
 		return fmt.Errorf("failed to get ldap settings: %w", err)
 	}
 
-	adapter := NewLdapAdapter(settings)
+	adapter := NewLdapAdapter(&ldapSettings)
 	return adapter.TestConnection(ctx)
 }
 

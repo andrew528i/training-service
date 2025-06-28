@@ -1,0 +1,1357 @@
+{
+    "swagger": "2.0",
+    "info": {
+        "contact": {}
+    },
+    "paths": {
+        "/api/v1/admin/journal": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Retrieve a paginated list of audit log entries with optional filtering by action type, entity type, user, and date range. This endpoint provides comprehensive audit trail functionality for system administrators.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Admin - Journal Management"
+                ],
+                "summary": "Get journal entries",
+                "parameters": [
+                    {
+                        "minimum": 1,
+                        "type": "integer",
+                        "default": 1,
+                        "description": "Page number for pagination",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "maximum": 100,
+                        "minimum": 1,
+                        "type": "integer",
+                        "default": 10,
+                        "description": "Number of entries per page",
+                        "name": "size",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "example": "\"user_sign_in\"",
+                        "description": "Filter by action type",
+                        "name": "action",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "example": "\"user\"",
+                        "description": "Filter by entity type",
+                        "name": "entity",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "format": "uuid",
+                        "description": "Filter by user ID",
+                        "name": "user_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "example": "\"2024-01-01T00:00:00Z\"",
+                        "description": "Filter entries from this date (ISO 8601)",
+                        "name": "from_date",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "example": "\"2024-12-31T23:59:59Z\"",
+                        "description": "Filter entries to this date (ISO 8601)",
+                        "name": "to_date",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Journal entries retrieved successfully with pagination and filtering applied",
+                        "schema": {
+                            "$ref": "#/definitions/JournalEntriesResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request - invalid pagination parameters, date format, or filter values",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/journal/download": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Export audit log entries as a CSV or JSON file with optional date range filtering. This endpoint is useful for compliance reporting and external audit requirements.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/octet-stream"
+                ],
+                "tags": [
+                    "Admin - Journal Management"
+                ],
+                "summary": "Download journal entries",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "default": "\"csv\"",
+                        "description": "Export format (csv or json)",
+                        "name": "format",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "example": "\"2024-01-01T00:00:00Z\"",
+                        "description": "Export entries from this date (ISO 8601)",
+                        "name": "from_date",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "example": "\"2024-12-31T23:59:59Z\"",
+                        "description": "Export entries to this date (ISO 8601)",
+                        "name": "to_date",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "example": "\"user_sign_in\"",
+                        "description": "Filter by action type",
+                        "name": "action",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "example": "\"user\"",
+                        "description": "Filter by entity type",
+                        "name": "entity",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Journal entries file download (CSV format)",
+                        "schema": {
+                            "type": "file"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request - invalid date format, unsupported export format, or filter values",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/license": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Retrieve a list of all licenses in the system with their details, including status, expiration dates, and available modules. Supports filtering by license IDs.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Admin - License Management"
+                ],
+                "summary": "Get licenses list",
+                "parameters": [
+                    {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "collectionFormat": "csv",
+                        "description": "License IDs to filter by (comma-separated UUIDs)",
+                        "name": "ids",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "List of licenses retrieved successfully",
+                        "schema": {
+                            "$ref": "#/definitions/LicensesResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request - invalid parameters or UUID format",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Creates a new license",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Admin - License Management"
+                ],
+                "summary": "Create a new license",
+                "parameters": [
+                    {
+                        "description": "License body",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/License"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "List of licenses retrieved successfully",
+                        "schema": {
+                            "$ref": "#/definitions/LicensesResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request - invalid parameters",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/license/download/{license_id}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Retrieve a list of all licenses in the system with their details, including status, expiration dates, and available modules. Supports filtering by license IDs.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Admin - License Management"
+                ],
+                "summary": "Get licenses list",
+                "parameters": [
+                    {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "collectionFormat": "csv",
+                        "description": "License IDs to filter by (comma-separated UUIDs)",
+                        "name": "ids",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "List of licenses retrieved successfully",
+                        "schema": {
+                            "$ref": "#/definitions/LicensesResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request - invalid parameters or UUID format",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/settings/ldap": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Retrieves the current LDAP server configuration",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Admin - Settings Management"
+                ],
+                "summary": "Get LDAP settings",
+                "responses": {
+                    "200": {
+                        "description": "LDAP settings retrieved successfully",
+                        "schema": {
+                            "$ref": "#/definitions/LdapSettings"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Updates the LDAP server configuration",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Admin - Settings Management"
+                ],
+                "summary": "Update LDAP settings",
+                "parameters": [
+                    {
+                        "description": "LDAP settings to update",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/LdapSettings"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "LDAP settings updated successfully",
+                        "schema": {
+                            "$ref": "#/definitions/LdapSettings"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request or validation error",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/settings/smtp": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Retrieves the current SMTP server configuration",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Admin - Settings Management"
+                ],
+                "summary": "Get SMTP settings",
+                "responses": {
+                    "200": {
+                        "description": "SMTP settings retrieved successfully",
+                        "schema": {
+                            "$ref": "#/definitions/SmtpSettings"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Updates the SMTP server configuration",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Admin - Settings Management"
+                ],
+                "summary": "Update SMTP settings",
+                "parameters": [
+                    {
+                        "description": "SMTP settings to update",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/SmtpSettings"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "SMTP settings updated successfully",
+                        "schema": {
+                            "$ref": "#/definitions/SmtpSettings"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request or validation error",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/settings/system": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Retrieves the current system-wide configuration",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Admin - Settings Management"
+                ],
+                "summary": "Get system settings",
+                "responses": {
+                    "200": {
+                        "description": "System settings retrieved successfully",
+                        "schema": {
+                            "$ref": "#/definitions/SystemSettings"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Updates the system-wide configuration",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Admin - Settings Management"
+                ],
+                "summary": "Update system settings",
+                "parameters": [
+                    {
+                        "description": "System settings to update",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/SystemSettings"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "System settings updated successfully",
+                        "schema": {
+                            "$ref": "#/definitions/SystemSettings"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request or validation error",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/user": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Retrieve a paginated list of all users in the system. Supports pagination through query parameters.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Admin - User Management"
+                ],
+                "summary": "Get users list",
+                "parameters": [
+                    {
+                        "minimum": 1,
+                        "type": "integer",
+                        "default": 1,
+                        "description": "Page number for pagination",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "maximum": 100,
+                        "minimum": 1,
+                        "type": "integer",
+                        "default": 10,
+                        "description": "Number of items per page",
+                        "name": "size",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Users retrieved successfully with pagination information",
+                        "schema": {
+                            "$ref": "#/definitions/UsersResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request - invalid pagination parameters (page/size out of range)",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Create a new user with username, email, password, and optional LDAP DN. Username and email must be unique.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Admin - User Management"
+                ],
+                "summary": "Create new user",
+                "parameters": [
+                    {
+                        "description": "New user information (username, email, password required)",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/CreateUserRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Client created successfully - returns created user information",
+                        "schema": {
+                            "$ref": "#/definitions/User"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request - invalid input data or missing required fields",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/user/password/confirm": {
+            "post": {
+                "description": "Complete the password reset process using the one-time token received via email and set a new password. This endpoint does not require authentication.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Admin - User Authentication"
+                ],
+                "summary": "Confirm password reset",
+                "parameters": [
+                    {
+                        "description": "One-time token and new password",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/ConfirmUserPasswordRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Password reset completed successfully"
+                    },
+                    "400": {
+                        "description": "Bad request - invalid token, expired token, or invalid password format",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/user/password/reset": {
+            "post": {
+                "description": "Initiate a password reset process by sending a one-time token to the user's email address. This endpoint does not require authentication and can be used when a user has forgotten their password.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Admin - User Authentication"
+                ],
+                "summary": "Request password reset",
+                "parameters": [
+                    {
+                        "description": "Email address for password reset",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/ResetUserPasswordRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Password reset email sent successfully"
+                    },
+                    "400": {
+                        "description": "Bad request - invalid email format or missing email field",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal error",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/user/refresh": {
+            "post": {
+                "description": "Generate new access and refresh tokens using a valid refresh token. Use this when the access token has expired.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Admin - User Authentication"
+                ],
+                "summary": "Refresh JWT token",
+                "parameters": [
+                    {
+                        "description": "Valid refresh token to generate new tokens",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/UserRefreshTokenRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "New tokens generated successfully",
+                        "schema": {
+                            "$ref": "#/definitions/UserSession"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request - invalid input format or missing refresh token",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/user/sign-in": {
+            "post": {
+                "description": "Authenticate a user with username/email and password. This endpoint does not require authentication and is the entry point for obtaining JWT tokens.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Admin - User Authentication"
+                ],
+                "summary": "User sign-in",
+                "parameters": [
+                    {
+                        "description": "Client credentials for authentication",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/UserSignInRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Authentication successful, returns user info and tokens",
+                        "schema": {
+                            "$ref": "#/definitions/UserSession"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request - invalid input format or missing required fields",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/user/verify": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Verify if the provided JWT token in Authorization header is valid and not expired. Returns user information if token is valid.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Admin - User Authentication"
+                ],
+                "summary": "Verify JWT token",
+                "responses": {
+                    "200": {
+                        "description": "Token is valid - returns authenticated user information",
+                        "schema": {
+                            "$ref": "#/definitions/User"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/user/{user_id}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Retrieve detailed information about a specific user using their unique identifier.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Admin - User Management"
+                ],
+                "summary": "Get user by ID",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "format": "uuid",
+                        "description": "Client unique identifier",
+                        "name": "user_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Client information retrieved successfully",
+                        "schema": {
+                            "$ref": "#/definitions/User"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request - invalid user ID format (must be valid UUID)",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not found - user with specified ID does not exist",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Update user information including username, email, LDAP DN, password, and active status. All fields are optional - only provided fields will be updated.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Admin - User Management"
+                ],
+                "summary": "Update user",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "format": "uuid",
+                        "description": "Client unique identifier",
+                        "name": "user_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Client fields to update (all fields optional)",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/UpdateUserRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Client updated successfully - returns updated user information",
+                        "schema": {
+                            "$ref": "#/definitions/User"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request - invalid user ID format or invalid field values",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not found - user with specified ID does not exist",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict - username or email already exists for another user",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "definitions": {
+        "ConfirmUserPasswordRequest": {
+            "type": "object",
+            "required": [
+                "new_password",
+                "one_time_token"
+            ],
+            "properties": {
+                "new_password": {
+                    "type": "string",
+                    "example": "newSecurePassword123"
+                },
+                "one_time_token": {
+                    "type": "string",
+                    "example": "abc123def456ghi789"
+                }
+            }
+        },
+        "CreateUserRequest": {
+            "type": "object",
+            "required": [
+                "email",
+                "password",
+                "username"
+            ],
+            "properties": {
+                "email": {
+                    "type": "string",
+                    "example": "jane.doe@example.com"
+                },
+                "ldap_dn": {
+                    "type": "string",
+                    "example": "cn=jane.doe,ou=users,dc=example,dc=com"
+                },
+                "password": {
+                    "type": "string",
+                    "example": "password123"
+                },
+                "username": {
+                    "type": "string",
+                    "example": "jane_doe"
+                }
+            }
+        },
+        "ErrorResponse": {
+            "description": "Standard error response format",
+            "type": "object",
+            "properties": {
+                "error": {
+                    "type": "string",
+                    "example": "Invalid input data"
+                }
+            }
+        },
+        "JournalEntriesResponse": {
+            "type": "object",
+            "properties": {
+                "entries": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/JournalEntry"
+                    }
+                },
+                "pagination": {
+                    "$ref": "#/definitions/Pagination"
+                }
+            }
+        },
+        "JournalEntry": {
+            "type": "object",
+            "properties": {
+                "action": {
+                    "type": "string",
+                    "example": "user_sign_in"
+                },
+                "created_at": {
+                    "type": "string",
+                    "example": "2024-01-01T12:00:00Z"
+                },
+                "description": {
+                    "type": "string",
+                    "example": "User john_doe signed in successfully"
+                },
+                "entity": {
+                    "type": "string",
+                    "example": "user"
+                },
+                "id": {
+                    "type": "string",
+                    "example": "123e4567-e89b-12d3-a456-426614174000"
+                },
+                "user": {
+                    "$ref": "#/definitions/User"
+                }
+            }
+        },
+        "LdapSettings": {
+            "description": "LDAP settings for user authentication",
+            "type": "object",
+            "required": [
+                "domain",
+                "hostname",
+                "password",
+                "port",
+                "ssl",
+                "username"
+            ],
+            "properties": {
+                "domain": {
+                    "description": "LDAP domain\n@Description LDAP domain for authentication\n@Example example.com",
+                    "type": "string",
+                    "example": "example.com"
+                },
+                "hostname": {
+                    "description": "LDAP server hostname\n@Description LDAP server hostname or IP address\n@Example ldap.example.com",
+                    "type": "string",
+                    "example": "ldap.example.com"
+                },
+                "password": {
+                    "description": "LDAP password\n@Description Password for LDAP binding\n@Example qwerty123",
+                    "type": "string",
+                    "example": "qwerty123"
+                },
+                "port": {
+                    "description": "LDAP server port\n@Description LDAP server port number\n@Example 389",
+                    "type": "integer",
+                    "example": 389
+                },
+                "ssl": {
+                    "description": "SSL configuration\n@Description SSL/TLS configuration (none, ssl, tls)\n@Example tls",
+                    "type": "string",
+                    "example": "tls"
+                },
+                "username": {
+                    "description": "LDAP username\n@Description Username for LDAP binding\n@Example admin@example.com",
+                    "type": "string",
+                    "example": "admin@example.com"
+                }
+            }
+        },
+        "License": {
+            "type": "object",
+            "properties": {
+                "capacity": {
+                    "type": "integer",
+                    "example": 1000
+                },
+                "comment": {
+                    "type": "string",
+                    "example": "Enterprise license for company XYZ"
+                },
+                "contract": {
+                    "type": "string",
+                    "example": "CONTRACT-2024-001"
+                },
+                "created_at": {
+                    "type": "string",
+                    "example": "2024-01-01T00:00:00Z"
+                },
+                "expires_at": {
+                    "type": "string",
+                    "example": "2025-01-01T00:00:00Z"
+                },
+                "grace_period": {
+                    "type": "string",
+                    "example": "720h"
+                },
+                "id": {
+                    "type": "string",
+                    "example": "123e4567-e89b-12d3-a456-426614174000"
+                },
+                "modules": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/LicenseModule"
+                    }
+                },
+                "signature": {
+                    "type": "string"
+                },
+                "starts_at": {
+                    "type": "string",
+                    "example": "2024-01-01T00:00:00Z"
+                },
+                "type": {
+                    "type": "string",
+                    "example": "enterprise"
+                }
+            }
+        },
+        "LicenseModule": {
+            "type": "object",
+            "properties": {
+                "args": {
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    }
+                },
+                "code": {
+                    "type": "string",
+                    "example": "PHISHING_AWARENESS"
+                },
+                "description": {
+                    "type": "string",
+                    "example": "Interactive phishing awareness training module"
+                },
+                "module_id": {
+                    "type": "string",
+                    "example": "456e7890-e89b-12d3-a456-426614174000"
+                },
+                "name": {
+                    "type": "string",
+                    "example": "Phishing Awareness Training"
+                },
+                "version": {
+                    "type": "integer",
+                    "example": 2
+                }
+            }
+        },
+        "LicensesResponse": {
+            "type": "object",
+            "properties": {
+                "licenses": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/License"
+                    }
+                }
+            }
+        },
+        "Pagination": {
+            "description": "Pagination details for paginated responses",
+            "type": "object",
+            "properties": {
+                "page": {
+                    "type": "integer",
+                    "example": 1
+                },
+                "size": {
+                    "type": "integer",
+                    "example": 10
+                }
+            }
+        },
+        "ResetUserPasswordRequest": {
+            "type": "object",
+            "required": [
+                "email"
+            ],
+            "properties": {
+                "email": {
+                    "type": "string",
+                    "example": "john.doe@example.com"
+                }
+            }
+        },
+        "SmtpSettings": {
+            "description": "SMTP settings for email delivery",
+            "type": "object",
+            "required": [
+                "from",
+                "hostname",
+                "password",
+                "port",
+                "username"
+            ],
+            "properties": {
+                "from": {
+                    "description": "From email address\n@Description Default sender email address\n@Example noreply@example.com",
+                    "type": "string",
+                    "example": "noreply@example.com"
+                },
+                "hostname": {
+                    "description": "SMTP server hostname\n@Description SMTP server hostname or IP address\n@Example smtp.example.com",
+                    "type": "string",
+                    "example": "smtp.example.com"
+                },
+                "password": {
+                    "description": "SMTP password\n@Description Password for SMTP authentication\n@Example password123",
+                    "type": "string",
+                    "example": "password123"
+                },
+                "port": {
+                    "description": "SMTP server port\n@Description SMTP server port number\n@Example 587",
+                    "type": "integer",
+                    "example": 587
+                },
+                "ssl": {
+                    "description": "SSL/TLS enabled\n@Description Whether to use SSL/TLS encryption\n@Example true",
+                    "type": "boolean",
+                    "example": true
+                },
+                "username": {
+                    "description": "SMTP username\n@Description Username for SMTP authentication\n@Example user@example.com",
+                    "type": "string",
+                    "example": "user@example.com"
+                }
+            }
+        },
+        "SystemSettings": {
+            "description": "System-wide configuration settings",
+            "type": "object",
+            "required": [
+                "static_base_url",
+                "static_volume_path"
+            ],
+            "properties": {
+                "ldap": {
+                    "description": "LDAP enabled\n@Description Whether LDAP authentication is enabled\n@Example true",
+                    "type": "boolean",
+                    "example": true
+                },
+                "static_base_url": {
+                    "description": "Static base URL\n@Description Base URL for static content delivery\n@Example https://static.example.com",
+                    "type": "string",
+                    "example": "https://static.example.com"
+                },
+                "static_volume_path": {
+                    "description": "Static volume path\n@Description File system path for static content storage\n@Example /var/www/static",
+                    "type": "string",
+                    "example": "/var/www/static"
+                }
+            }
+        },
+        "UpdateUserRequest": {
+            "type": "object",
+            "properties": {
+                "active": {
+                    "type": "boolean",
+                    "example": true
+                },
+                "email": {
+                    "type": "string",
+                    "example": "john.doe.updated@example.com"
+                },
+                "ldap_dn": {
+                    "type": "string",
+                    "example": "cn=john.doe,ou=users,dc=example,dc=com"
+                },
+                "password": {
+                    "type": "string",
+                    "example": "newpassword123"
+                },
+                "username": {
+                    "type": "string",
+                    "example": "john_doe_updated"
+                }
+            }
+        },
+        "User": {
+            "type": "object",
+            "properties": {
+                "active": {
+                    "type": "boolean",
+                    "example": true
+                },
+                "email": {
+                    "type": "string",
+                    "example": "john.doe@example.com"
+                },
+                "id": {
+                    "type": "string",
+                    "example": "123e4567-e89b-12d3-a456-426614174000"
+                },
+                "ldap_dn": {
+                    "type": "string",
+                    "example": "cn=john.doe,ou=users,dc=example,dc=com"
+                },
+                "username": {
+                    "type": "string",
+                    "example": "john_doe"
+                }
+            }
+        },
+        "UserRefreshTokenRequest": {
+            "type": "object",
+            "required": [
+                "refresh_token"
+            ],
+            "properties": {
+                "refresh_token": {
+                    "type": "string",
+                    "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                }
+            }
+        },
+        "UserSession": {
+            "type": "object",
+            "properties": {
+                "refresh_token": {
+                    "type": "string",
+                    "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                },
+                "token": {
+                    "type": "string",
+                    "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                },
+                "user": {
+                    "$ref": "#/definitions/User"
+                }
+            }
+        },
+        "UserSignInRequest": {
+            "type": "object",
+            "required": [
+                "login",
+                "password"
+            ],
+            "properties": {
+                "login": {
+                    "type": "string",
+                    "example": "john_doe"
+                },
+                "password": {
+                    "type": "string",
+                    "example": "password123"
+                }
+            }
+        },
+        "UsersResponse": {
+            "type": "object",
+            "properties": {
+                "pagination": {
+                    "$ref": "#/definitions/Pagination"
+                },
+                "users": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/User"
+                    }
+                }
+            }
+        }
+    }
+}

@@ -76,8 +76,8 @@ func (s *userAuthenticatorService) UserCredentials(ctx context.Context) (*domain
 
 func (s *userAuthenticatorService) verifyLdapCredentials(ctx context.Context, ldapDn string) error {
 	// Check if LDAP is enabled in system settings
-	systemSettings, err := s.settingsStorage.SystemSettings(ctx)
-	if err != nil {
+	var systemSettings domain.SystemSettings
+	if err := s.settingsStorage.Settings(ctx, domain.SettingsCategorySystem, &systemSettings); err != nil {
 		return fmt.Errorf("%w: failed to get system settings: %w", domain.ErrLdapConnection, err)
 	}
 

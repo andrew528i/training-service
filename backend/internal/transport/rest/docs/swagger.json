@@ -453,6 +453,80 @@
                 }
             }
         },
+        "/api/v1/admin/settings/license": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Retrieves the current license configuration",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Admin - Settings Management"
+                ],
+                "summary": "Get license settings",
+                "responses": {
+                    "200": {
+                        "description": "License settings retrieved successfully",
+                        "schema": {
+                            "$ref": "#/definitions/LicenseSettings"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Updates the license configuration",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Admin - Settings Management"
+                ],
+                "summary": "Update license settings",
+                "parameters": [
+                    {
+                        "description": "License settings to update",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/LicenseSettings"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "License settings updated successfully",
+                        "schema": {
+                            "$ref": "#/definitions/LicenseSettings"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request or validation error",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/admin/settings/smtp": {
             "get": {
                 "security": [
@@ -1700,6 +1774,17 @@
                 "version": {
                     "type": "integer",
                     "example": 2
+                }
+            }
+        },
+        "LicenseSettings": {
+            "description": "License configuration settings",
+            "type": "object",
+            "properties": {
+                "license_id": {
+                    "description": "Active license id\n@Description Active license id\n@Example 123e4567-e89b-12d3-a456-426614174000",
+                    "type": "string",
+                    "example": "123e4567-e89b-12d3-a456-426614174000"
                 }
             }
         },

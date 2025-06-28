@@ -1,0 +1,974 @@
+definitions:
+  ConfirmUserPasswordRequest:
+    properties:
+      new_password:
+        example: newSecurePassword123
+        type: string
+      one_time_token:
+        example: abc123def456ghi789
+        type: string
+    required:
+    - new_password
+    - one_time_token
+    type: object
+  CreateUserRequest:
+    properties:
+      email:
+        example: jane.doe@example.com
+        type: string
+      ldap_dn:
+        example: cn=jane.doe,ou=users,dc=example,dc=com
+        type: string
+      password:
+        example: password123
+        type: string
+      username:
+        example: jane_doe
+        type: string
+    required:
+    - email
+    - password
+    - username
+    type: object
+  ErrorResponse:
+    description: Standard error response format
+    properties:
+      error:
+        example: Invalid input data
+        type: string
+    type: object
+  JournalEntriesResponse:
+    properties:
+      entries:
+        items:
+          $ref: '#/definitions/JournalEntry'
+        type: array
+      pagination:
+        $ref: '#/definitions/Pagination'
+    type: object
+  JournalEntry:
+    properties:
+      action:
+        example: user_sign_in
+        type: string
+      created_at:
+        example: "2024-01-01T12:00:00Z"
+        type: string
+      description:
+        example: User john_doe signed in successfully
+        type: string
+      entity:
+        example: user
+        type: string
+      id:
+        example: 123e4567-e89b-12d3-a456-426614174000
+        type: string
+      user:
+        $ref: '#/definitions/User'
+    type: object
+  LdapSettings:
+    description: LDAP settings for user authentication
+    properties:
+      domain:
+        description: |-
+          LDAP domain
+          @Description LDAP domain for authentication
+          @Example example.com
+        example: example.com
+        type: string
+      hostname:
+        description: |-
+          LDAP server hostname
+          @Description LDAP server hostname or IP address
+          @Example ldap.example.com
+        example: ldap.example.com
+        type: string
+      password:
+        description: |-
+          LDAP password
+          @Description Password for LDAP binding
+          @Example qwerty123
+        example: qwerty123
+        type: string
+      port:
+        description: |-
+          LDAP server port
+          @Description LDAP server port number
+          @Example 389
+        example: 389
+        type: integer
+      ssl:
+        description: |-
+          SSL configuration
+          @Description SSL/TLS configuration (none, ssl, tls)
+          @Example tls
+        example: tls
+        type: string
+      username:
+        description: |-
+          LDAP username
+          @Description Username for LDAP binding
+          @Example admin@example.com
+        example: admin@example.com
+        type: string
+    required:
+    - domain
+    - hostname
+    - password
+    - port
+    - ssl
+    - username
+    type: object
+  License:
+    properties:
+      capacity:
+        example: 1000
+        type: integer
+      comment:
+        example: Enterprise license for company XYZ
+        type: string
+      contract:
+        example: CONTRACT-2024-001
+        type: string
+      created_at:
+        example: "2024-01-01T00:00:00Z"
+        type: string
+      expires_at:
+        example: "2025-01-01T00:00:00Z"
+        type: string
+      grace_period:
+        example: 720h
+        type: string
+      id:
+        example: 123e4567-e89b-12d3-a456-426614174000
+        type: string
+      modules:
+        items:
+          $ref: '#/definitions/LicenseModule'
+        type: array
+      signature:
+        type: string
+      starts_at:
+        example: "2024-01-01T00:00:00Z"
+        type: string
+      type:
+        example: enterprise
+        type: string
+    type: object
+  LicenseModule:
+    properties:
+      args:
+        items:
+          type: integer
+        type: array
+      code:
+        example: PHISHING_AWARENESS
+        type: string
+      description:
+        example: Interactive phishing awareness training module
+        type: string
+      module_id:
+        example: 456e7890-e89b-12d3-a456-426614174000
+        type: string
+      name:
+        example: Phishing Awareness Training
+        type: string
+      version:
+        example: 2
+        type: integer
+    type: object
+  LicensesResponse:
+    properties:
+      licenses:
+        items:
+          $ref: '#/definitions/License'
+        type: array
+    type: object
+  Pagination:
+    description: Pagination details for paginated responses
+    properties:
+      page:
+        example: 1
+        type: integer
+      size:
+        example: 10
+        type: integer
+    type: object
+  ResetUserPasswordRequest:
+    properties:
+      email:
+        example: john.doe@example.com
+        type: string
+    required:
+    - email
+    type: object
+  SmtpSettings:
+    description: SMTP settings for email delivery
+    properties:
+      from:
+        description: |-
+          From email address
+          @Description Default sender email address
+          @Example noreply@example.com
+        example: noreply@example.com
+        type: string
+      hostname:
+        description: |-
+          SMTP server hostname
+          @Description SMTP server hostname or IP address
+          @Example smtp.example.com
+        example: smtp.example.com
+        type: string
+      password:
+        description: |-
+          SMTP password
+          @Description Password for SMTP authentication
+          @Example password123
+        example: password123
+        type: string
+      port:
+        description: |-
+          SMTP server port
+          @Description SMTP server port number
+          @Example 587
+        example: 587
+        type: integer
+      ssl:
+        description: |-
+          SSL/TLS enabled
+          @Description Whether to use SSL/TLS encryption
+          @Example true
+        example: true
+        type: boolean
+      username:
+        description: |-
+          SMTP username
+          @Description Username for SMTP authentication
+          @Example user@example.com
+        example: user@example.com
+        type: string
+    required:
+    - from
+    - hostname
+    - password
+    - port
+    - username
+    type: object
+  SystemSettings:
+    description: System-wide configuration settings
+    properties:
+      ldap:
+        description: |-
+          LDAP enabled
+          @Description Whether LDAP authentication is enabled
+          @Example true
+        example: true
+        type: boolean
+      static_base_url:
+        description: |-
+          Static base URL
+          @Description Base URL for static content delivery
+          @Example https://static.example.com
+        example: https://static.example.com
+        type: string
+      static_volume_path:
+        description: |-
+          Static volume path
+          @Description File system path for static content storage
+          @Example /var/www/static
+        example: /var/www/static
+        type: string
+    required:
+    - static_base_url
+    - static_volume_path
+    type: object
+  UpdateUserRequest:
+    properties:
+      active:
+        example: true
+        type: boolean
+      email:
+        example: john.doe.updated@example.com
+        type: string
+      ldap_dn:
+        example: cn=john.doe,ou=users,dc=example,dc=com
+        type: string
+      password:
+        example: newpassword123
+        type: string
+      username:
+        example: john_doe_updated
+        type: string
+    type: object
+  User:
+    properties:
+      active:
+        example: true
+        type: boolean
+      email:
+        example: john.doe@example.com
+        type: string
+      id:
+        example: 123e4567-e89b-12d3-a456-426614174000
+        type: string
+      ldap_dn:
+        example: cn=john.doe,ou=users,dc=example,dc=com
+        type: string
+      username:
+        example: john_doe
+        type: string
+    type: object
+  UserRefreshTokenRequest:
+    properties:
+      refresh_token:
+        example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        type: string
+    required:
+    - refresh_token
+    type: object
+  UserSession:
+    properties:
+      refresh_token:
+        example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        type: string
+      token:
+        example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        type: string
+      user:
+        $ref: '#/definitions/User'
+    type: object
+  UserSignInRequest:
+    properties:
+      login:
+        example: john_doe
+        type: string
+      password:
+        example: password123
+        type: string
+    required:
+    - login
+    - password
+    type: object
+  UsersResponse:
+    properties:
+      pagination:
+        $ref: '#/definitions/Pagination'
+      users:
+        items:
+          $ref: '#/definitions/User'
+        type: array
+    type: object
+info:
+  contact: {}
+paths:
+  /api/v1/admin/journal:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve a paginated list of audit log entries with optional filtering
+        by action type, entity type, user, and date range. This endpoint provides
+        comprehensive audit trail functionality for system administrators.
+      parameters:
+      - default: 1
+        description: Page number for pagination
+        in: query
+        minimum: 1
+        name: page
+        type: integer
+      - default: 10
+        description: Number of entries per page
+        in: query
+        maximum: 100
+        minimum: 1
+        name: size
+        type: integer
+      - description: Filter by action type
+        example: '"user_sign_in"'
+        in: query
+        name: action
+        type: string
+      - description: Filter by entity type
+        example: '"user"'
+        in: query
+        name: entity
+        type: string
+      - description: Filter by user ID
+        format: uuid
+        in: query
+        name: user_id
+        type: string
+      - description: Filter entries from this date (ISO 8601)
+        example: '"2024-01-01T00:00:00Z"'
+        in: query
+        name: from_date
+        type: string
+      - description: Filter entries to this date (ISO 8601)
+        example: '"2024-12-31T23:59:59Z"'
+        in: query
+        name: to_date
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Journal entries retrieved successfully with pagination and
+            filtering applied
+          schema:
+            $ref: '#/definitions/JournalEntriesResponse'
+        "400":
+          description: Bad request - invalid pagination parameters, date format, or
+            filter values
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get journal entries
+      tags:
+      - Admin - Journal Management
+  /api/v1/admin/journal/download:
+    get:
+      consumes:
+      - application/json
+      description: Export audit log entries as a CSV or JSON file with optional date
+        range filtering. This endpoint is useful for compliance reporting and external
+        audit requirements.
+      parameters:
+      - default: '"csv"'
+        description: Export format (csv or json)
+        in: query
+        name: format
+        type: string
+      - description: Export entries from this date (ISO 8601)
+        example: '"2024-01-01T00:00:00Z"'
+        in: query
+        name: from_date
+        type: string
+      - description: Export entries to this date (ISO 8601)
+        example: '"2024-12-31T23:59:59Z"'
+        in: query
+        name: to_date
+        type: string
+      - description: Filter by action type
+        example: '"user_sign_in"'
+        in: query
+        name: action
+        type: string
+      - description: Filter by entity type
+        example: '"user"'
+        in: query
+        name: entity
+        type: string
+      produces:
+      - application/octet-stream
+      responses:
+        "200":
+          description: Journal entries file download (CSV format)
+          schema:
+            type: file
+        "400":
+          description: Bad request - invalid date format, unsupported export format,
+            or filter values
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Download journal entries
+      tags:
+      - Admin - Journal Management
+  /api/v1/admin/license:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve a list of all licenses in the system with their details,
+        including status, expiration dates, and available modules. Supports filtering
+        by license IDs.
+      parameters:
+      - collectionFormat: csv
+        description: License IDs to filter by (comma-separated UUIDs)
+        in: query
+        items:
+          type: string
+        name: ids
+        type: array
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: List of licenses retrieved successfully
+          schema:
+            $ref: '#/definitions/LicensesResponse'
+        "400":
+          description: Bad request - invalid parameters or UUID format
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get licenses list
+      tags:
+      - Admin - License Management
+    post:
+      consumes:
+      - application/json
+      description: Creates a new license
+      parameters:
+      - description: License body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/License'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: List of licenses retrieved successfully
+          schema:
+            $ref: '#/definitions/LicensesResponse'
+        "400":
+          description: Bad request - invalid parameters
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Create a new license
+      tags:
+      - Admin - License Management
+  /api/v1/admin/license/download/{license_id}:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve a list of all licenses in the system with their details,
+        including status, expiration dates, and available modules. Supports filtering
+        by license IDs.
+      parameters:
+      - collectionFormat: csv
+        description: License IDs to filter by (comma-separated UUIDs)
+        in: query
+        items:
+          type: string
+        name: ids
+        type: array
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: List of licenses retrieved successfully
+          schema:
+            $ref: '#/definitions/LicensesResponse'
+        "400":
+          description: Bad request - invalid parameters or UUID format
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get licenses list
+      tags:
+      - Admin - License Management
+  /api/v1/admin/settings/ldap:
+    get:
+      description: Retrieves the current LDAP server configuration
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: LDAP settings retrieved successfully
+          schema:
+            $ref: '#/definitions/LdapSettings'
+        "400":
+          description: Bad request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get LDAP settings
+      tags:
+      - Admin - Settings Management
+    put:
+      consumes:
+      - application/json
+      description: Updates the LDAP server configuration
+      parameters:
+      - description: LDAP settings to update
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/LdapSettings'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: LDAP settings updated successfully
+          schema:
+            $ref: '#/definitions/LdapSettings'
+        "400":
+          description: Bad request or validation error
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Update LDAP settings
+      tags:
+      - Admin - Settings Management
+  /api/v1/admin/settings/smtp:
+    get:
+      description: Retrieves the current SMTP server configuration
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: SMTP settings retrieved successfully
+          schema:
+            $ref: '#/definitions/SmtpSettings'
+        "400":
+          description: Bad request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get SMTP settings
+      tags:
+      - Admin - Settings Management
+    put:
+      consumes:
+      - application/json
+      description: Updates the SMTP server configuration
+      parameters:
+      - description: SMTP settings to update
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/SmtpSettings'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: SMTP settings updated successfully
+          schema:
+            $ref: '#/definitions/SmtpSettings'
+        "400":
+          description: Bad request or validation error
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Update SMTP settings
+      tags:
+      - Admin - Settings Management
+  /api/v1/admin/settings/system:
+    get:
+      description: Retrieves the current system-wide configuration
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: System settings retrieved successfully
+          schema:
+            $ref: '#/definitions/SystemSettings'
+        "400":
+          description: Bad request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get system settings
+      tags:
+      - Admin - Settings Management
+    put:
+      consumes:
+      - application/json
+      description: Updates the system-wide configuration
+      parameters:
+      - description: System settings to update
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/SystemSettings'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: System settings updated successfully
+          schema:
+            $ref: '#/definitions/SystemSettings'
+        "400":
+          description: Bad request or validation error
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Update system settings
+      tags:
+      - Admin - Settings Management
+  /api/v1/admin/user:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve a paginated list of all users in the system. Supports
+        pagination through query parameters.
+      parameters:
+      - default: 1
+        description: Page number for pagination
+        in: query
+        minimum: 1
+        name: page
+        type: integer
+      - default: 10
+        description: Number of items per page
+        in: query
+        maximum: 100
+        minimum: 1
+        name: size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Users retrieved successfully with pagination information
+          schema:
+            $ref: '#/definitions/UsersResponse'
+        "400":
+          description: Bad request - invalid pagination parameters (page/size out
+            of range)
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get users list
+      tags:
+      - Admin - User Management
+    post:
+      consumes:
+      - application/json
+      description: Create a new user with username, email, password, and optional
+        LDAP DN. Username and email must be unique.
+      parameters:
+      - description: New user information (username, email, password required)
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/CreateUserRequest'
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: Client created successfully - returns created user information
+          schema:
+            $ref: '#/definitions/User'
+        "400":
+          description: Bad request - invalid input data or missing required fields
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Create new user
+      tags:
+      - Admin - User Management
+  /api/v1/admin/user/{user_id}:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve detailed information about a specific user using their
+        unique identifier.
+      parameters:
+      - description: Client unique identifier
+        format: uuid
+        in: path
+        name: user_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Client information retrieved successfully
+          schema:
+            $ref: '#/definitions/User'
+        "400":
+          description: Bad request - invalid user ID format (must be valid UUID)
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Not found - user with specified ID does not exist
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get user by ID
+      tags:
+      - Admin - User Management
+    put:
+      consumes:
+      - application/json
+      description: Update user information including username, email, LDAP DN, password,
+        and active status. All fields are optional - only provided fields will be
+        updated.
+      parameters:
+      - description: Client unique identifier
+        format: uuid
+        in: path
+        name: user_id
+        required: true
+        type: string
+      - description: Client fields to update (all fields optional)
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/UpdateUserRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Client updated successfully - returns updated user information
+          schema:
+            $ref: '#/definitions/User'
+        "400":
+          description: Bad request - invalid user ID format or invalid field values
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Not found - user with specified ID does not exist
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "409":
+          description: Conflict - username or email already exists for another user
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Update user
+      tags:
+      - Admin - User Management
+  /api/v1/admin/user/password/confirm:
+    post:
+      consumes:
+      - application/json
+      description: Complete the password reset process using the one-time token received
+        via email and set a new password. This endpoint does not require authentication.
+      parameters:
+      - description: One-time token and new password
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/ConfirmUserPasswordRequest'
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: Password reset completed successfully
+        "400":
+          description: Bad request - invalid token, expired token, or invalid password
+            format
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      summary: Confirm password reset
+      tags:
+      - Admin - User Authentication
+  /api/v1/admin/user/password/reset:
+    post:
+      consumes:
+      - application/json
+      description: Initiate a password reset process by sending a one-time token to
+        the user's email address. This endpoint does not require authentication and
+        can be used when a user has forgotten their password.
+      parameters:
+      - description: Email address for password reset
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/ResetUserPasswordRequest'
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: Password reset email sent successfully
+        "400":
+          description: Bad request - invalid email format or missing email field
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "500":
+          description: Internal error
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      summary: Request password reset
+      tags:
+      - Admin - User Authentication
+  /api/v1/admin/user/refresh:
+    post:
+      consumes:
+      - application/json
+      description: Generate new access and refresh tokens using a valid refresh token.
+        Use this when the access token has expired.
+      parameters:
+      - description: Valid refresh token to generate new tokens
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/UserRefreshTokenRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: New tokens generated successfully
+          schema:
+            $ref: '#/definitions/UserSession'
+        "400":
+          description: Bad request - invalid input format or missing refresh token
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      summary: Refresh JWT token
+      tags:
+      - Admin - User Authentication
+  /api/v1/admin/user/sign-in:
+    post:
+      consumes:
+      - application/json
+      description: Authenticate a user with username/email and password. This endpoint
+        does not require authentication and is the entry point for obtaining JWT tokens.
+      parameters:
+      - description: Client credentials for authentication
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/UserSignInRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Authentication successful, returns user info and tokens
+          schema:
+            $ref: '#/definitions/UserSession'
+        "400":
+          description: Bad request - invalid input format or missing required fields
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      summary: User sign-in
+      tags:
+      - Admin - User Authentication
+  /api/v1/admin/user/verify:
+    get:
+      consumes:
+      - application/json
+      description: Verify if the provided JWT token in Authorization header is valid
+        and not expired. Returns user information if token is valid.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Token is valid - returns authenticated user information
+          schema:
+            $ref: '#/definitions/User'
+      security:
+      - BearerAuth: []
+      summary: Verify JWT token
+      tags:
+      - Admin - User Authentication
+swagger: "2.0"

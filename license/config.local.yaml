@@ -1,0 +1,40 @@
+# AFT Backend Configuration
+
+api_base_url: http://localhost:8888/
+
+logger:
+  level: "info"  # Options: debug, info, warn, error
+
+postgres:
+  host: "localhost"
+  port: 45432
+  username: "aft"
+  password: "2nd2e8tKVjNjiS4ihPcL23Cb11dr"
+  database: "aft"
+  ssl_mode: "disable"
+  max_conns: 25
+  min_conns: 5
+  max_conn_lifetime: "1h"
+  max_conn_idle_time: "30m"
+  health_check_period: "1m"
+
+clickhouse:
+  host: "localhost"
+  port: 49000
+  username: "default"
+  password: "3Cu3cWNsVaZd6y4nvZkpopw3Vbc1"
+  database: "aft"
+  insecure_skip_verify: false
+  dial_timeout: "30s"
+  max_open_conns: 10
+  max_idle_conns: 5
+  conn_max_lifetime: "1h"
+  block_buffer_size: 10
+
+service:
+  jwt_secret: "4a8f2e7b1d9c3a5f6e2d8b4c7a9f1e3d2b5c8f4a7d1e9c2f5a8b3d6e9c1f4a7b"
+  token_lifetime: 8h
+  refresh_token_lifetime: 24h
+  host: "0.0.0.0"
+  port: 7777
+  static_base_url: "http://localhost:8080/static"
