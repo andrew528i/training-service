@@ -1,5 +1,7 @@
 # AFT Backend Configuration
 
+api_base_url: http://localhost:8888/
+
 logger:
   level: "info"  # Options: debug, info, warn, error
 

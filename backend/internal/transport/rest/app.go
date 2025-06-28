@@ -83,7 +83,7 @@ func New(
 		Put(":user_id", user.updateUser).
 		Post("", user.createUser).
 		Post("password/reset", user.resetUserPassword).
-		Post("password/confirm", user.confirmUserPassword)
+		Get("password/confirm", user.confirmUserPassword)
 
 	template := newTemplateHandler(templateAppService)
 	admin.Group("template").

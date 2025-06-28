@@ -96,10 +96,11 @@ func (s *UserCredentials) VerifyPassword(ctx context.Context, password string) e
 }
 
 type GetUserCredentialsRequest struct {
-	Id       uuid.UUID
-	UserIds  []uuid.UUID
-	Username string
-	Email    string
+	Id           uuid.UUID
+	UserIds      []uuid.UUID
+	Username     string
+	Email        string
+	OneTimeToken string
 }
 
 func (s *GetUserCredentialsRequest) CacheKey() CacheKey {

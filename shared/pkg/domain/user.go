@@ -49,6 +49,14 @@ type UserAppService interface {
 	CreateUser(ctx context.Context, req *CreateUserRequest) (*UserSession, error)
 	SearchLdapUsers(ctx context.Context, req *LdapSearchRequest) ([]*LdapUser, error)
 	GetUserSession(ctx context.Context, token string) (*UserSession, error)
+
+	ResetUserPassword(ctx context.Context, email string) error
+	ConfirmUserPassword(ctx context.Context, req *ConfirmUserPasswordRequest) error
+}
+
+type ConfirmUserPasswordRequest struct {
+	Password     string
+	OneTimeToken string
 }
 
 type GetUsersRequest struct {

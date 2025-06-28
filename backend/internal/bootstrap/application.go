@@ -58,12 +58,14 @@ type Application struct {
 	TrainingStorage          domain.TrainingStorage
 	ClientCredentialsStorage domain.ClientCredentialsStorage
 	AnalyticsStorage         domain.AnalyticsStorage
+	SmtpAdapter              sharedDomain.SmtpAdapter
 
 	// service
 	UserService            sharedDomain.UserService
 	ClientService          domain.ClientService
 	TrainingService        domain.TrainingService
 	TemplateArchiveService domain.TemplateArchiveService
+	EmailService           sharedDomain.EmailService
 
 	// service factory
 	UserAuthenticatorServiceFactory   sharedDomain.UserAuthenticatorServiceFactory
@@ -120,6 +122,7 @@ func (s *Application) Initialize() error {
 	s.TrainingStorage = storage.NewTrainingStorage(s.PostgresConnection)
 	s.ClientCredentialsStorage = storage.NewClientCredentialsStorage(s.PostgresConnection)
 	s.AnalyticsStorage = storage.NewAnalyticsStorage(s.ClickhouseConnection)
+	s.SmtpAdapter = sharedAdapter.NewSmtpAdapter(s.SettingsStorage)
 
 	// service
 	jwtSecret, err := s.Config.Service.JwtSecretBytes()
@@ -143,6 +146,7 @@ func (s *Application) Initialize() error {
 		s.UserStorage,
 	)
 	s.TemplateArchiveService = service.NewTemplateArchiveService(s.SettingsStorage)
+	s.EmailService = sharedService.NewEmailService(s.Config.FrontBaseUrl, s.SmtpAdapter)
 
 	// application service
 	s.UserAppService = sharedApplication.NewUserAppService(
@@ -150,6 +154,7 @@ func (s *Application) Initialize() error {
 		s.Config.Service.RefreshTokenLifetime,
 		s.UserService,
 		s.UserAuthenticatorServiceFactory,
+		s.EmailService,
 		s.UserStorage,
 		s.UserCredentialsStorage,
 		ldapAdapterFactory,

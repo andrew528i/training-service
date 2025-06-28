@@ -3,6 +3,7 @@ package adapter
 import (
 	"context"
 	"crypto/tls"
+	"fmt"
 	"net/smtp"
 
 	"github.com/rs/zerolog"
@@ -23,7 +24,7 @@ type smtpAdapter struct {
 func (s *smtpAdapter) SendMessage(ctx context.Context, to string, subject string, message string) error {
 	smtpSettings, err := s.settingsStorage.SmtpSettings(ctx)
 	if err != nil {
-		return err
+		return fmt.Errorf("%w: %w", sharedDomain.ErrSmtpSendMessage, err)
 	}
 
 	from := smtpSettings.Username
@@ -40,7 +41,7 @@ func (s *smtpAdapter) SendMessage(ctx context.Context, to string, subject string
 
 	conn, err := smtp.Dial(smtpSettings.Address())
 	if err != nil {
-		return err
+		return fmt.Errorf("%w: %w", sharedDomain.ErrSmtpSendMessage, err)
 	}
 	defer conn.Close()
 
@@ -51,7 +52,7 @@ func (s *smtpAdapter) SendMessage(ctx context.Context, to string, subject string
 
 	if smtpSettings.Ssl {
 		if err = conn.StartTLS(&tls.Config{InsecureSkipVerify: true}); err != nil {
-			return err
+			return fmt.Errorf("%w: %w", sharedDomain.ErrSmtpSendMessage, err)
 		}
 	}
 
@@ -61,33 +62,33 @@ func (s *smtpAdapter) SendMessage(ctx context.Context, to string, subject string
 		smtpSettings.Password,
 		smtpSettings.Hostname,
 	)); err != nil {
-		return err
+		return fmt.Errorf("%w: %w", sharedDomain.ErrSmtpSendMessage, err)
 	}
 
 	if err = conn.Mail(from); err != nil {
-		return err
+		return fmt.Errorf("%w: %w", sharedDomain.ErrSmtpSendMessage, err)
 	}
 
 	if err = conn.Rcpt(to); err != nil {
-		return err
+		return fmt.Errorf("%w: %w", sharedDomain.ErrSmtpSendMessage, err)
 	}
 
 	w, err := conn.Data()
 	if err != nil {
-		return err
+		return fmt.Errorf("%w: %w", sharedDomain.ErrSmtpSendMessage, err)
 	}
 
 	_, err = w.Write(data)
 	if err != nil {
-		return err
+		return fmt.Errorf("%w: %w", sharedDomain.ErrSmtpSendMessage, err)
 	}
 
 	if err = w.Close(); err != nil {
-		return err
+		return fmt.Errorf("%w: %w", sharedDomain.ErrSmtpSendMessage, err)
 	}
 
 	if err = conn.Quit(); err != nil {
-		return err
+		return fmt.Errorf("%w: %w", sharedDomain.ErrSmtpSendMessage, err)
 	}
 
 	zerolog.Ctx(ctx).Info().

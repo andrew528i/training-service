@@ -685,6 +685,12 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
           description: Bad request - invalid email format or missing email field
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Internal error
       summary: Request password reset
       tags:
       - Admin - User Authentication

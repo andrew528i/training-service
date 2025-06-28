@@ -1422,6 +1422,10 @@ paths:
           description: Bad request - invalid email format or missing email field
           schema:
             $ref: '#/definitions/ErrorResponse'
+        "500":
+          description: Internal error
+          schema:
+            $ref: '#/definitions/ErrorResponse'
       summary: Request password reset
       tags:
       - Admin - User Authentication

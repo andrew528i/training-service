@@ -247,9 +247,19 @@ func (s *userHandler) createUser(c fiber.Ctx) error {
 // @Param request body ResetUserPasswordRequest true "Email address for password reset"
 // @Success 204 "Password reset email sent successfully"
 // @Failure 400 {object} ErrorResponse "Bad request - invalid email format or missing email field"
+// @Failure 500 {object} ErrorResponse "Internal error"
 // @Router /api/v1/admin/user/password/reset [post]
 func (s *userHandler) resetUserPassword(c fiber.Ctx) error {
-	return nil
+	var req ResetUserPasswordRequest
+	if err := c.Bind().JSON(&req); err != nil {
+		return fiber.NewError(fiber.StatusBadRequest, err.Error())
+	}
+
+	if err := s.userAppService.ResetUserPassword(c.Context(), req.Email); err != nil {
+		return fiber.NewError(fiber.StatusInternalServerError, err.Error())
+	}
+
+	return c.SendStatus(fiber.StatusNoContent)
 }
 
 // confirmUserPassword completes the password reset process
@@ -263,5 +273,14 @@ func (s *userHandler) resetUserPassword(c fiber.Ctx) error {
 // @Failure 400 {object} ErrorResponse "Bad request - invalid token, expired token, or invalid password format"
 // @Router /api/v1/admin/user/password/confirm [post]
 func (s *userHandler) confirmUserPassword(c fiber.Ctx) error {
-	return nil
+	var req ConfirmUserPasswordRequest
+	if err := c.Bind().JSON(&req); err != nil {
+		return fiber.NewError(fiber.StatusBadRequest, err.Error())
+	}
+
+	if err := s.userAppService.ConfirmUserPassword(c.Context(), req.ToDomain()); err != nil {
+		return fiber.NewError(fiber.StatusInternalServerError, err.Error())
+	}
+
+	return c.SendStatus(fiber.StatusNoContent)
 }

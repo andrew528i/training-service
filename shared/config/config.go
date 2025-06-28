@@ -14,10 +14,11 @@ const defaultEnvPrefix = "APP"
 const defaultFilename = "config.yaml"
 
 type Config[S any] struct {
-	Logger     *Logger     `koanf:"logger"`
-	Postgres   *Postgres   `koanf:"postgres"`
-	Clickhouse *Clickhouse `koanf:"clickhouse"`
-	Service    *S          `koanf:"service"`
+	Logger       *Logger     `koanf:"logger"`
+	Postgres     *Postgres   `koanf:"postgres"`
+	Clickhouse   *Clickhouse `koanf:"clickhouse"`
+	Service      *S          `koanf:"service"`
+	FrontBaseUrl string      `koanf:"front_base_url"`
 }
 
 func Load[S any](envPrefix string, filename string) (*Config[S], error) {

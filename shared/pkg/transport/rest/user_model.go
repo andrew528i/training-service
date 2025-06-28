@@ -129,6 +129,13 @@ type ConfirmUserPasswordRequest struct {
 	NewPassword  string `json:"new_password" example:"newSecurePassword123" description:"New password for the user account" validate:"required"`
 } // @name ConfirmUserPasswordRequest
 
+func (r *ConfirmUserPasswordRequest) ToDomain() *domain.ConfirmUserPasswordRequest {
+	return &domain.ConfirmUserPasswordRequest{
+		Password:     r.NewPassword,
+		OneTimeToken: r.OneTimeToken,
+	}
+}
+
 func NewUsersResponse(userSessions []*domain.UserSession, pagination Pagination) *UsersResponse {
 	apiUsers := make([]*User, 0, len(userSessions))
 

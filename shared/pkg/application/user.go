@@ -2,6 +2,7 @@ package application
 
 import (
 	"context"
+	"fmt"
 	"time"
 
 	"github.com/google/uuid"
@@ -14,6 +15,7 @@ func NewUserAppService(
 	refreshTokenLifetime time.Duration,
 	userService domain.UserService,
 	userAuthenticatorServiceFactory domain.UserAuthenticatorServiceFactory,
+	emailService domain.EmailService,
 	userStorage domain.UserStorage,
 	userCredentialsStorage domain.UserCredentialsStorage,
 	ldapAdapterFactory domain.LdapAdapterFactory,
@@ -24,6 +26,7 @@ func NewUserAppService(
 		refreshTokenLifetime:            refreshTokenLifetime,
 		userService:                     userService,
 		userAuthenticatorServiceFactory: userAuthenticatorServiceFactory,
+		emailService:                    emailService,
 		userStorage:                     userStorage,
 		userCredentialsStorage:          userCredentialsStorage,
 		ldapAdapterFactory:              ldapAdapterFactory,
@@ -36,6 +39,7 @@ type userAppService struct {
 	refreshTokenLifetime            time.Duration
 	userService                     domain.UserService
 	userAuthenticatorServiceFactory domain.UserAuthenticatorServiceFactory
+	emailService                    domain.EmailService
 	userStorage                     domain.UserStorage
 	userCredentialsStorage          domain.UserCredentialsStorage
 	ldapAdapterFactory              domain.LdapAdapterFactory
@@ -307,4 +311,48 @@ func (s *userAppService) SearchLdapUsers(ctx context.Context, req *domain.LdapSe
 
 func (s *userAppService) GetUserSession(ctx context.Context, token string) (*domain.UserSession, error) {
 	return s.userService.VerifyUserToken(ctx, token)
+}
+
+func (s *userAppService) ResetUserPassword(ctx context.Context, email string) error {
+	credentialsReq := &domain.GetUserCredentialsRequest{Email: email}
+	userCredentials, err := s.userCredentialsStorage.UserCredentials(ctx, credentialsReq)
+	if err != nil {
+		return err
+	}
+
+	if len(userCredentials) != 1 {
+		return fmt.Errorf("%w: expected one user credentials: %v", domain.ErrUserResetPassword, userCredentials)
+	}
+
+	credentials := userCredentials[0]
+	err = s.userCredentialsStorage.RotateOneTimeToken(ctx, credentialsReq)
+	if err != nil {
+		return err
+	}
+
+	return s.emailService.SendPasswordResetMessage(ctx, credentials)
+}
+
+func (s *userAppService) ConfirmUserPassword(ctx context.Context, req *domain.ConfirmUserPasswordRequest) error {
+	credentialsReq := &domain.GetUserCredentialsRequest{}
+	userCredentials, err := s.userCredentialsStorage.UserCredentials(ctx, credentialsReq)
+	if err != nil {
+		return fmt.Errorf("%w: %w", domain.ErrUserResetPassword, err)
+	}
+
+	if len(userCredentials) != 1 {
+		return fmt.Errorf("%w: expected one user credentials: %v", domain.ErrUserResetPassword, userCredentials)
+	}
+
+	credentials := userCredentials[0]
+
+	if err = credentials.SetPassword(ctx, req.Password); err != nil {
+		return fmt.Errorf("%w: %w", domain.ErrUserResetPassword, err)
+	}
+
+	if err = s.userCredentialsStorage.UpdateUserCredentials(ctx, credentials); err != nil {
+		return fmt.Errorf("%w: %w", domain.ErrUserResetPassword, err)
+	}
+
+	return nil
 }

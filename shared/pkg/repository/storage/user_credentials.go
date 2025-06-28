@@ -41,8 +41,26 @@ func (s *userCredentialsStorage) CreateUserCredentials(ctx context.Context, cred
 	}
 
 	query := s.psql.Insert("user_credentials").
-		Columns("id", "user_id", "one_time_token", "ldap_dn", "username", "email", "password_hash", "password_salt").
-		Values(dto.Id, dto.UserId, dto.OneTimeToken, dto.LdapDn, dto.Username, dto.Email, dto.PasswordHash, dto.PasswordSalt)
+		Columns(
+			"id",
+			"user_id",
+			"one_time_token",
+			"ldap_dn",
+			"username",
+			"email",
+			"password_hash",
+			"password_salt",
+		).
+		Values(
+			dto.Id,
+			dto.UserId,
+			dto.OneTimeToken,
+			dto.LdapDn,
+			dto.Username,
+			dto.Email,
+			dto.PasswordHash,
+			dto.PasswordSalt,
+		)
 
 	sql, args, err := query.ToSql()
 	if err != nil {
@@ -93,8 +111,16 @@ func (s *userCredentialsStorage) UserCredentials(ctx context.Context, req *domai
 		return cacheCredentials.Value(), nil
 	}
 
-	query := s.psql.Select("id", "user_id", "one_time_token", "ldap_dn", "username", "email", "password_hash", "password_salt").
-		From("user_credentials")
+	query := s.psql.Select(
+		"id",
+		"user_id",
+		"one_time_token",
+		"ldap_dn",
+		"username",
+		"email",
+		"password_hash",
+		"password_salt",
+	).From("user_credentials")
 
 	if req.Id != uuid.Nil {
 		query = query.Where(sq.Eq{"id": req.Id})
@@ -112,6 +138,10 @@ func (s *userCredentialsStorage) UserCredentials(ctx context.Context, req *domai
 		query = query.Where(sq.Eq{"email": req.Email})
 	}
 
+	if req.OneTimeToken != "" {
+		query = query.Where(sq.Eq{"one_time_token": req.OneTimeToken})
+	}
+
 	sql, args, err := query.ToSql()
 	if err != nil {
 		return nil, err
@@ -126,7 +156,16 @@ func (s *userCredentialsStorage) UserCredentials(ctx context.Context, req *domai
 	var credentialsList []*domain.UserCredentials
 	for rows.Next() {
 		var dto userCredentialsDto
-		err = rows.Scan(&dto.Id, &dto.UserId, &dto.OneTimeToken, &dto.LdapDn, &dto.Username, &dto.Email, &dto.PasswordHash, &dto.PasswordSalt)
+		err = rows.Scan(
+			&dto.Id,
+			&dto.UserId,
+			&dto.OneTimeToken,
+			&dto.LdapDn,
+			&dto.Username,
+			&dto.Email,
+			&dto.PasswordHash,
+			&dto.PasswordSalt,
+		)
 		if err != nil {
 			return nil, err
 		}
