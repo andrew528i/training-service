@@ -225,9 +225,7 @@ definitions:
         example: Phishing Awareness Training
         type: string
       params:
-        items:
-          type: integer
-        type: array
+        type: object
       version:
         example: 2
         type: integer

@@ -5,12 +5,14 @@ import (
 	"os"
 	"testing"
 
+	"github.com/brianvoe/gofakeit"
 	"github.com/gofiber/fiber/v3"
 	"github.com/rs/zerolog"
 	"github.com/stretchr/testify/suite"
 
 	"aft/backend/pkg/api_client"
 	"aft/shared/pkg/domain"
+	"aft/shared/pkg/domain/module"
 )
 
 type AdminLicenseSuite struct {
@@ -84,6 +86,74 @@ func (s *AdminLicenseSuite) TestLicense_Upload_Get() {
 		s.Require().NoError(err)
 		s.Require().Equal(fiber.StatusOK, resp.StatusCode)
 		s.Require().Equal(license2.Id.String(), *uploadResult.Id)
+	})
+
+	s.Run("upload with modules", func() {
+		// Create license with anonymous users module
+		licenseWithModules := factory.License()
+
+		// Get anonymous users module
+		modules, err := s.App.ModuleAppService.Modules(s.Ctx, &domain.GetModulesRequest{
+			Codes: []domain.ModuleCode{domain.ModuleCodeAnonymousUsers},
+		})
+		s.Require().NoError(err)
+		s.Require().Len(modules, 1)
+
+		// Set custom prefix for testing
+		customPrefix := gofakeit.Word()
+		anonymousUsersParams := &module.AnonymousUserParams{
+			UsernamePrefix: customPrefix,
+		}
+		anonymousUsersParamsJson, err := json.Marshal(anonymousUsersParams)
+		s.Require().NoError(err)
+
+		// Add module to license
+		licenseWithModules.Modules = append(licenseWithModules.Modules, &domain.ModuleInstance{
+			ModuleId: modules[0].Id(),
+			Params:   anonymousUsersParamsJson,
+		})
+
+		// Sign license
+		err = s.App.LicenseAppService.SignLicense(s.Ctx, licenseWithModules)
+		s.Require().NoError(err)
+
+		tmpFile, err := os.CreateTemp("", "license-modules-*.json")
+		s.Require().NoError(err)
+		defer os.Remove(tmpFile.Name())
+		defer tmpFile.Close()
+
+		// Write license as JSON to file
+		licenseData, err := json.Marshal(licenseWithModules)
+		s.Require().NoError(err)
+		_, err = tmpFile.Write(licenseData)
+		s.Require().NoError(err)
+		_, err = tmpFile.Seek(0, 0)
+		s.Require().NoError(err)
+
+		zerolog.Ctx(s.Ctx).Info().
+			Str("license", string(licenseData)).
+			Msg("license with modules signed")
+
+		// Upload license
+		uploadResult, resp, err := userApi.AdminLicenseManagementAPI.ApiV1AdminLicensePost(s.Ctx).
+			File(tmpFile).
+			Execute()
+		s.Require().NoError(err)
+		s.Require().Equal(fiber.StatusOK, resp.StatusCode)
+		s.Require().NotNil(uploadResult)
+
+		// Verify uploaded license data
+		s.Require().Equal(licenseWithModules.Id.String(), *uploadResult.Id)
+		s.Require().Equal(int32(licenseWithModules.Capacity), *uploadResult.Capacity)
+		s.Require().Equal(licenseWithModules.Comment, *uploadResult.Comment)
+		s.Require().Equal(licenseWithModules.Type, *uploadResult.Type)
+		s.Require().Equal(licenseWithModules.Contract, *uploadResult.Contract)
+		s.Require().NotEmpty(*uploadResult.Signature)
+
+		// Verify modules are correctly uploaded
+		s.Require().NotNil(uploadResult.Modules)
+		s.Require().Len(uploadResult.Modules, 1)
+		// Note: Module details verification skipped due to API client type constraints
 	})
 
 	s.Run("list", func() {

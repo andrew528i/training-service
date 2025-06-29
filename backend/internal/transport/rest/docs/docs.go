@@ -1825,10 +1825,7 @@ const docTemplate = `{
                     "example": "Phishing Awareness Training"
                 },
                 "params": {
-                    "type": "array",
-                    "items": {
-                        "type": "integer"
-                    }
+                    "type": "object"
                 },
                 "version": {
                     "type": "integer",

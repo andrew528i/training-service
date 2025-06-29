@@ -8,7 +8,7 @@ Name | Type | Description | Notes
 **Description** | Pointer to **string** |  | [optional] 
 **ModuleId** | Pointer to **string** |  | [optional] 
 **Name** | Pointer to **string** |  | [optional] 
-**Params** | Pointer to **[]int32** |  | [optional] 
+**Params** | Pointer to **map[string]interface{}** |  | [optional] 
 **Version** | Pointer to **int32** |  | [optional] 
 
 ## Methods
@@ -132,20 +132,20 @@ HasName returns a boolean if a field has been set.
 
 ### GetParams
 
-`func (o *LicenseModule) GetParams() []int32`
+`func (o *LicenseModule) GetParams() map[string]interface{}`
 
 GetParams returns the Params field if non-nil, zero value otherwise.
 
 ### GetParamsOk
 
-`func (o *LicenseModule) GetParamsOk() (*[]int32, bool)`
+`func (o *LicenseModule) GetParamsOk() (*map[string]interface{}, bool)`
 
 GetParamsOk returns a tuple with the Params field if it's non-nil, zero value otherwise
 and a boolean to check if the value has been set.
 
 ### SetParams
 
-`func (o *LicenseModule) SetParams(v []int32)`
+`func (o *LicenseModule) SetParams(v map[string]interface{})`
 
 SetParams sets Params field to given value.
 

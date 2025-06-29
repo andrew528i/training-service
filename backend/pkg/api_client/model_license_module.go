@@ -23,7 +23,7 @@ type LicenseModule struct {
 	Description *string `json:"description,omitempty"`
 	ModuleId *string `json:"module_id,omitempty"`
 	Name *string `json:"name,omitempty"`
-	Params []int32 `json:"params,omitempty"`
+	Params map[string]interface{} `json:"params,omitempty"`
 	Version *int32 `json:"version,omitempty"`
 }
 
@@ -173,9 +173,9 @@ func (o *LicenseModule) SetName(v string) {
 }
 
 // GetParams returns the Params field value if set, zero value otherwise.
-func (o *LicenseModule) GetParams() []int32 {
+func (o *LicenseModule) GetParams() map[string]interface{} {
 	if o == nil || IsNil(o.Params) {
-		var ret []int32
+		var ret map[string]interface{}
 		return ret
 	}
 	return o.Params
@@ -183,9 +183,9 @@ func (o *LicenseModule) GetParams() []int32 {
 
 // GetParamsOk returns a tuple with the Params field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *LicenseModule) GetParamsOk() ([]int32, bool) {
+func (o *LicenseModule) GetParamsOk() (map[string]interface{}, bool) {
 	if o == nil || IsNil(o.Params) {
-		return nil, false
+		return map[string]interface{}{}, false
 	}
 	return o.Params, true
 }
@@ -199,8 +199,8 @@ func (o *LicenseModule) HasParams() bool {
 	return false
 }
 
-// SetParams gets a reference to the given []int32 and assigns it to the Params field.
-func (o *LicenseModule) SetParams(v []int32) {
+// SetParams gets a reference to the given map[string]interface{} and assigns it to the Params field.
+func (o *LicenseModule) SetParams(v map[string]interface{}) {
 	o.Params = v
 }
 

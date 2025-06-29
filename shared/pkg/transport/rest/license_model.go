@@ -154,7 +154,7 @@ type LicenseModule struct {
 	Code        string          `json:"code" example:"PHISHING_AWARENESS" description:"Module code identifier"`
 	Name        string          `json:"name" example:"Phishing Awareness Training" description:"Human-readable module name"`
 	Description string          `json:"description" example:"Interactive phishing awareness training module" description:"Module description"`
-	Params      json.RawMessage `json:"params" description:"Module-specific configuration parameters"`
+	Params      json.RawMessage `json:"params" swaggertype:"object" description:"Module-specific configuration parameters as JSON object"`
 	Version     int             `json:"version" example:"2" description:"Module version number"`
 } // @name LicenseModule
 
