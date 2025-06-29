@@ -12,6 +12,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/rs/zerolog"
+	"go.uber.org/dig"
 
 	"aft/shared"
 )
@@ -32,6 +33,7 @@ type LicenseAppService interface {
 	UploadLicense(ctx context.Context, file multipart.File) (*License, error)
 	ActivateLicense(ctx context.Context, licenseId uuid.UUID) error
 	ActiveLicense(ctx context.Context) (*License, error)
+	LicenseContainer(ctx context.Context, license *License) (*dig.Container, error)
 	Licenses(ctx context.Context, req *GetLicensesRequest) ([]*License, error)
 }
 

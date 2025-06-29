@@ -4,8 +4,12 @@ import (
 	"context"
 	"encoding/binary"
 	"encoding/json"
+	"fmt"
 
 	"github.com/google/uuid"
+	"go.uber.org/dig"
+
+	"aft/shared/pkg/domain/module"
 )
 
 type ModuleCode = string
@@ -52,4 +56,25 @@ type ModuleStorage interface {
 
 type ModuleAppService interface {
 	Modules(ctx context.Context, req *GetModulesRequest) ([]*Module, error)
+}
+
+func UnmarshalModuleParams(moduleCode ModuleCode, raw json.RawMessage, container *dig.Container) error {
+	switch moduleCode {
+	case ModuleCodeAnonymousUsers:
+		var params module.AnonymousUserParams
+		if err := json.Unmarshal(raw, &params); err != nil {
+			return err
+		}
+		return container.Provide(func() *module.AnonymousUserParams { return &params })
+
+	case ModuleCodeExtendedStatistics:
+		var params module.ExtendedStatisticsParams
+		if err := json.Unmarshal(raw, &params); err != nil {
+			return err
+		}
+		return container.Provide(func() *module.ExtendedStatisticsParams { return &params })
+
+	default:
+		return fmt.Errorf("%w: unknown module code: %s", ErrModuleParamsUnmarshal, moduleCode)
+	}
 }

@@ -29,5 +29,8 @@ var (
 
 	ErrLicenseDownload   = errors.New("license download")
 	ErrLicenseNotFound   = errors.New("license not found")
+	ErrLicenseContainer  = errors.New("license container")
 	ErrLicenseActivation = errors.New("license active")
+
+	ErrModuleParamsUnmarshal = errors.New("module params unmarshal")
 )

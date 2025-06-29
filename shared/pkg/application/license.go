@@ -8,6 +8,7 @@ import (
 	"mime/multipart"
 
 	"github.com/google/uuid"
+	"go.uber.org/dig"
 
 	"aft/shared/pkg/domain"
 )
@@ -17,6 +18,7 @@ func NewLicenseAppService(
 	privateKey ed25519.PrivateKey,
 	licenseStorage domain.LicenseStorage,
 	settingsStorage domain.SettingsStorage,
+	moduleStorage domain.ModuleStorage,
 	journalStorage domain.JournalStorage,
 ) domain.LicenseAppService {
 	return &licenseAppService{
@@ -24,6 +26,7 @@ func NewLicenseAppService(
 		privateKey:      privateKey,
 		licenseStorage:  licenseStorage,
 		settingsStorage: settingsStorage,
+		moduleStorage:   moduleStorage,
 		journalStorage:  journalStorage,
 	}
 }
@@ -33,6 +36,7 @@ type licenseAppService struct {
 	privateKey      ed25519.PrivateKey
 	licenseStorage  domain.LicenseStorage
 	settingsStorage domain.SettingsStorage
+	moduleStorage   domain.ModuleStorage
 	journalStorage  domain.JournalStorage
 }
 
@@ -166,4 +170,27 @@ func (s *licenseAppService) Licenses(ctx context.Context, req *domain.GetLicense
 	}
 
 	return licenses, nil
+}
+
+func (s *licenseAppService) LicenseContainer(ctx context.Context, license *domain.License) (*dig.Container, error) {
+	container := dig.New()
+
+	for _, moduleInstance := range license.Modules {
+		modulesReq := &domain.GetModulesRequest{Ids: []uuid.UUID{moduleInstance.ModuleId}}
+		modules, err := s.moduleStorage.Modules(ctx, modulesReq)
+		if err != nil {
+			return nil, err
+		}
+
+		if len(modules) != 1 {
+			return nil, fmt.Errorf("%w: expected one module: %v", domain.ErrLicenseContainer, modules)
+		}
+
+		err = domain.UnmarshalModuleParams(modules[0].Code, moduleInstance.Params, container)
+		if err != nil {
+			return nil, err
+		}
+	}
+
+	return container, nil
 }
