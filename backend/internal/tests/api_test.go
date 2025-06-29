@@ -79,6 +79,7 @@ func (s *ApiSuite) LdapUserApi() (*api_client.APIClient, *api_client.UserSession
 		Password: s.LdapPassword,
 	})
 	s.Require().NoError(err)
+
 	systemSettings, err := s.App.SettingsAppService.SystemSettings(s.Ctx)
 	s.Require().NoError(err)
 	systemSettings.Ldap = true

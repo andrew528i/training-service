@@ -2,6 +2,7 @@ package adapter
 
 import (
 	"context"
+	"encoding/json"
 	"testing"
 
 	"github.com/brianvoe/gofakeit"
@@ -36,15 +37,19 @@ type settingsStorageMock struct {
 	from     string
 }
 
-func (s *settingsStorageMock) SmtpSettings(ctx context.Context) (*domain.SmtpSettings, error) {
-	return &domain.SmtpSettings{
+func (s *settingsStorageMock) Settings(ctx context.Context, category domain.SettingsCategory, settings any) error {
+	smtpSettingsJson, err := json.Marshal(&domain.SmtpSettings{
 		Hostname: "localhost",
 		Port:     s.port,
 		Ssl:      s.ssl,
 		Username: s.username,
 		Password: s.password,
 		From:     s.from,
-	}, nil
+	})
+	if err != nil {
+		return err
+	}
+	return json.Unmarshal(smtpSettingsJson, settings)
 }
 
 type SmtpAdapterSuite struct {

@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/suite"
 
 	"aft/shared"
+	"aft/shared/pkg/application"
 	"aft/shared/pkg/domain"
 	"aft/shared/pkg/repository/adapter"
 	"aft/shared/pkg/repository/storage"
@@ -19,20 +20,25 @@ type UserAuthenticatorSuite struct {
 	userCredentialsStorage domain.UserCredentialsStorage
 	settingsStorage        domain.SettingsStorage
 	userStorage            domain.UserStorage
+	journalStorage         domain.JournalStorage
 	ldapAdapterFactory     domain.LdapAdapterFactory
 	factory                func(username string, password string) domain.UserAuthenticatorService
+
+	settingsAppService domain.SettingsAppService
 
 	testUser *domain.User
 }
 
 func (s *UserAuthenticatorSuite) SetupSuite() {
 	s.PostgresEnabled = true
+	s.ClickhouseEnabled = true
 	s.LdapEnabled = true
 	s.Suite.SetupSuite()
 
 	s.userCredentialsStorage = storage.NewUserCredentialsStorage(s.PostgresConn)
-	s.settingsStorage = storage.NewSettingsStorage(s.PostgresConn, "http://test.example.com/static", "/tmp/test-static")
+	s.settingsStorage = storage.NewSettingsStorage(s.PostgresConn)
 	s.userStorage = storage.NewUserStorage(s.PostgresConn)
+	s.journalStorage = storage.NewJournalStorage(s.ClickhouseConn)
 
 	s.ldapAdapterFactory = adapter.NewLdapAdapterFactory(s.settingsStorage)
 
@@ -42,11 +48,21 @@ func (s *UserAuthenticatorSuite) SetupSuite() {
 		s.ldapAdapterFactory,
 	)
 
+	s.settingsAppService = application.NewSettingsAppService(
+		s.settingsStorage,
+		s.journalStorage,
+		"http://localhost:8888",
+		s.T().TempDir(),
+	)
+	systemSettings, err := s.settingsAppService.SystemSettings(s.Ctx)
+	s.Require().NoError(err)
+	systemSettings.Ldap = true
+	s.Require().NoError(s.settingsAppService.SetSystemSettings(s.Ctx, systemSettings))
+
 	// Create test user
 	s.testUser = new(domain.Factory).User()
 	s.testUser.Active = true
-	err := s.userStorage.CreateUser(s.Ctx, s.testUser)
-	s.Require().NoError(err)
+	s.Require().NoError(s.userStorage.CreateUser(s.Ctx, s.testUser))
 
 	// Set LDAP settings in storage
 	containerPort, err := s.LdapContainer.MappedPort(s.Ctx, "389")
@@ -60,12 +76,12 @@ func (s *UserAuthenticatorSuite) SetupSuite() {
 		Username: s.LdapUsername,
 		Password: s.LdapPassword,
 	}
-	err = s.settingsStorage.SetLdapSettings(s.Ctx, ldapSettings)
+	err = s.settingsAppService.SetLdapSettings(s.Ctx, ldapSettings)
 	s.Require().NoError(err)
 
-	systemSettings := &domain.SystemSettings{Ldap: true}
-	err = s.settingsStorage.SetSystemSettings(s.Ctx, systemSettings)
-	s.Require().NoError(err)
+	//
+	//err = s.settingsAppService.SetSystemSettings(s.Ctx, &domain.SystemSettings{Ldap: true})
+	//s.Require().NoError(err)
 }
 
 func (s *UserAuthenticatorSuite) TestPasswordAuthentication() {
@@ -109,8 +125,8 @@ func (s *UserAuthenticatorSuite) TestLdapAuthentication() {
 }
 
 func (s *UserAuthenticatorSuite) TestLdapDisabled() {
-	systemSettings := &domain.SystemSettings{Ldap: false}
-	err := s.settingsStorage.SetSystemSettings(s.Ctx, systemSettings)
+	systemSettings := &domain.SystemSettings{Ldap: false, StaticBaseUrl: gofakeit.URL(), StaticVolumePath: s.T().TempDir()}
+	err := s.settingsAppService.SetSystemSettings(s.Ctx, systemSettings)
 	s.Require().NoError(err)
 
 	username := gofakeit.Username()

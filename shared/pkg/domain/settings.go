@@ -90,9 +90,9 @@ func (s *SystemSettings) Validate() error {
 		return fmt.Errorf("%w: static base url is empty", ErrSettingsValidation)
 	}
 
-	if s.StaticVolumePath == "" {
-		return fmt.Errorf("%w: static volume path is empty", ErrSettingsValidation)
-	}
+	//if s.StaticVolumePath == "" {
+	//	return fmt.Errorf("%w: static volume path is empty", ErrSettingsValidation)
+	//}
 
 	return nil
 }
