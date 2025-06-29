@@ -14,6 +14,8 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"strings"
+	"os"
 )
 
 
@@ -23,16 +25,10 @@ type AdminLicenseManagementAPIService service
 type ApiApiV1AdminLicenseDownloadLicenseIdGetRequest struct {
 	ctx context.Context
 	ApiService *AdminLicenseManagementAPIService
-	ids *[]string
+	licenseId string
 }
 
-// License IDs to filter by (comma-separated UUIDs)
-func (r ApiApiV1AdminLicenseDownloadLicenseIdGetRequest) Ids(ids []string) ApiApiV1AdminLicenseDownloadLicenseIdGetRequest {
-	r.ids = &ids
-	return r
-}
-
-func (r ApiApiV1AdminLicenseDownloadLicenseIdGetRequest) Execute() (*LicensesResponse, *http.Response, error) {
+func (r ApiApiV1AdminLicenseDownloadLicenseIdGetRequest) Execute() (*os.File, *http.Response, error) {
 	return r.ApiService.ApiV1AdminLicenseDownloadLicenseIdGetExecute(r)
 }
 
@@ -42,23 +38,25 @@ ApiV1AdminLicenseDownloadLicenseIdGet Get licenses list
 Retrieve a list of all licenses in the system with their details, including status, expiration dates, and available modules. Supports filtering by license IDs.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param licenseId License ID (UUID)
  @return ApiApiV1AdminLicenseDownloadLicenseIdGetRequest
 */
-func (a *AdminLicenseManagementAPIService) ApiV1AdminLicenseDownloadLicenseIdGet(ctx context.Context) ApiApiV1AdminLicenseDownloadLicenseIdGetRequest {
+func (a *AdminLicenseManagementAPIService) ApiV1AdminLicenseDownloadLicenseIdGet(ctx context.Context, licenseId string) ApiApiV1AdminLicenseDownloadLicenseIdGetRequest {
 	return ApiApiV1AdminLicenseDownloadLicenseIdGetRequest{
 		ApiService: a,
 		ctx: ctx,
+		licenseId: licenseId,
 	}
 }
 
 // Execute executes the request
-//  @return LicensesResponse
-func (a *AdminLicenseManagementAPIService) ApiV1AdminLicenseDownloadLicenseIdGetExecute(r ApiApiV1AdminLicenseDownloadLicenseIdGetRequest) (*LicensesResponse, *http.Response, error) {
+//  @return *os.File
+func (a *AdminLicenseManagementAPIService) ApiV1AdminLicenseDownloadLicenseIdGetExecute(r ApiApiV1AdminLicenseDownloadLicenseIdGetRequest) (*os.File, *http.Response, error) {
 	var (
 		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
 		formFiles            []formFile
-		localVarReturnValue  *LicensesResponse
+		localVarReturnValue  *os.File
 	)
 
 	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "AdminLicenseManagementAPIService.ApiV1AdminLicenseDownloadLicenseIdGet")
@@ -67,14 +65,12 @@ func (a *AdminLicenseManagementAPIService) ApiV1AdminLicenseDownloadLicenseIdGet
 	}
 
 	localVarPath := localBasePath + "/api/v1/admin/license/download/{license_id}"
+	localVarPath = strings.Replace(localVarPath, "{"+"license_id"+"}", url.PathEscape(parameterValueToString(r.licenseId, "licenseId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
 
-	if r.ids != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "ids", r.ids, "form", "csv")
-	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
 
@@ -115,6 +111,17 @@ func (a *AdminLicenseManagementAPIService) ApiV1AdminLicenseDownloadLicenseIdGet
 			error: localVarHTTPResponse.Status,
 		}
 		if localVarHTTPResponse.StatusCode == 400 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
 			var v ErrorResponse
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
@@ -258,63 +265,53 @@ func (a *AdminLicenseManagementAPIService) ApiV1AdminLicenseGetExecute(r ApiApiV
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
-type ApiApiV1AdminLicensePostRequest struct {
+type ApiApiV1AdminLicenseModuleGetRequest struct {
 	ctx context.Context
 	ApiService *AdminLicenseManagementAPIService
-	request *License
 }
 
-// License body
-func (r ApiApiV1AdminLicensePostRequest) Request(request License) ApiApiV1AdminLicensePostRequest {
-	r.request = &request
-	return r
-}
-
-func (r ApiApiV1AdminLicensePostRequest) Execute() (*LicensesResponse, *http.Response, error) {
-	return r.ApiService.ApiV1AdminLicensePostExecute(r)
+func (r ApiApiV1AdminLicenseModuleGetRequest) Execute() (*LicenseModulesResponse, *http.Response, error) {
+	return r.ApiService.ApiV1AdminLicenseModuleGetExecute(r)
 }
 
 /*
-ApiV1AdminLicensePost Create a new license
+ApiV1AdminLicenseModuleGet Get modules list
 
-Creates a new license
+Retrieve a list of all modules
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
- @return ApiApiV1AdminLicensePostRequest
+ @return ApiApiV1AdminLicenseModuleGetRequest
 */
-func (a *AdminLicenseManagementAPIService) ApiV1AdminLicensePost(ctx context.Context) ApiApiV1AdminLicensePostRequest {
-	return ApiApiV1AdminLicensePostRequest{
+func (a *AdminLicenseManagementAPIService) ApiV1AdminLicenseModuleGet(ctx context.Context) ApiApiV1AdminLicenseModuleGetRequest {
+	return ApiApiV1AdminLicenseModuleGetRequest{
 		ApiService: a,
 		ctx: ctx,
 	}
 }
 
 // Execute executes the request
-//  @return LicensesResponse
-func (a *AdminLicenseManagementAPIService) ApiV1AdminLicensePostExecute(r ApiApiV1AdminLicensePostRequest) (*LicensesResponse, *http.Response, error) {
+//  @return LicenseModulesResponse
+func (a *AdminLicenseManagementAPIService) ApiV1AdminLicenseModuleGetExecute(r ApiApiV1AdminLicenseModuleGetRequest) (*LicenseModulesResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = http.MethodPost
+		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
 		formFiles            []formFile
-		localVarReturnValue  *LicensesResponse
+		localVarReturnValue  *LicenseModulesResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "AdminLicenseManagementAPIService.ApiV1AdminLicensePost")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "AdminLicenseManagementAPIService.ApiV1AdminLicenseModuleGet")
 	if err != nil {
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/admin/license"
+	localVarPath := localBasePath + "/api/v1/admin/license/module"
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
-	if r.request == nil {
-		return localVarReturnValue, nil, reportError("request is required and must be specified")
-	}
 
 	// to determine the Content-Type header
-	localVarHTTPContentTypes := []string{"application/json"}
+	localVarHTTPContentTypes := []string{}
 
 	// set Content-Type header
 	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
@@ -330,8 +327,214 @@ func (a *AdminLicenseManagementAPIService) ApiV1AdminLicensePostExecute(r ApiApi
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	// body params
-	localVarPostBody = r.request
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiApiV1AdminLicensePostRequest struct {
+	ctx context.Context
+	ApiService *AdminLicenseManagementAPIService
+	capacity *int32
+	comment *string
+	contract *string
+	createdAt *string
+	expiresAt *string
+	gracePeriod *string
+	id *string
+	modules *[]LicenseModule
+	signature *string
+	startsAt *string
+	type_ *string
+}
+
+func (r ApiApiV1AdminLicensePostRequest) Capacity(capacity int32) ApiApiV1AdminLicensePostRequest {
+	r.capacity = &capacity
+	return r
+}
+
+func (r ApiApiV1AdminLicensePostRequest) Comment(comment string) ApiApiV1AdminLicensePostRequest {
+	r.comment = &comment
+	return r
+}
+
+func (r ApiApiV1AdminLicensePostRequest) Contract(contract string) ApiApiV1AdminLicensePostRequest {
+	r.contract = &contract
+	return r
+}
+
+func (r ApiApiV1AdminLicensePostRequest) CreatedAt(createdAt string) ApiApiV1AdminLicensePostRequest {
+	r.createdAt = &createdAt
+	return r
+}
+
+func (r ApiApiV1AdminLicensePostRequest) ExpiresAt(expiresAt string) ApiApiV1AdminLicensePostRequest {
+	r.expiresAt = &expiresAt
+	return r
+}
+
+func (r ApiApiV1AdminLicensePostRequest) GracePeriod(gracePeriod string) ApiApiV1AdminLicensePostRequest {
+	r.gracePeriod = &gracePeriod
+	return r
+}
+
+func (r ApiApiV1AdminLicensePostRequest) Id(id string) ApiApiV1AdminLicensePostRequest {
+	r.id = &id
+	return r
+}
+
+func (r ApiApiV1AdminLicensePostRequest) Modules(modules []LicenseModule) ApiApiV1AdminLicensePostRequest {
+	r.modules = &modules
+	return r
+}
+
+func (r ApiApiV1AdminLicensePostRequest) Signature(signature string) ApiApiV1AdminLicensePostRequest {
+	r.signature = &signature
+	return r
+}
+
+func (r ApiApiV1AdminLicensePostRequest) StartsAt(startsAt string) ApiApiV1AdminLicensePostRequest {
+	r.startsAt = &startsAt
+	return r
+}
+
+func (r ApiApiV1AdminLicensePostRequest) Type_(type_ string) ApiApiV1AdminLicensePostRequest {
+	r.type_ = &type_
+	return r
+}
+
+func (r ApiApiV1AdminLicensePostRequest) Execute() (*License, *http.Response, error) {
+	return r.ApiService.ApiV1AdminLicensePostExecute(r)
+}
+
+/*
+ApiV1AdminLicensePost Upload license file
+
+Issue a new license.
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @return ApiApiV1AdminLicensePostRequest
+*/
+func (a *AdminLicenseManagementAPIService) ApiV1AdminLicensePost(ctx context.Context) ApiApiV1AdminLicensePostRequest {
+	return ApiApiV1AdminLicensePostRequest{
+		ApiService: a,
+		ctx: ctx,
+	}
+}
+
+// Execute executes the request
+//  @return License
+func (a *AdminLicenseManagementAPIService) ApiV1AdminLicensePostExecute(r ApiApiV1AdminLicensePostRequest) (*License, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodPost
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  *License
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "AdminLicenseManagementAPIService.ApiV1AdminLicensePost")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/api/v1/admin/license"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"multipart/form-data"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	if r.capacity != nil {
+		parameterAddToHeaderOrQuery(localVarFormParams, "capacity", r.capacity, "", "")
+	}
+	if r.comment != nil {
+		parameterAddToHeaderOrQuery(localVarFormParams, "comment", r.comment, "", "")
+	}
+	if r.contract != nil {
+		parameterAddToHeaderOrQuery(localVarFormParams, "contract", r.contract, "", "")
+	}
+	if r.createdAt != nil {
+		parameterAddToHeaderOrQuery(localVarFormParams, "created_at", r.createdAt, "", "")
+	}
+	if r.expiresAt != nil {
+		parameterAddToHeaderOrQuery(localVarFormParams, "expires_at", r.expiresAt, "", "")
+	}
+	if r.gracePeriod != nil {
+		parameterAddToHeaderOrQuery(localVarFormParams, "grace_period", r.gracePeriod, "", "")
+	}
+	if r.id != nil {
+		parameterAddToHeaderOrQuery(localVarFormParams, "id", r.id, "", "")
+	}
+	if r.modules != nil {
+		parameterAddToHeaderOrQuery(localVarFormParams, "modules", r.modules, "", "csv")
+	}
+	if r.signature != nil {
+		parameterAddToHeaderOrQuery(localVarFormParams, "signature", r.signature, "", "")
+	}
+	if r.startsAt != nil {
+		parameterAddToHeaderOrQuery(localVarFormParams, "starts_at", r.startsAt, "", "")
+	}
+	if r.type_ != nil {
+		parameterAddToHeaderOrQuery(localVarFormParams, "type", r.type_, "", "")
+	}
 	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err

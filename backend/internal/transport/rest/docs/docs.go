@@ -1755,12 +1755,6 @@ const docTemplate = `{
         "LicenseModule": {
             "type": "object",
             "properties": {
-                "args": {
-                    "type": "array",
-                    "items": {
-                        "type": "integer"
-                    }
-                },
                 "code": {
                     "type": "string",
                     "example": "PHISHING_AWARENESS"
@@ -1776,6 +1770,12 @@ const docTemplate = `{
                 "name": {
                     "type": "string",
                     "example": "Phishing Awareness Training"
+                },
+                "params": {
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    }
                 },
                 "version": {
                     "type": "integer",

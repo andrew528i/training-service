@@ -207,10 +207,6 @@ definitions:
     type: object
   LicenseModule:
     properties:
-      args:
-        items:
-          type: integer
-        type: array
       code:
         example: PHISHING_AWARENESS
         type: string
@@ -223,6 +219,10 @@ definitions:
       name:
         example: Phishing Awareness Training
         type: string
+      params:
+        items:
+          type: integer
+        type: array
       version:
         example: 2
         type: integer

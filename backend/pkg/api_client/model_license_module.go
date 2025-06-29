@@ -19,11 +19,11 @@ var _ MappedNullable = &LicenseModule{}
 
 // LicenseModule struct for LicenseModule
 type LicenseModule struct {
-	Args []int32 `json:"args,omitempty"`
 	Code *string `json:"code,omitempty"`
 	Description *string `json:"description,omitempty"`
 	ModuleId *string `json:"module_id,omitempty"`
 	Name *string `json:"name,omitempty"`
+	Params []int32 `json:"params,omitempty"`
 	Version *int32 `json:"version,omitempty"`
 }
 
@@ -42,38 +42,6 @@ func NewLicenseModule() *LicenseModule {
 func NewLicenseModuleWithDefaults() *LicenseModule {
 	this := LicenseModule{}
 	return &this
-}
-
-// GetArgs returns the Args field value if set, zero value otherwise.
-func (o *LicenseModule) GetArgs() []int32 {
-	if o == nil || IsNil(o.Args) {
-		var ret []int32
-		return ret
-	}
-	return o.Args
-}
-
-// GetArgsOk returns a tuple with the Args field value if set, nil otherwise
-// and a boolean to check if the value has been set.
-func (o *LicenseModule) GetArgsOk() ([]int32, bool) {
-	if o == nil || IsNil(o.Args) {
-		return nil, false
-	}
-	return o.Args, true
-}
-
-// HasArgs returns a boolean if a field has been set.
-func (o *LicenseModule) HasArgs() bool {
-	if o != nil && !IsNil(o.Args) {
-		return true
-	}
-
-	return false
-}
-
-// SetArgs gets a reference to the given []int32 and assigns it to the Args field.
-func (o *LicenseModule) SetArgs(v []int32) {
-	o.Args = v
 }
 
 // GetCode returns the Code field value if set, zero value otherwise.
@@ -204,6 +172,38 @@ func (o *LicenseModule) SetName(v string) {
 	o.Name = &v
 }
 
+// GetParams returns the Params field value if set, zero value otherwise.
+func (o *LicenseModule) GetParams() []int32 {
+	if o == nil || IsNil(o.Params) {
+		var ret []int32
+		return ret
+	}
+	return o.Params
+}
+
+// GetParamsOk returns a tuple with the Params field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *LicenseModule) GetParamsOk() ([]int32, bool) {
+	if o == nil || IsNil(o.Params) {
+		return nil, false
+	}
+	return o.Params, true
+}
+
+// HasParams returns a boolean if a field has been set.
+func (o *LicenseModule) HasParams() bool {
+	if o != nil && !IsNil(o.Params) {
+		return true
+	}
+
+	return false
+}
+
+// SetParams gets a reference to the given []int32 and assigns it to the Params field.
+func (o *LicenseModule) SetParams(v []int32) {
+	o.Params = v
+}
+
 // GetVersion returns the Version field value if set, zero value otherwise.
 func (o *LicenseModule) GetVersion() int32 {
 	if o == nil || IsNil(o.Version) {
@@ -246,9 +246,6 @@ func (o LicenseModule) MarshalJSON() ([]byte, error) {
 
 func (o LicenseModule) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	if !IsNil(o.Args) {
-		toSerialize["args"] = o.Args
-	}
 	if !IsNil(o.Code) {
 		toSerialize["code"] = o.Code
 	}
@@ -260,6 +257,9 @@ func (o LicenseModule) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.Name) {
 		toSerialize["name"] = o.Name
+	}
+	if !IsNil(o.Params) {
+		toSerialize["params"] = o.Params
 	}
 	if !IsNil(o.Version) {
 		toSerialize["version"] = o.Version

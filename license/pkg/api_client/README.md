@@ -82,7 +82,8 @@ Class | Method | HTTP request | Description
 *AdminJournalManagementAPI* | [**ApiV1AdminJournalGet**](docs/AdminJournalManagementAPI.md#apiv1adminjournalget) | **Get** /api/v1/admin/journal | Get journal entries
 *AdminLicenseManagementAPI* | [**ApiV1AdminLicenseDownloadLicenseIdGet**](docs/AdminLicenseManagementAPI.md#apiv1adminlicensedownloadlicenseidget) | **Get** /api/v1/admin/license/download/{license_id} | Get licenses list
 *AdminLicenseManagementAPI* | [**ApiV1AdminLicenseGet**](docs/AdminLicenseManagementAPI.md#apiv1adminlicenseget) | **Get** /api/v1/admin/license | Get licenses list
-*AdminLicenseManagementAPI* | [**ApiV1AdminLicensePost**](docs/AdminLicenseManagementAPI.md#apiv1adminlicensepost) | **Post** /api/v1/admin/license | Create a new license
+*AdminLicenseManagementAPI* | [**ApiV1AdminLicenseModuleGet**](docs/AdminLicenseManagementAPI.md#apiv1adminlicensemoduleget) | **Get** /api/v1/admin/license/module | Get modules list
+*AdminLicenseManagementAPI* | [**ApiV1AdminLicensePost**](docs/AdminLicenseManagementAPI.md#apiv1adminlicensepost) | **Post** /api/v1/admin/license | Upload license file
 *AdminSettingsManagementAPI* | [**ApiV1AdminSettingsLdapGet**](docs/AdminSettingsManagementAPI.md#apiv1adminsettingsldapget) | **Get** /api/v1/admin/settings/ldap | Get LDAP settings
 *AdminSettingsManagementAPI* | [**ApiV1AdminSettingsLdapPut**](docs/AdminSettingsManagementAPI.md#apiv1adminsettingsldapput) | **Put** /api/v1/admin/settings/ldap | Update LDAP settings
 *AdminSettingsManagementAPI* | [**ApiV1AdminSettingsSmtpGet**](docs/AdminSettingsManagementAPI.md#apiv1adminsettingssmtpget) | **Get** /api/v1/admin/settings/smtp | Get SMTP settings
@@ -110,6 +111,7 @@ Class | Method | HTTP request | Description
  - [LdapSettings](docs/LdapSettings.md)
  - [License](docs/License.md)
  - [LicenseModule](docs/LicenseModule.md)
+ - [LicenseModulesResponse](docs/LicenseModulesResponse.md)
  - [LicensesResponse](docs/LicensesResponse.md)
  - [Pagination](docs/Pagination.md)
  - [ResetUserPasswordRequest](docs/ResetUserPasswordRequest.md)

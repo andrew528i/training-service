@@ -157,10 +157,6 @@ definitions:
     type: object
   LicenseModule:
     properties:
-      args:
-        items:
-          type: integer
-        type: array
       code:
         example: PHISHING_AWARENESS
         type: string
@@ -173,9 +169,20 @@ definitions:
       name:
         example: Phishing Awareness Training
         type: string
+      params:
+        items:
+          type: integer
+        type: array
       version:
         example: 2
         type: integer
+    type: object
+  LicenseModulesResponse:
+    properties:
+      modules:
+        items:
+          $ref: '#/definitions/LicenseModule'
+        type: array
     type: object
   LicensesResponse:
     properties:
@@ -508,10 +515,10 @@ paths:
       - Admin - License Management
     post:
       consumes:
-      - application/json
-      description: Creates a new license
+      - multipart/form-data
+      description: Issue a new license.
       parameters:
-      - description: License body
+      - description: License to issue params, signature not needed here
         in: body
         name: request
         required: true
@@ -521,16 +528,16 @@ paths:
       - application/json
       responses:
         "200":
-          description: List of licenses retrieved successfully
+          description: License uploaded and processed successfully
           schema:
-            $ref: '#/definitions/LicensesResponse'
+            $ref: '#/definitions/License'
         "400":
-          description: Bad request - invalid parameters
+          description: Bad request
           schema:
             $ref: '#/definitions/ErrorResponse'
       security:
       - BearerAuth: []
-      summary: Create a new license
+      summary: Upload license file
       tags:
       - Admin - License Management
   /api/v1/admin/license/download/{license_id}:
@@ -541,27 +548,50 @@ paths:
         including status, expiration dates, and available modules. Supports filtering
         by license IDs.
       parameters:
-      - collectionFormat: csv
-        description: License IDs to filter by (comma-separated UUIDs)
-        in: query
-        items:
-          type: string
-        name: ids
-        type: array
+      - description: License ID (UUID)
+        in: path
+        name: license_id
+        required: true
+        type: string
       produces:
       - application/json
       responses:
         "200":
-          description: List of licenses retrieved successfully
+          description: OK
           schema:
-            $ref: '#/definitions/LicensesResponse'
+            type: file
+        "400":
+          description: Bad request - invalid license ID format
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get licenses list
+      tags:
+      - Admin - License Management
+  /api/v1/admin/license/module:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve a list of all modules
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: List of license modules retrieved successfully
+          schema:
+            $ref: '#/definitions/LicenseModulesResponse'
         "400":
           description: Bad request - invalid parameters or UUID format
           schema:
             $ref: '#/definitions/ErrorResponse'
       security:
       - BearerAuth: []
-      summary: Get licenses list
+      summary: Get modules list
       tags:
       - Admin - License Management
   /api/v1/admin/settings/ldap:

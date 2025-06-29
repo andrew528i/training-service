@@ -1375,21 +1375,21 @@ components:
         type: enterprise
         grace_period: 720h
         modules:
-        - args:
-          - 0
-          - 0
-          code: PHISHING_AWARENESS
+        - code: PHISHING_AWARENESS
           module_id: 456e7890-e89b-12d3-a456-426614174000
           name: Phishing Awareness Training
           description: Interactive phishing awareness training module
+          params:
+          - 0
+          - 0
           version: 2
-        - args:
-          - 0
-          - 0
-          code: PHISHING_AWARENESS
+        - code: PHISHING_AWARENESS
           module_id: 456e7890-e89b-12d3-a456-426614174000
           name: Phishing Awareness Training
           description: Interactive phishing awareness training module
+          params:
+          - 0
+          - 0
           version: 2
         capacity: 1000
       properties:
@@ -1429,19 +1429,15 @@ components:
       type: object
     LicenseModule:
       example:
-        args:
-        - 0
-        - 0
         code: PHISHING_AWARENESS
         module_id: 456e7890-e89b-12d3-a456-426614174000
         name: Phishing Awareness Training
         description: Interactive phishing awareness training module
+        params:
+        - 0
+        - 0
         version: 2
       properties:
-        args:
-          items:
-            type: integer
-          type: array
         code:
           example: PHISHING_AWARENESS
           type: string
@@ -1454,6 +1450,10 @@ components:
         name:
           example: Phishing Awareness Training
           type: string
+        params:
+          items:
+            type: integer
+          type: array
         version:
           example: 2
           type: integer
@@ -1484,21 +1484,21 @@ components:
           type: enterprise
           grace_period: 720h
           modules:
-          - args:
-            - 0
-            - 0
-            code: PHISHING_AWARENESS
+          - code: PHISHING_AWARENESS
             module_id: 456e7890-e89b-12d3-a456-426614174000
             name: Phishing Awareness Training
             description: Interactive phishing awareness training module
+            params:
+            - 0
+            - 0
             version: 2
-          - args:
-            - 0
-            - 0
-            code: PHISHING_AWARENESS
+          - code: PHISHING_AWARENESS
             module_id: 456e7890-e89b-12d3-a456-426614174000
             name: Phishing Awareness Training
             description: Interactive phishing awareness training module
+            params:
+            - 0
+            - 0
             version: 2
           capacity: 1000
         - starts_at: 2024-01-01T00:00:00Z
@@ -1511,21 +1511,21 @@ components:
           type: enterprise
           grace_period: 720h
           modules:
-          - args:
-            - 0
-            - 0
-            code: PHISHING_AWARENESS
+          - code: PHISHING_AWARENESS
             module_id: 456e7890-e89b-12d3-a456-426614174000
             name: Phishing Awareness Training
             description: Interactive phishing awareness training module
+            params:
+            - 0
+            - 0
             version: 2
-          - args:
-            - 0
-            - 0
-            code: PHISHING_AWARENESS
+          - code: PHISHING_AWARENESS
             module_id: 456e7890-e89b-12d3-a456-426614174000
             name: Phishing Awareness Training
             description: Interactive phishing awareness training module
+            params:
+            - 0
+            - 0
             version: 2
           capacity: 1000
         active:
@@ -1539,21 +1539,21 @@ components:
           type: enterprise
           grace_period: 720h
           modules:
-          - args:
-            - 0
-            - 0
-            code: PHISHING_AWARENESS
+          - code: PHISHING_AWARENESS
             module_id: 456e7890-e89b-12d3-a456-426614174000
             name: Phishing Awareness Training
             description: Interactive phishing awareness training module
+            params:
+            - 0
+            - 0
             version: 2
-          - args:
-            - 0
-            - 0
-            code: PHISHING_AWARENESS
+          - code: PHISHING_AWARENESS
             module_id: 456e7890-e89b-12d3-a456-426614174000
             name: Phishing Awareness Training
             description: Interactive phishing awareness training module
+            params:
+            - 0
+            - 0
             version: 2
           capacity: 1000
       properties:

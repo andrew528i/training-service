@@ -4,11 +4,11 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**Args** | Pointer to **[]int32** |  | [optional] 
 **Code** | Pointer to **string** |  | [optional] 
 **Description** | Pointer to **string** |  | [optional] 
 **ModuleId** | Pointer to **string** |  | [optional] 
 **Name** | Pointer to **string** |  | [optional] 
+**Params** | Pointer to **[]int32** |  | [optional] 
 **Version** | Pointer to **int32** |  | [optional] 
 
 ## Methods
@@ -29,31 +29,6 @@ will change when the set of required properties is changed
 NewLicenseModuleWithDefaults instantiates a new LicenseModule object
 This constructor will only assign default values to properties that have it defined,
 but it doesn't guarantee that properties required by API are set
-
-### GetArgs
-
-`func (o *LicenseModule) GetArgs() []int32`
-
-GetArgs returns the Args field if non-nil, zero value otherwise.
-
-### GetArgsOk
-
-`func (o *LicenseModule) GetArgsOk() (*[]int32, bool)`
-
-GetArgsOk returns a tuple with the Args field if it's non-nil, zero value otherwise
-and a boolean to check if the value has been set.
-
-### SetArgs
-
-`func (o *LicenseModule) SetArgs(v []int32)`
-
-SetArgs sets Args field to given value.
-
-### HasArgs
-
-`func (o *LicenseModule) HasArgs() bool`
-
-HasArgs returns a boolean if a field has been set.
 
 ### GetCode
 
@@ -154,6 +129,31 @@ SetName sets Name field to given value.
 `func (o *LicenseModule) HasName() bool`
 
 HasName returns a boolean if a field has been set.
+
+### GetParams
+
+`func (o *LicenseModule) GetParams() []int32`
+
+GetParams returns the Params field if non-nil, zero value otherwise.
+
+### GetParamsOk
+
+`func (o *LicenseModule) GetParamsOk() (*[]int32, bool)`
+
+GetParamsOk returns a tuple with the Params field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetParams
+
+`func (o *LicenseModule) SetParams(v []int32)`
+
+SetParams sets Params field to given value.
+
+### HasParams
+
+`func (o *LicenseModule) HasParams() bool`
+
+HasParams returns a boolean if a field has been set.
 
 ### GetVersion
 

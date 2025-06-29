@@ -214,9 +214,9 @@
                         "BearerAuth": []
                     }
                 ],
-                "description": "Creates a new license",
+                "description": "Issue a new license.",
                 "consumes": [
-                    "application/json"
+                    "multipart/form-data"
                 ],
                 "produces": [
                     "application/json"
@@ -224,10 +224,10 @@
                 "tags": [
                     "Admin - License Management"
                 ],
-                "summary": "Create a new license",
+                "summary": "Upload license file",
                 "parameters": [
                     {
-                        "description": "License body",
+                        "description": "License to issue params, signature not needed here",
                         "name": "request",
                         "in": "body",
                         "required": true,
@@ -238,13 +238,13 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "List of licenses retrieved successfully",
+                        "description": "License uploaded and processed successfully",
                         "schema": {
-                            "$ref": "#/definitions/LicensesResponse"
+                            "$ref": "#/definitions/License"
                         }
                     },
                     "400": {
-                        "description": "Bad request - invalid parameters",
+                        "description": "Bad request",
                         "schema": {
                             "$ref": "#/definitions/ErrorResponse"
                         }
@@ -272,21 +272,58 @@
                 "summary": "Get licenses list",
                 "parameters": [
                     {
-                        "type": "array",
-                        "items": {
-                            "type": "string"
-                        },
-                        "collectionFormat": "csv",
-                        "description": "License IDs to filter by (comma-separated UUIDs)",
-                        "name": "ids",
-                        "in": "query"
+                        "type": "string",
+                        "description": "License ID (UUID)",
+                        "name": "license_id",
+                        "in": "path",
+                        "required": true
                     }
                 ],
                 "responses": {
                     "200": {
-                        "description": "List of licenses retrieved successfully",
+                        "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/LicensesResponse"
+                            "type": "file"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request - invalid license ID format",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/license/module": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Retrieve a list of all modules",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Admin - License Management"
+                ],
+                "summary": "Get modules list",
+                "responses": {
+                    "200": {
+                        "description": "List of license modules retrieved successfully",
+                        "schema": {
+                            "$ref": "#/definitions/LicenseModulesResponse"
                         }
                     },
                     "400": {
@@ -1111,12 +1148,6 @@
         "LicenseModule": {
             "type": "object",
             "properties": {
-                "args": {
-                    "type": "array",
-                    "items": {
-                        "type": "integer"
-                    }
-                },
                 "code": {
                     "type": "string",
                     "example": "PHISHING_AWARENESS"
@@ -1133,9 +1164,26 @@
                     "type": "string",
                     "example": "Phishing Awareness Training"
                 },
+                "params": {
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    }
+                },
                 "version": {
                     "type": "integer",
                     "example": 2
+                }
+            }
+        },
+        "LicenseModulesResponse": {
+            "type": "object",
+            "properties": {
+                "modules": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/LicenseModule"
+                    }
                 }
             }
         },

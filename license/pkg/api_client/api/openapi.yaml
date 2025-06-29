@@ -157,30 +157,30 @@ paths:
       tags:
       - Admin - License Management
     post:
-      description: Creates a new license
+      description: Issue a new license.
       requestBody:
         content:
-          application/json:
+          multipart/form-data:
             schema:
               $ref: "#/components/schemas/License"
-        description: License body
+        description: "License to issue params, signature not needed here"
         required: true
       responses:
         "200":
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/LicensesResponse"
-          description: List of licenses retrieved successfully
+                $ref: "#/components/schemas/License"
+          description: License uploaded and processed successfully
         "400":
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-          description: Bad request - invalid parameters
+          description: Bad request
       security:
       - BearerAuth: []
-      summary: Create a new license
+      summary: Upload license file
       tags:
       - Admin - License Management
       x-codegen-request-body-name: request
@@ -190,22 +190,47 @@ paths:
         \ including status, expiration dates, and available modules. Supports filtering\
         \ by license IDs."
       parameters:
-      - description: License IDs to filter by (comma-separated UUIDs)
-        explode: false
-        in: query
-        name: ids
+      - description: License ID (UUID)
+        in: path
+        name: license_id
+        required: true
         schema:
-          items:
-            type: string
-          type: array
-        style: form
+          type: string
       responses:
         "200":
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/LicensesResponse"
-          description: List of licenses retrieved successfully
+                format: binary
+                type: string
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Bad request - invalid license ID format
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Internal server error
+      security:
+      - BearerAuth: []
+      summary: Get licenses list
+      tags:
+      - Admin - License Management
+  /api/v1/admin/license/module:
+    get:
+      description: Retrieve a list of all modules
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LicenseModulesResponse"
+          description: List of license modules retrieved successfully
         "400":
           content:
             application/json:
@@ -214,7 +239,7 @@ paths:
           description: Bad request - invalid parameters or UUID format
       security:
       - BearerAuth: []
-      summary: Get licenses list
+      summary: Get modules list
       tags:
       - Admin - License Management
   /api/v1/admin/settings/ldap:
@@ -838,21 +863,21 @@ components:
         type: enterprise
         grace_period: 720h
         modules:
-        - args:
-          - 0
-          - 0
-          code: PHISHING_AWARENESS
+        - code: PHISHING_AWARENESS
           module_id: 456e7890-e89b-12d3-a456-426614174000
           name: Phishing Awareness Training
           description: Interactive phishing awareness training module
+          params:
+          - 0
+          - 0
           version: 2
-        - args:
-          - 0
-          - 0
-          code: PHISHING_AWARENESS
+        - code: PHISHING_AWARENESS
           module_id: 456e7890-e89b-12d3-a456-426614174000
           name: Phishing Awareness Training
           description: Interactive phishing awareness training module
+          params:
+          - 0
+          - 0
           version: 2
         capacity: 1000
       properties:
@@ -892,19 +917,15 @@ components:
       type: object
     LicenseModule:
       example:
-        args:
-        - 0
-        - 0
         code: PHISHING_AWARENESS
         module_id: 456e7890-e89b-12d3-a456-426614174000
         name: Phishing Awareness Training
         description: Interactive phishing awareness training module
+        params:
+        - 0
+        - 0
         version: 2
       properties:
-        args:
-          items:
-            type: integer
-          type: array
         code:
           example: PHISHING_AWARENESS
           type: string
@@ -917,9 +938,38 @@ components:
         name:
           example: Phishing Awareness Training
           type: string
+        params:
+          items:
+            type: integer
+          type: array
         version:
           example: 2
           type: integer
+      type: object
+    LicenseModulesResponse:
+      example:
+        modules:
+        - code: PHISHING_AWARENESS
+          module_id: 456e7890-e89b-12d3-a456-426614174000
+          name: Phishing Awareness Training
+          description: Interactive phishing awareness training module
+          params:
+          - 0
+          - 0
+          version: 2
+        - code: PHISHING_AWARENESS
+          module_id: 456e7890-e89b-12d3-a456-426614174000
+          name: Phishing Awareness Training
+          description: Interactive phishing awareness training module
+          params:
+          - 0
+          - 0
+          version: 2
+      properties:
+        modules:
+          items:
+            $ref: "#/components/schemas/LicenseModule"
+          type: array
       type: object
     LicensesResponse:
       example:
@@ -934,21 +984,21 @@ components:
           type: enterprise
           grace_period: 720h
           modules:
-          - args:
-            - 0
-            - 0
-            code: PHISHING_AWARENESS
+          - code: PHISHING_AWARENESS
             module_id: 456e7890-e89b-12d3-a456-426614174000
             name: Phishing Awareness Training
             description: Interactive phishing awareness training module
+            params:
+            - 0
+            - 0
             version: 2
-          - args:
-            - 0
-            - 0
-            code: PHISHING_AWARENESS
+          - code: PHISHING_AWARENESS
             module_id: 456e7890-e89b-12d3-a456-426614174000
             name: Phishing Awareness Training
             description: Interactive phishing awareness training module
+            params:
+            - 0
+            - 0
             version: 2
           capacity: 1000
         - starts_at: 2024-01-01T00:00:00Z
@@ -961,21 +1011,21 @@ components:
           type: enterprise
           grace_period: 720h
           modules:
-          - args:
-            - 0
-            - 0
-            code: PHISHING_AWARENESS
+          - code: PHISHING_AWARENESS
             module_id: 456e7890-e89b-12d3-a456-426614174000
             name: Phishing Awareness Training
             description: Interactive phishing awareness training module
+            params:
+            - 0
+            - 0
             version: 2
-          - args:
-            - 0
-            - 0
-            code: PHISHING_AWARENESS
+          - code: PHISHING_AWARENESS
             module_id: 456e7890-e89b-12d3-a456-426614174000
             name: Phishing Awareness Training
             description: Interactive phishing awareness training module
+            params:
+            - 0
+            - 0
             version: 2
           capacity: 1000
       properties:
