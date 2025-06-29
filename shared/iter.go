@@ -9,3 +9,15 @@ func Map[E any, T any](s []E, f func(E) T) []T {
 
 	return result
 }
+
+func Filter[E any](s []E, f func(E) bool) []E {
+	var result []E
+
+	for _, elem := range s {
+		if f(elem) {
+			result = append(result, elem)
+		}
+	}
+
+	return result
+}

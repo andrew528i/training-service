@@ -17,7 +17,7 @@ type SettingsStorageSuite struct {
 func (s *SettingsStorageSuite) SetupSuite() {
 	s.PostgresEnabled = true
 	s.Suite.SetupSuite()
-	s.storage = NewSettingsStorage(s.PostgresConn, "http://test.example.com/static", "/tmp/test-static")
+	s.storage = NewSettingsStorage(s.PostgresConn)
 }
 
 func (s *SettingsStorageSuite) TestSmtpSettings() {

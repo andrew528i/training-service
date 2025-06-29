@@ -16,6 +16,7 @@ func New(
 	userAppService sharedDomain.UserAppService,
 	settingsAppService sharedDomain.SettingsAppService,
 	licenseAppService sharedDomain.LicenseAppService,
+	moduleAppService sharedDomain.ModuleAppService,
 	journalAppService sharedDomain.JournalAppService,
 ) *fiber.App {
 	app := fiber.New()
@@ -52,12 +53,13 @@ func New(
 		Get("system", settings.getSystemSettings).
 		Put("system", settings.updateSystemSettings)
 
-	license := newLicenseHandler(licenseAppService)
+	license := newLicenseHandler(licenseAppService, moduleAppService)
 	admin.Group("license").
 		Use(userMiddleware).
-		Post("", license.createLicense).
+		Post("", license.issueLicense).
 		Get("download/:license_id", license.downloadLicense).
-		Get("", license.getLicenses)
+		Get("", license.getLicenses).
+		Get("module", license.getModules)
 
 	journal := newJournalHandler(journalAppService)
 	admin.Group("journal").

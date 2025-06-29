@@ -26,4 +26,7 @@ var (
 	ErrJournalEntryValidation = errors.New("journal entry validation")
 
 	ErrSmtpSendMessage = errors.New("smtp send message")
+
+	ErrLicenseDownload = errors.New("license download")
+	ErrLicenseNotFound = errors.New("license not found")
 )

@@ -50,6 +50,7 @@ type Application struct {
 	SettingsStorage        sharedDomain.SettingsStorage
 	JournalStorage         sharedDomain.JournalStorage
 	LicenseStorage         sharedDomain.LicenseStorage
+	ModuleStorage          sharedDomain.ModuleStorage
 	SmtpAdapter            sharedDomain.SmtpAdapter
 
 	// service
@@ -63,6 +64,7 @@ type Application struct {
 	UserAppService     sharedDomain.UserAppService
 	SettingsAppService sharedDomain.SettingsAppService
 	LicenseAppService  sharedDomain.LicenseAppService
+	ModuleAppService   sharedDomain.ModuleAppService
 	JournalAppService  sharedDomain.JournalAppService
 
 	// transport
@@ -100,6 +102,7 @@ func (s *Application) Initialize() error {
 	s.UserStorage = sharedStorage.NewUserStorage(s.PostgresConnection)
 	s.UserCredentialsStorage = sharedStorage.NewUserCredentialsStorage(s.PostgresConnection)
 	s.LicenseStorage = sharedStorage.NewLicenseStorage(s.PostgresConnection)
+	s.ModuleStorage = sharedStorage.NewModuleStorage()
 	s.SettingsStorage = sharedStorage.NewSettingsStorage(s.PostgresConnection)
 	s.JournalStorage = sharedStorage.NewJournalStorage(s.ClickhouseConnection)
 	s.SmtpAdapter = sharedAdapter.NewSmtpAdapter(s.SettingsStorage)
@@ -146,6 +149,7 @@ func (s *Application) Initialize() error {
 		s.LicenseStorage,
 		s.JournalStorage,
 	)
+	s.ModuleAppService = sharedApplication.NewModuleAppService(s.ModuleStorage)
 
 	s.JournalAppService = sharedApplication.NewJournalAppService(s.JournalStorage, s.UserAppService)
 
@@ -155,6 +159,7 @@ func (s *Application) Initialize() error {
 		s.UserAppService,
 		s.SettingsAppService,
 		s.LicenseAppService,
+		s.ModuleAppService,
 		s.JournalAppService,
 	)
 

@@ -6,6 +6,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
+	"sort"
 	"time"
 
 	"github.com/google/uuid"
@@ -24,8 +25,11 @@ type LicenseStorage interface {
 }
 
 type LicenseAppService interface {
-	SignLicense(ctx context.Context, license *License) error
-	CreateLicense(ctx context.Context, license *License) error
+	IssueLicense(ctx context.Context, license *License) (*License, error)
+	DownloadLicense(ctx context.Context, licenseId uuid.UUID) ([]byte, error)
+	UploadLicense(ctx context.Context, license *License) error
+	ActivateLicense(ctx context.Context, licenseId uuid.UUID) error
+	ActiveLicense(ctx context.Context) (*License, error)
 	Licenses(ctx context.Context, req *GetLicensesRequest) ([]*License, error)
 }
 
@@ -42,7 +46,7 @@ type License struct {
 	StartsAt  time.Time
 	ExpiresAt time.Time
 
-	Modules   []ModuleInstance
+	Modules   []*ModuleInstance
 	Signature []byte
 }
 
@@ -72,7 +76,11 @@ func (s *License) Validate(signature bool) error {
 		return fmt.Errorf("%w: signature", shared.ErrLicenseValidation)
 	}
 
-	// TODO: add modules validation
+	for _, m := range s.Modules {
+		if err := m.Validate(); err != nil {
+			return err
+		}
+	}
 
 	return nil
 }
@@ -96,7 +104,15 @@ func (s *License) Hash(ctx context.Context) (result []byte, err error) {
 	h.Write([]byte(fmt.Sprintf("%d", s.StartsAt.Unix())))
 	h.Write([]byte(fmt.Sprintf("%d", s.ExpiresAt.Unix())))
 
-	// TODO: add modules
+	// modules
+	sort.Slice(s.Modules, func(i, j int) bool {
+		return s.Modules[i].ModuleId.String() > s.Modules[j].ModuleId.String()
+	})
+
+	for _, m := range s.Modules {
+		h.Write(m.ModuleId[:])
+		h.Write(m.Params)
+	}
 
 	result = h.Sum(nil)
 	zerolog.Ctx(ctx).Debug().
