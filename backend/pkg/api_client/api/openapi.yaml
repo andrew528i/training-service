@@ -291,6 +291,35 @@ paths:
       summary: Upload license file
       tags:
       - Admin - License Management
+  /api/v1/admin/license/activate:
+    post:
+      description: Activate a new license
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ActivateLicenseRequest'
+        description: "License to issue params, signature not needed here"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/License'
+          description: License uploaded and processed successfully
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Bad request
+      security:
+      - BearerAuth: []
+      summary: Activate license
+      tags:
+      - Admin - License Management
+      x-codegen-request-body-name: request
   /api/v1/admin/settings/ldap:
     get:
       description: Retrieves the current LDAP server configuration
@@ -1057,6 +1086,11 @@ paths:
       x-codegen-request-body-name: request
 components:
   schemas:
+    ActivateLicenseRequest:
+      properties:
+        license_id:
+          type: string
+      type: object
     Client:
       example:
         external_id: client-123
@@ -1373,7 +1407,7 @@ components:
         comment: Enterprise license for company XYZ
         id: 123e4567-e89b-12d3-a456-426614174000
         type: enterprise
-        grace_period: 720h
+        grace_period: 24
         modules:
         - code: PHISHING_AWARENESS
           module_id: 456e7890-e89b-12d3-a456-426614174000
@@ -1409,8 +1443,8 @@ components:
           example: 2025-01-01T00:00:00Z
           type: string
         grace_period:
-          example: 720h
-          type: string
+          example: 24
+          type: integer
         id:
           example: 123e4567-e89b-12d3-a456-426614174000
           type: string
@@ -1482,7 +1516,7 @@ components:
           comment: Enterprise license for company XYZ
           id: 123e4567-e89b-12d3-a456-426614174000
           type: enterprise
-          grace_period: 720h
+          grace_period: 24
           modules:
           - code: PHISHING_AWARENESS
             module_id: 456e7890-e89b-12d3-a456-426614174000
@@ -1509,7 +1543,7 @@ components:
           comment: Enterprise license for company XYZ
           id: 123e4567-e89b-12d3-a456-426614174000
           type: enterprise
-          grace_period: 720h
+          grace_period: 24
           modules:
           - code: PHISHING_AWARENESS
             module_id: 456e7890-e89b-12d3-a456-426614174000
@@ -1537,7 +1571,7 @@ components:
           comment: Enterprise license for company XYZ
           id: 123e4567-e89b-12d3-a456-426614174000
           type: enterprise
-          grace_period: 720h
+          grace_period: 24
           modules:
           - code: PHISHING_AWARENESS
             module_id: 456e7890-e89b-12d3-a456-426614174000

@@ -158,8 +158,7 @@ func (s *AdminLicenseSuite) TestLicense_Upload_Get() {
 	s.Run("upload tampered", func() {
 		// Create valid license, sign it, then tamper with it
 		tamperedLicense := factory.License()
-		err := s.App.LicenseAppService.SignLicense(s.Ctx, tamperedLicense)
-		s.Require().NoError(err)
+		s.Require().NoError(s.App.LicenseAppService.SignLicense(s.Ctx, tamperedLicense))
 
 		// Tamper with the license after signing (change capacity)
 		tamperedLicense.Capacity = tamperedLicense.Capacity + 1000

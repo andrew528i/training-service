@@ -137,8 +137,8 @@ definitions:
         example: "2025-01-01T00:00:00Z"
         type: string
       grace_period:
-        example: 720h
-        type: string
+        example: 24
+        type: integer
       id:
         example: 123e4567-e89b-12d3-a456-426614174000
         type: string

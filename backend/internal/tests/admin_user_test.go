@@ -205,7 +205,7 @@ func (s *AdminUserSuite) TestCreateUser() {
 		ldapDn := s.CreateLdapUser(username, password, email)
 
 		// Update LDAP settings to enable LDAP authentication
-		err := s.App.SettingsStorage.SetLdapSettings(s.Ctx, &domain.LdapSettings{
+		err := s.App.SettingsAppService.SetLdapSettings(s.Ctx, &domain.LdapSettings{
 			Hostname: "localhost",
 			Port:     s.LdapPort,
 			Ssl:      "none",
@@ -214,10 +214,10 @@ func (s *AdminUserSuite) TestCreateUser() {
 			Password: s.LdapPassword,
 		})
 		s.Require().NoError(err)
-		systemSettings, err := s.App.SettingsStorage.SystemSettings(s.Ctx)
+		systemSettings, err := s.App.SettingsAppService.SystemSettings(s.Ctx)
 		s.Require().NoError(err)
 		systemSettings.Ldap = true
-		s.Require().NoError(s.App.SettingsStorage.SetSystemSettings(s.Ctx, systemSettings))
+		s.Require().NoError(s.App.SettingsAppService.SetSystemSettings(s.Ctx, systemSettings))
 
 		// Create user via API with LDAP DN and password
 		createResult, resp, err := userApi.AdminUserManagementAPI.ApiV1AdminUserPost(s.Ctx).Request(api_client.CreateUserRequest{

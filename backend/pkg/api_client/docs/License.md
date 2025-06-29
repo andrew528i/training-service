@@ -9,7 +9,7 @@ Name | Type | Description | Notes
 **Contract** | Pointer to **string** |  | [optional] 
 **CreatedAt** | Pointer to **string** |  | [optional] 
 **ExpiresAt** | Pointer to **string** |  | [optional] 
-**GracePeriod** | Pointer to **string** |  | [optional] 
+**GracePeriod** | Pointer to **int32** |  | [optional] 
 **Id** | Pointer to **string** |  | [optional] 
 **Modules** | Pointer to [**[]LicenseModule**](LicenseModule.md) |  | [optional] 
 **Signature** | Pointer to **string** |  | [optional] 
@@ -162,20 +162,20 @@ HasExpiresAt returns a boolean if a field has been set.
 
 ### GetGracePeriod
 
-`func (o *License) GetGracePeriod() string`
+`func (o *License) GetGracePeriod() int32`
 
 GetGracePeriod returns the GracePeriod field if non-nil, zero value otherwise.
 
 ### GetGracePeriodOk
 
-`func (o *License) GetGracePeriodOk() (*string, bool)`
+`func (o *License) GetGracePeriodOk() (*int32, bool)`
 
 GetGracePeriodOk returns a tuple with the GracePeriod field if it's non-nil, zero value otherwise
 and a boolean to check if the value has been set.
 
 ### SetGracePeriod
 
-`func (o *License) SetGracePeriod(v string)`
+`func (o *License) SetGracePeriod(v int32)`
 
 SetGracePeriod sets GracePeriod field to given value.
 

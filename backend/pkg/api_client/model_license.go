@@ -24,7 +24,7 @@ type License struct {
 	Contract *string `json:"contract,omitempty"`
 	CreatedAt *string `json:"created_at,omitempty"`
 	ExpiresAt *string `json:"expires_at,omitempty"`
-	GracePeriod *string `json:"grace_period,omitempty"`
+	GracePeriod *int32 `json:"grace_period,omitempty"`
 	Id *string `json:"id,omitempty"`
 	Modules []LicenseModule `json:"modules,omitempty"`
 	Signature *string `json:"signature,omitempty"`
@@ -210,9 +210,9 @@ func (o *License) SetExpiresAt(v string) {
 }
 
 // GetGracePeriod returns the GracePeriod field value if set, zero value otherwise.
-func (o *License) GetGracePeriod() string {
+func (o *License) GetGracePeriod() int32 {
 	if o == nil || IsNil(o.GracePeriod) {
-		var ret string
+		var ret int32
 		return ret
 	}
 	return *o.GracePeriod
@@ -220,7 +220,7 @@ func (o *License) GetGracePeriod() string {
 
 // GetGracePeriodOk returns a tuple with the GracePeriod field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *License) GetGracePeriodOk() (*string, bool) {
+func (o *License) GetGracePeriodOk() (*int32, bool) {
 	if o == nil || IsNil(o.GracePeriod) {
 		return nil, false
 	}
@@ -236,8 +236,8 @@ func (o *License) HasGracePeriod() bool {
 	return false
 }
 
-// SetGracePeriod gets a reference to the given string and assigns it to the GracePeriod field.
-func (o *License) SetGracePeriod(v string) {
+// SetGracePeriod gets a reference to the given int32 and assigns it to the GracePeriod field.
+func (o *License) SetGracePeriod(v int32) {
 	o.GracePeriod = &v
 }
 

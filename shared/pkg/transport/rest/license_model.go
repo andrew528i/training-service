@@ -99,7 +99,7 @@ func NewLicense(ctx context.Context, moduleAppService domain.ModuleAppService, l
 type License struct {
 	Id          uuid.UUID        `json:"id" example:"123e4567-e89b-12d3-a456-426614174000" description:"Unique license identifier" swaggertype:"string"`
 	Capacity    int              `json:"capacity" example:"1000" description:"Maximum number of users allowed"`
-	GracePeriod int              `json:"grace_period" example:"720h" description:"Grace period after expiration" swaggertype:"string"`
+	GracePeriod int              `json:"grace_period" example:"24" description:"Grace period after expiration"`
 	Comment     string           `json:"comment" example:"Enterprise license for company XYZ" description:"License comment or description"`
 	Type        string           `json:"type" example:"enterprise" description:"License type (trial, standard, enterprise)"`
 	Contract    string           `json:"contract" example:"CONTRACT-2024-001" description:"Contract number or reference"`

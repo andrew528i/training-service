@@ -861,7 +861,7 @@ components:
         comment: Enterprise license for company XYZ
         id: 123e4567-e89b-12d3-a456-426614174000
         type: enterprise
-        grace_period: 720h
+        grace_period: 24
         modules:
         - code: PHISHING_AWARENESS
           module_id: 456e7890-e89b-12d3-a456-426614174000
@@ -897,8 +897,8 @@ components:
           example: 2025-01-01T00:00:00Z
           type: string
         grace_period:
-          example: 720h
-          type: string
+          example: 24
+          type: integer
         id:
           example: 123e4567-e89b-12d3-a456-426614174000
           type: string
@@ -982,7 +982,7 @@ components:
           comment: Enterprise license for company XYZ
           id: 123e4567-e89b-12d3-a456-426614174000
           type: enterprise
-          grace_period: 720h
+          grace_period: 24
           modules:
           - code: PHISHING_AWARENESS
             module_id: 456e7890-e89b-12d3-a456-426614174000
@@ -1009,7 +1009,7 @@ components:
           comment: Enterprise license for company XYZ
           id: 123e4567-e89b-12d3-a456-426614174000
           type: enterprise
-          grace_period: 720h
+          grace_period: 24
           modules:
           - code: PHISHING_AWARENESS
             module_id: 456e7890-e89b-12d3-a456-426614174000

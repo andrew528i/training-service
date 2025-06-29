@@ -382,7 +382,7 @@ type ApiApiV1AdminLicensePostRequest struct {
 	contract *string
 	createdAt *string
 	expiresAt *string
-	gracePeriod *string
+	gracePeriod *int32
 	id *string
 	modules *[]LicenseModule
 	signature *string
@@ -415,7 +415,7 @@ func (r ApiApiV1AdminLicensePostRequest) ExpiresAt(expiresAt string) ApiApiV1Adm
 	return r
 }
 
-func (r ApiApiV1AdminLicensePostRequest) GracePeriod(gracePeriod string) ApiApiV1AdminLicensePostRequest {
+func (r ApiApiV1AdminLicensePostRequest) GracePeriod(gracePeriod int32) ApiApiV1AdminLicensePostRequest {
 	r.gracePeriod = &gracePeriod
 	return r
 }

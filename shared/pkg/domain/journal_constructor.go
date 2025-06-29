@@ -202,13 +202,13 @@ func NewLicenseActivateJournalEntry(userSession *UserSession, license *License) 
 	}
 }
 
-func NewLicenseDeactivateJournalEntry(userSession *UserSession, license *License) *JournalEntry {
+func NewLicenseDownloadJournalEntry(userSession *UserSession, license *License) *JournalEntry {
 	username := userSession.UserCredentials.Username
 
 	return &JournalEntry{
 		UserSession: userSession,
-		Action:      JournalActionLicenseDeactivate,
+		Action:      JournalActionLicenseDownload,
 		Entity:      JournalEntityLicense,
-		Description: fmt.Sprintf("Пользователь %s деактивировал лицензию #%s", username, license.Id.String()),
+		Description: fmt.Sprintf("Пользователь %s скачал лицензию #%s", username, license.Id.String()),
 	}
 }

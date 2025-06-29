@@ -1130,8 +1130,8 @@ const docTemplate = `{
                     "example": "2025-01-01T00:00:00Z"
                 },
                 "grace_period": {
-                    "type": "string",
-                    "example": "720h"
+                    "type": "integer",
+                    "example": 24
                 },
                 "id": {
                     "type": "string",

@@ -26,6 +26,7 @@ func (s *ApiSuite) SetupSuite() {
 	s.PostgresEnabled = true
 	s.ClickhouseEnabled = true
 	s.LdapEnabled = true
+	s.MailhogEnabled = true
 	s.Suite.SetupSuite()
 
 	// config
@@ -69,7 +70,7 @@ func (s *ApiSuite) LdapUserApi() (*api_client.APIClient, *api_client.UserSession
 	ldapUserDn := s.CreateLdapUser(username, password, email)
 
 	// update ldap settings
-	err := s.App.SettingsStorage.SetLdapSettings(s.Ctx, &domain.LdapSettings{
+	err := s.App.SettingsAppService.SetLdapSettings(s.Ctx, &domain.LdapSettings{
 		Hostname: "localhost",
 		Port:     s.LdapPort,
 		Ssl:      "none",
@@ -78,10 +79,21 @@ func (s *ApiSuite) LdapUserApi() (*api_client.APIClient, *api_client.UserSession
 		Password: s.LdapPassword,
 	})
 	s.Require().NoError(err)
-	systemSettings, err := s.App.SettingsStorage.SystemSettings(s.Ctx)
+	systemSettings, err := s.App.SettingsAppService.SystemSettings(s.Ctx)
 	s.Require().NoError(err)
 	systemSettings.Ldap = true
-	s.Require().NoError(s.App.SettingsStorage.SetSystemSettings(s.Ctx, systemSettings))
+	s.Require().NoError(s.App.SettingsAppService.SetSystemSettings(s.Ctx, systemSettings))
+
+	// update smtp settings
+	err = s.App.SettingsAppService.SetSmtpSettings(s.Ctx, &domain.SmtpSettings{
+		Hostname: "localhost",
+		Port:     s.MailhogPort,
+		Ssl:      false,
+		Username: gofakeit.Email(),
+		Password: gofakeit.Password(true, true, true, true, true, 16),
+		From:     gofakeit.Email(),
+	})
+	s.Require().NoError(err)
 
 	_, err = s.App.UserAppService.CreateUser(s.Ctx, &domain.CreateUserRequest{
 		Username: username,

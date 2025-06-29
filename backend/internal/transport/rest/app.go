@@ -54,6 +54,7 @@ func New(
 	userAppService sharedDomain.UserAppService,
 	settingsAppService sharedDomain.SettingsAppService,
 	licenseAppService sharedDomain.LicenseAppService,
+	moduleAppService sharedDomain.ModuleAppService,
 	journalAppService sharedDomain.JournalAppService,
 	templateAppService domain.TemplateAppService,
 	clientAppService domain.ClientAppService,
@@ -104,11 +105,12 @@ func New(
 		Get("license", settings.getLicenseSettings).
 		Put("license", settings.updateLicenseSettings)
 
-	license := newLicenseHandler(licenseAppService)
+	license := newLicenseHandler(licenseAppService, moduleAppService)
 	admin.Group("license").
 		Use(userMiddleware).
 		Post("", license.uploadLicense).
-		Get("", license.getLicenses)
+		Get("", license.getLicenses).
+		Get("activate", license.activateLicense)
 
 	journal := newJournalHandler(journalAppService)
 	admin.Group("journal").

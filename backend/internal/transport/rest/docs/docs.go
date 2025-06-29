@@ -385,6 +385,51 @@ const docTemplate = `{
                 }
             }
         },
+        "/api/v1/admin/license/activate": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Activate a new license",
+                "consumes": [
+                    "multipart/form-data"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Admin - License Management"
+                ],
+                "summary": "Activate license",
+                "parameters": [
+                    {
+                        "description": "License to issue params, signature not needed here",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/ActivateLicenseRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "License uploaded and processed successfully",
+                        "schema": {
+                            "$ref": "#/definitions/License"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/admin/settings/ldap": {
             "get": {
                 "security": [
@@ -1491,6 +1536,14 @@ const docTemplate = `{
         }
     },
     "definitions": {
+        "ActivateLicenseRequest": {
+            "type": "object",
+            "properties": {
+                "license_id": {
+                    "type": "string"
+                }
+            }
+        },
         "Client": {
             "type": "object",
             "properties": {
@@ -1726,8 +1779,8 @@ const docTemplate = `{
                     "example": "2025-01-01T00:00:00Z"
                 },
                 "grace_period": {
-                    "type": "string",
-                    "example": "720h"
+                    "type": "integer",
+                    "example": 24
                 },
                 "id": {
                     "type": "string",

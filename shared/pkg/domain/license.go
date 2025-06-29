@@ -6,6 +6,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
+	"mime/multipart"
 	"sort"
 	"time"
 
@@ -25,9 +26,10 @@ type LicenseStorage interface {
 }
 
 type LicenseAppService interface {
+	SignLicense(ctx context.Context, license *License) error
 	IssueLicense(ctx context.Context, license *License) (*License, error)
 	DownloadLicense(ctx context.Context, licenseId uuid.UUID) ([]byte, error)
-	UploadLicense(ctx context.Context, license *License) error
+	UploadLicense(ctx context.Context, file multipart.File) (*License, error)
 	ActivateLicense(ctx context.Context, licenseId uuid.UUID) error
 	ActiveLicense(ctx context.Context) (*License, error)
 	Licenses(ctx context.Context, req *GetLicensesRequest) ([]*License, error)

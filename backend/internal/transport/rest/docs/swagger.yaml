@@ -1,5 +1,10 @@
 basePath: /
 definitions:
+  ActivateLicenseRequest:
+    properties:
+      license_id:
+        type: string
+    type: object
   Client:
     properties:
       external_id:
@@ -187,8 +192,8 @@ definitions:
         example: "2025-01-01T00:00:00Z"
         type: string
       grace_period:
-        example: 720h
-        type: string
+        example: 24
+        type: integer
       id:
         example: 123e4567-e89b-12d3-a456-426614174000
         type: string
@@ -977,6 +982,34 @@ paths:
       security:
       - BearerAuth: []
       summary: Upload license file
+      tags:
+      - Admin - License Management
+  /api/v1/admin/license/activate:
+    post:
+      consumes:
+      - multipart/form-data
+      description: Activate a new license
+      parameters:
+      - description: License to issue params, signature not needed here
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/ActivateLicenseRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: License uploaded and processed successfully
+          schema:
+            $ref: '#/definitions/License'
+        "400":
+          description: Bad request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Activate license
       tags:
       - Admin - License Management
   /api/v1/admin/settings/ldap:

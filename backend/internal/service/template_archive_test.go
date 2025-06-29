@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"encoding/json"
 	"path"
 	"strings"
 	"testing"
@@ -24,15 +25,20 @@ type mockedSettings struct {
 	staticPath string
 }
 
-func (s *mockedSettings) SystemSettings(ctx context.Context) (*sharedDomain.SystemSettings, error) {
-	return &sharedDomain.SystemSettings{
+func (s *mockedSettings) Settings(ctx context.Context, category sharedDomain.SettingsCategory, settings any) error {
+	ldapSettingsJson, err := json.Marshal(&sharedDomain.SystemSettings{
 		Ldap:             false,
 		StaticBaseUrl:    gofakeit.URL(),
 		StaticVolumePath: s.staticPath,
-	}, nil
+	})
+	if err != nil {
+		return err
+	}
+
+	return json.Unmarshal(ldapSettingsJson, settings)
 }
 
-func TestTemplateArchivehService_ExtractArchive(t *testing.T) {
+func TestTemplateArchiveService_ExtractArchive(t *testing.T) {
 	ctx := shared.Logger.WithContext(t.Context())
 	factory := new(domain.Factory)
 	template := factory.Template()
@@ -41,8 +47,8 @@ func TestTemplateArchivehService_ExtractArchive(t *testing.T) {
 	require.NoError(t, err)
 
 	settingsStorage := newMockedSettings(t.TempDir())
-	systemSettings, err := settingsStorage.SystemSettings(ctx)
-	require.NoError(t, err)
+	var systemSettings sharedDomain.SystemSettings
+	require.NoError(t, settingsStorage.Settings(ctx, sharedDomain.SettingsCategorySystem, &systemSettings))
 
 	adapter := NewTemplateArchiveService(settingsStorage)
 

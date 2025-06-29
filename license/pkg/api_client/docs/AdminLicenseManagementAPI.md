@@ -234,7 +234,7 @@ func main() {
 	contract := "contract_example" // string |  (optional)
 	createdAt := "createdAt_example" // string |  (optional)
 	expiresAt := "expiresAt_example" // string |  (optional)
-	gracePeriod := "gracePeriod_example" // string |  (optional)
+	gracePeriod := int32(56) // int32 |  (optional)
 	id := "id_example" // string |  (optional)
 	modules := []openapiclient.LicenseModule{*openapiclient.NewLicenseModule()} // []LicenseModule |  (optional)
 	signature := "signature_example" // string |  (optional)
@@ -269,7 +269,7 @@ Name | Type | Description  | Notes
  **contract** | **string** |  | 
  **createdAt** | **string** |  | 
  **expiresAt** | **string** |  | 
- **gracePeriod** | **string** |  | 
+ **gracePeriod** | **int32** |  | 
  **id** | **string** |  | 
  **modules** | [**[]LicenseModule**](LicenseModule.md) |  | 
  **signature** | **string** |  | 

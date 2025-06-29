@@ -25,11 +25,11 @@ const (
 	JournalActionSettingsUpdate = "settings_update"
 	JournalActionSettingsGet    = "settings_get"
 
-	JournalActionLicenseIssue      = "license_issue"
-	JournalActionLicenseUpload     = "license_upload"
-	JournalActionLicenseList       = "license_list"
-	JournalActionLicenseActivate   = "license_activate"
-	JournalActionLicenseDeactivate = "license_deactivate"
+	JournalActionLicenseIssue    = "license_issue"
+	JournalActionLicenseUpload   = "license_upload"
+	JournalActionLicenseList     = "license_list"
+	JournalActionLicenseActivate = "license_activate"
+	JournalActionLicenseDownload = "license_download"
 )
 
 type JournalEntity = string

@@ -4,9 +4,76 @@ All URIs are relative to *http://localhost:8888*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
+[**ApiV1AdminLicenseActivatePost**](AdminLicenseManagementAPI.md#ApiV1AdminLicenseActivatePost) | **Post** /api/v1/admin/license/activate | Activate license
 [**ApiV1AdminLicenseGet**](AdminLicenseManagementAPI.md#ApiV1AdminLicenseGet) | **Get** /api/v1/admin/license | Get licenses list
 [**ApiV1AdminLicensePost**](AdminLicenseManagementAPI.md#ApiV1AdminLicensePost) | **Post** /api/v1/admin/license | Upload license file
 
+
+
+## ApiV1AdminLicenseActivatePost
+
+> License ApiV1AdminLicenseActivatePost(ctx).LicenseId(licenseId).Execute()
+
+Activate license
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	licenseId := "licenseId_example" // string |  (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.AdminLicenseManagementAPI.ApiV1AdminLicenseActivatePost(context.Background()).LicenseId(licenseId).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `AdminLicenseManagementAPI.ApiV1AdminLicenseActivatePost``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `ApiV1AdminLicenseActivatePost`: License
+	fmt.Fprintf(os.Stdout, "Response from `AdminLicenseManagementAPI.ApiV1AdminLicenseActivatePost`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiApiV1AdminLicenseActivatePostRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **licenseId** | **string** |  | 
+
+### Return type
+
+[**License**](License.md)
+
+### Authorization
+
+[BearerAuth](../README.md#BearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: multipart/form-data
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
 
 
 ## ApiV1AdminLicenseGet

@@ -134,38 +134,3 @@ func (s *licenseHandler) getModules(c fiber.Ctx) error {
 
 	return c.JSON(sharedRest.NewLicenseModulesResponse(modules))
 }
-
-//// uploadLicense uploads a new license file and stores it in the system
-//// @Summary Upload license file
-//// @Description Upload a new license file as a JSON file containing license data, modules, and signature. The file is validated and stored in the system for license management.
-//// @Tags Admin - License Management
-//// @Accept multipart/form-data
-//// @Produce json
-//// @Security BearerAuth
-//// @Param file formData file true "JSON file containing license data"
-//// @Success 200 {object} License "License uploaded and processed successfully"
-//// @Failure 400 {object} ErrorResponse "Bad request - invalid file format, missing file, or invalid license data"
-//// @Router /api/v1/admin/license [post]
-//func (h *licenseHandler) uploadLicense(c fiber.Ctx) error {
-//	file, err := c.FormFile("file")
-//	if err != nil {
-//		return fiber.NewError(fiber.StatusBadRequest, err.Error())
-//	}
-//
-//	fileContent, err := file.Open()
-//	if err != nil {
-//		return fiber.NewError(fiber.StatusBadRequest, err.Error())
-//	}
-//	defer fileContent.Close()
-//
-//	var license sharedDomain.License
-//	if err = json.NewDecoder(fileContent).Decode(&license); err != nil {
-//		return fiber.NewError(fiber.StatusBadRequest, err.Error())
-//	}
-//
-//	if err = h.licenseAppService.CreateLicense(c.Context(), &license); err != nil {
-//		return fiber.NewError(fiber.StatusInternalServerError, err.Error())
-//	}
-//
-//	return c.JSON(NewLicense(&license))
-//}

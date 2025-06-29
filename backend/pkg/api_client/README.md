@@ -85,6 +85,7 @@ Class | Method | HTTP request | Description
 *AdminAnalyticsManagementAPI* | [**ApiV1AdminAnalyticsMetricsGet**](docs/AdminAnalyticsManagementAPI.md#apiv1adminanalyticsmetricsget) | **Get** /api/v1/admin/analytics/metrics | Get analytics metrics
 *AdminJournalManagementAPI* | [**ApiV1AdminJournalDownloadGet**](docs/AdminJournalManagementAPI.md#apiv1adminjournaldownloadget) | **Get** /api/v1/admin/journal/download | Download journal entries
 *AdminJournalManagementAPI* | [**ApiV1AdminJournalGet**](docs/AdminJournalManagementAPI.md#apiv1adminjournalget) | **Get** /api/v1/admin/journal | Get journal entries
+*AdminLicenseManagementAPI* | [**ApiV1AdminLicenseActivatePost**](docs/AdminLicenseManagementAPI.md#apiv1adminlicenseactivatepost) | **Post** /api/v1/admin/license/activate | Activate license
 *AdminLicenseManagementAPI* | [**ApiV1AdminLicenseGet**](docs/AdminLicenseManagementAPI.md#apiv1adminlicenseget) | **Get** /api/v1/admin/license | Get licenses list
 *AdminLicenseManagementAPI* | [**ApiV1AdminLicensePost**](docs/AdminLicenseManagementAPI.md#apiv1adminlicensepost) | **Post** /api/v1/admin/license | Upload license file
 *AdminSettingsManagementAPI* | [**ApiV1AdminSettingsLdapGet**](docs/AdminSettingsManagementAPI.md#apiv1adminsettingsldapget) | **Get** /api/v1/admin/settings/ldap | Get LDAP settings

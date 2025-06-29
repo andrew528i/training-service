@@ -27,6 +27,7 @@ var (
 
 	ErrSmtpSendMessage = errors.New("smtp send message")
 
-	ErrLicenseDownload = errors.New("license download")
-	ErrLicenseNotFound = errors.New("license not found")
+	ErrLicenseDownload   = errors.New("license download")
+	ErrLicenseNotFound   = errors.New("license not found")
+	ErrLicenseActivation = errors.New("license active")
 )

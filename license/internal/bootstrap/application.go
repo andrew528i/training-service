@@ -147,6 +147,7 @@ func (s *Application) Initialize() error {
 		publicKey,
 		privateKey,
 		s.LicenseStorage,
+		s.SettingsStorage,
 		s.JournalStorage,
 	)
 	s.ModuleAppService = sharedApplication.NewModuleAppService(s.ModuleStorage)

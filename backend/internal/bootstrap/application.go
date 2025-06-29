@@ -52,6 +52,7 @@ type Application struct {
 	UserStorage              sharedDomain.UserStorage
 	UserCredentialsStorage   sharedDomain.UserCredentialsStorage
 	LicenseStorage           sharedDomain.LicenseStorage
+	ModuleStorage            sharedDomain.ModuleStorage
 	SettingsStorage          sharedDomain.SettingsStorage
 	JournalStorage           sharedDomain.JournalStorage
 	TemplateStorage          domain.TemplateStorage
@@ -75,6 +76,7 @@ type Application struct {
 	UserAppService      sharedDomain.UserAppService
 	SettingsAppService  sharedDomain.SettingsAppService
 	LicenseAppService   sharedDomain.LicenseAppService
+	ModuleAppService    sharedDomain.ModuleAppService
 	JournalAppService   sharedDomain.JournalAppService
 	ClientAppService    domain.ClientAppService
 	TemplateAppService  domain.TemplateAppService
@@ -116,6 +118,7 @@ func (s *Application) Initialize() error {
 	s.UserStorage = sharedStorage.NewUserStorage(s.PostgresConnection)
 	s.UserCredentialsStorage = sharedStorage.NewUserCredentialsStorage(s.PostgresConnection)
 	s.LicenseStorage = sharedStorage.NewLicenseStorage(s.PostgresConnection)
+	s.ModuleStorage = sharedStorage.NewModuleStorage()
 	s.SettingsStorage = sharedStorage.NewSettingsStorage(s.PostgresConnection)
 	s.JournalStorage = sharedStorage.NewJournalStorage(s.ClickhouseConnection)
 	s.TemplateStorage = storage.NewTemplateStorage(s.PostgresConnection)
@@ -162,6 +165,14 @@ func (s *Application) Initialize() error {
 	)
 
 	s.SettingsAppService = sharedApplication.NewSettingsAppService(s.SettingsStorage, s.JournalStorage, s.Config.Service.StaticBaseUrl, s.Config.Service.StaticFilePath)
+	// lazy fill system settings (base api url and static path)
+	systemSettings, err := s.SettingsAppService.SystemSettings(s.Ctx)
+	if err != nil {
+		return err
+	}
+	if err = s.SettingsAppService.SetSystemSettings(s.Ctx, systemSettings); err != nil {
+		return err
+	}
 
 	// TODO: Replace with proper key generation/loading from config
 	publicKey, privateKey, err := ed25519.GenerateKey(nil)
@@ -172,8 +183,10 @@ func (s *Application) Initialize() error {
 		publicKey,
 		privateKey,
 		s.LicenseStorage,
+		s.SettingsStorage,
 		s.JournalStorage,
 	)
+	s.ModuleAppService = sharedApplication.NewModuleAppService(s.ModuleStorage)
 
 	s.JournalAppService = sharedApplication.NewJournalAppService(s.JournalStorage, s.UserAppService)
 
@@ -207,6 +220,7 @@ func (s *Application) Initialize() error {
 		s.UserAppService,
 		s.SettingsAppService,
 		s.LicenseAppService,
+		s.ModuleAppService,
 		s.JournalAppService,
 		s.TemplateAppService,
 		s.ClientAppService,
