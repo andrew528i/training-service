@@ -1,19 +1,29 @@
 package rest
 
 import (
+	"fmt"
+
 	"github.com/gofiber/fiber/v3"
+	"github.com/google/uuid"
 
 	"aft/backend/internal/domain"
+	sharedDomain "aft/shared/pkg/domain"
+	sharedModule "aft/shared/pkg/domain/module"
 )
 
-func NewClientHandler(clientAppService domain.ClientAppService) *clientHandler {
+func newClientHandler(
+	clientAppService domain.ClientAppService,
+	licenseAppService sharedDomain.LicenseAppService,
+) *clientHandler {
 	return &clientHandler{
-		clientAppService: clientAppService,
+		clientAppService:  clientAppService,
+		licenseAppService: licenseAppService,
 	}
 }
 
 type clientHandler struct {
-	clientAppService domain.ClientAppService
+	clientAppService  domain.ClientAppService
+	licenseAppService sharedDomain.LicenseAppService
 }
 
 // clientSignIn handles client authentication requests
@@ -29,8 +39,23 @@ type clientHandler struct {
 // @Router /api/v1/client/sign-in [post]
 func (s *clientHandler) clientSignIn(c fiber.Ctx) error {
 	var req ClientSignInRequest
+	var params *sharedModule.AnonymousUserParams
+
+	activeLicense, _ := s.licenseAppService.ActiveLicense(c.Context())
+	if activeLicense != nil {
+		activeLicenseContainer, _ := s.licenseAppService.LicenseContainer(c.Context(), activeLicense)
+		_ = activeLicenseContainer.Invoke(func(anonymousUsersParams *sharedModule.AnonymousUserParams) {
+			params = anonymousUsersParams
+		})
+	}
+
 	if err := c.Bind().JSON(&req); err != nil {
-		return fiber.NewError(fiber.StatusBadRequest, err.Error())
+		if params == nil {
+			return fiber.NewError(fiber.StatusBadRequest, err.Error())
+		}
+	}
+	if params != nil && req.ExternalId == "" {
+		req.ExternalId = fmt.Sprintf("%s-%s", params.UsernamePrefix, uuid.New().String())
 	}
 
 	clientSession, err := s.clientAppService.ClientSignIn(c.Context(), req.ToDomain())

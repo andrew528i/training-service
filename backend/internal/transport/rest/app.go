@@ -126,7 +126,7 @@ func New(
 	// client routes
 	clientMiddleware := NewClientMiddleware(clientAppService)
 
-	client := NewClientHandler(clientAppService)
+	client := newClientHandler(clientAppService, licenseAppService)
 	v1.Group("client").Post("/sign-in", client.clientSignIn)
 
 	training := newTrainingHandler(trainingAppService, templateAppService)

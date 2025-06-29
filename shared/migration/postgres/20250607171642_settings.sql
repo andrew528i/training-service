@@ -2,7 +2,7 @@
 -- +goose StatementBegin
 CREATE TABLE settings (
     id UUID PRIMARY KEY NOT NULL DEFAULT uuid_generate_v4(),
-    category VARCHAR(50) NOT NULL UNIQUE CHECK (category IN ('smtp', 'ldap', 'system')),
+    category VARCHAR(50) NOT NULL UNIQUE CHECK (category IN ('smtp', 'ldap', 'system', 'license')),
     settings_data JSONB NOT NULL,
     created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW()

@@ -105,6 +105,10 @@ func (s *licenseAppService) UploadLicense(ctx context.Context, file multipart.Fi
 		_ = s.journalStorage.CreateJournalEntry(ctx, domain.NewLicenseUploadJournalEntry(userSession, &license))
 	}
 
+	//if err = s.ActivateLicense(ctx, license.Id); err != nil {
+	//	return nil, err
+	//}
+
 	return &license, nil
 }
 
