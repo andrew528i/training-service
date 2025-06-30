@@ -27,10 +27,12 @@ var (
 
 	ErrSmtpSendMessage = errors.New("smtp send message")
 
-	ErrLicenseDownload   = errors.New("license download")
-	ErrLicenseNotFound   = errors.New("license not found")
-	ErrLicenseContainer  = errors.New("license container")
-	ErrLicenseActivation = errors.New("license active")
+	ErrLicenseDownload         = errors.New("license download")
+	ErrLicenseNotFound         = errors.New("license not found")
+	ErrLicenseContainer        = errors.New("license container")
+	ErrLicenseActivation       = errors.New("license active")
+	ErrLicenseExpired          = errors.New("license expired")
+	ErrLicenseCapacityOverflow = errors.New("license capacity overflow")
 
 	ErrModuleParamsUnmarshal = errors.New("module params unmarshal")
 )

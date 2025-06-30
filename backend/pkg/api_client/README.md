@@ -118,6 +118,7 @@ Class | Method | HTTP request | Description
 
 ## Documentation For Models
 
+ - [ActivateLicenseRequest](docs/ActivateLicenseRequest.md)
  - [Client](docs/Client.md)
  - [ClientSession](docs/ClientSession.md)
  - [ClientSignInRequest](docs/ClientSignInRequest.md)

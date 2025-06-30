@@ -985,7 +985,7 @@ paths:
   /api/v1/admin/license/activate:
     post:
       consumes:
-      - multipart/form-data
+      - application/json
       description: Activate a new license
       parameters:
       - description: License to issue params, signature not needed here

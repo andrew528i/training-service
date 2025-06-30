@@ -12,7 +12,7 @@ Method | HTTP request | Description
 
 ## ApiV1AdminLicenseActivatePost
 
-> License ApiV1AdminLicenseActivatePost(ctx).LicenseId(licenseId).Execute()
+> License ApiV1AdminLicenseActivatePost(ctx).Request(request).Execute()
 
 Activate license
 
@@ -31,11 +31,11 @@ import (
 )
 
 func main() {
-	licenseId := "licenseId_example" // string |  (optional)
+	request := *openapiclient.NewActivateLicenseRequest() // ActivateLicenseRequest | License to issue params, signature not needed here
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.AdminLicenseManagementAPI.ApiV1AdminLicenseActivatePost(context.Background()).LicenseId(licenseId).Execute()
+	resp, r, err := apiClient.AdminLicenseManagementAPI.ApiV1AdminLicenseActivatePost(context.Background()).Request(request).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `AdminLicenseManagementAPI.ApiV1AdminLicenseActivatePost``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -56,7 +56,7 @@ Other parameters are passed through a pointer to a apiApiV1AdminLicenseActivateP
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **licenseId** | **string** |  | 
+ **request** | [**ActivateLicenseRequest**](ActivateLicenseRequest.md) | License to issue params, signature not needed here | 
 
 ### Return type
 
@@ -68,7 +68,7 @@ Name | Type | Description  | Notes
 
 ### HTTP request headers
 
-- **Content-Type**: multipart/form-data
+- **Content-Type**: application/json
 - **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)

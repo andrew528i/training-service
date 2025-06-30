@@ -35,6 +35,7 @@ type LicenseAppService interface {
 	ActiveLicense(ctx context.Context) (*License, error)
 	LicenseContainer(ctx context.Context, license *License) (*dig.Container, error)
 	Licenses(ctx context.Context, req *GetLicensesRequest) ([]*License, error)
+	IsValidLicense(ctx context.Context, license *License) error
 }
 
 type License struct {

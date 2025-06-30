@@ -186,7 +186,7 @@ func (s *userHandler) getUser(c fiber.Ctx) error {
 func (s *userHandler) updateUser(c fiber.Ctx) error {
 	userId, err := uuid.Parse(c.Params("user_id"))
 	if err != nil {
-		return fiber.NewError(fiber.StatusBadRequest, "invalid user ID format")
+		return fiber.NewError(fiber.StatusBadRequest, "invalid user id format")
 	}
 
 	var req UpdateUserRequest

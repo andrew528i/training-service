@@ -20,7 +20,7 @@ type AdminLicenseSuite struct {
 }
 
 func (s *AdminLicenseSuite) TestLicense_Upload_Get() {
-	userApi, _ := s.UserApi()
+	userApi, _ := s.UserApiNoLicense()
 	factory := new(domain.Factory)
 
 	license1 := factory.License()
@@ -44,10 +44,6 @@ func (s *AdminLicenseSuite) TestLicense_Upload_Get() {
 		s.Require().NoError(err)
 		_, err = tmpFile.Seek(0, 0)
 		s.Require().NoError(err)
-
-		zerolog.Ctx(s.Ctx).Info().
-			Str("license", string(licenseData)).
-			Msg("license signed")
 
 		// Upload license
 		uploadResult, resp, err := userApi.AdminLicenseManagementAPI.ApiV1AdminLicensePost(s.Ctx).

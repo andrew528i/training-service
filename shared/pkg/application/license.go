@@ -10,6 +10,7 @@ import (
 	"github.com/google/uuid"
 	"go.uber.org/dig"
 
+	"aft/shared"
 	"aft/shared/pkg/domain"
 )
 
@@ -19,6 +20,7 @@ func NewLicenseAppService(
 	licenseStorage domain.LicenseStorage,
 	settingsStorage domain.SettingsStorage,
 	moduleStorage domain.ModuleStorage,
+	userStorage domain.UserStorage,
 	journalStorage domain.JournalStorage,
 ) domain.LicenseAppService {
 	return &licenseAppService{
@@ -27,6 +29,7 @@ func NewLicenseAppService(
 		licenseStorage:  licenseStorage,
 		settingsStorage: settingsStorage,
 		moduleStorage:   moduleStorage,
+		userStorage:     userStorage,
 		journalStorage:  journalStorage,
 	}
 }
@@ -37,6 +40,7 @@ type licenseAppService struct {
 	licenseStorage  domain.LicenseStorage
 	settingsStorage domain.SettingsStorage
 	moduleStorage   domain.ModuleStorage
+	userStorage     domain.UserStorage
 	journalStorage  domain.JournalStorage
 }
 
@@ -197,4 +201,30 @@ func (s *licenseAppService) LicenseContainer(ctx context.Context, license *domai
 	}
 
 	return container, nil
+}
+
+func (s *licenseAppService) IsValidLicense(ctx context.Context, license *domain.License) error {
+	if license == nil {
+		return fmt.Errorf("%w: license is nil", shared.ErrLicenseValidation)
+	}
+
+	if err := license.Validate(true); err != nil {
+		return err
+	}
+
+	if !license.Active(ctx) {
+		return domain.ErrLicenseExpired
+	}
+
+	clientReq := &domain.GetUsersRequest{Authenticator: domain.AuthenticatorClient}
+	clientCount, err := s.userStorage.CountUsers(ctx, clientReq)
+	if err != nil {
+		return err
+	}
+
+	if clientCount > license.Capacity {
+		return fmt.Errorf("%w: %d", domain.ErrLicenseCapacityOverflow, license.Capacity)
+	}
+
+	return nil
 }

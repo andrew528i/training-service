@@ -20,6 +20,7 @@ type LicenseAppServiceSuite struct {
 	licenseStorage  domain.LicenseStorage
 	settingsStorage domain.SettingsStorage
 	moduleStorage   domain.ModuleStorage
+	userStorage     domain.UserStorage
 	journalStorage  domain.JournalStorage
 
 	licenseAppService domain.LicenseAppService
@@ -35,6 +36,7 @@ func (s *LicenseAppServiceSuite) SetupTest() {
 	s.licenseStorage = storage.NewLicenseStorage(s.PostgresConn)
 	s.settingsStorage = storage.NewSettingsStorage(s.PostgresConn)
 	s.moduleStorage = storage.NewModuleStorage()
+	s.userStorage = storage.NewUserStorage(s.PostgresConn)
 	s.journalStorage = storage.NewJournalStorage(s.ClickhouseConn)
 	publicKey, privateKey, err := ed25519.GenerateKey(nil)
 	s.Require().NoError(err)
@@ -44,6 +46,7 @@ func (s *LicenseAppServiceSuite) SetupTest() {
 		s.licenseStorage,
 		s.settingsStorage,
 		s.moduleStorage,
+		s.userStorage,
 		s.journalStorage,
 	)
 }

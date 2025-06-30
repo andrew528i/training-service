@@ -3,6 +3,7 @@ package bootstrap
 import (
 	"context"
 	"crypto/ed25519"
+	_ "embed"
 	"os/signal"
 	"syscall"
 	"time"
@@ -27,6 +28,9 @@ import (
 	sharedStorage "aft/shared/pkg/repository/storage"
 	sharedService "aft/shared/pkg/service"
 )
+
+//go:embed public_key.bin
+var publicKeyBytes []byte
 
 const (
 	EnvPrefix      = "AFT"
@@ -174,23 +178,10 @@ func (s *Application) Initialize() error {
 		return err
 	}
 
-	// TODO: Replace with proper key generation/loading from config
-	publicKey, privateKey, err := ed25519.GenerateKey(nil)
-	if err != nil {
-		return err
-	}
-	s.LicenseAppService = sharedApplication.NewLicenseAppService(
-		publicKey,
-		privateKey,
-		s.LicenseStorage,
-		s.SettingsStorage,
-		s.ModuleStorage,
-		s.JournalStorage,
-	)
+	//publicKey, privateKey, err := ed25519.GenerateKey(nil)
+	publicKey := ed25519.PublicKey(publicKeyBytes)
 	s.ModuleAppService = sharedApplication.NewModuleAppService(s.ModuleStorage)
-
 	s.JournalAppService = sharedApplication.NewJournalAppService(s.JournalStorage, s.UserAppService)
-
 	s.ClientAppService = internalApplication.NewClientAppService(
 		s.Config.Service.TokenLifetime,
 		s.Config.Service.RefreshTokenLifetime,
@@ -200,22 +191,37 @@ func (s *Application) Initialize() error {
 		s.ClientCredentialsStorage,
 		s.ClientAuthenticatorServiceFactory,
 	)
-
 	s.TemplateAppService = internalApplication.NewTemplateAppService(
 		s.TemplateStorage,
 		s.JournalStorage,
 		s.TemplateArchiveService,
 	)
-
 	s.TrainingAppService = internalApplication.NewTrainingAppService(
 		s.TrainingService,
 		s.TrainingStorage,
 		s.TemplateStorage,
 	)
-
 	s.AnalyticsAppService = internalApplication.NewAnalyticsAppService(s.AnalyticsStorage)
+	s.LicenseAppService = sharedApplication.NewLicenseAppService(
+		publicKey,
+		nil,
+		s.LicenseStorage,
+		s.SettingsStorage,
+		s.ModuleStorage,
+		s.UserStorage,
+		s.JournalStorage,
+	)
 
-	// transport
+	s.Logger.Info().Msg("application initialized")
+
+	return nil
+}
+
+func (s *Application) Start() error {
+	ctx, cancel := signal.NotifyContext(s.Ctx, syscall.SIGINT, syscall.SIGTERM)
+	defer cancel()
+
+	// rest server init here for ability to spoof LicenseAppService during tests
 	s.RestServer = rest.New(
 		s.UserService,
 		s.UserAppService,
@@ -228,15 +234,6 @@ func (s *Application) Initialize() error {
 		s.TrainingAppService,
 		s.AnalyticsAppService,
 	)
-
-	s.Logger.Info().Msg("application initialized")
-
-	return nil
-}
-
-func (s *Application) Start() error {
-	ctx, cancel := signal.NotifyContext(s.Ctx, syscall.SIGINT, syscall.SIGTERM)
-	defer cancel()
 
 	// apply migrations
 	if err := shared.ApplyMigrations(s.Config.Postgres); err != nil {

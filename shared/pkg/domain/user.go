@@ -24,6 +24,7 @@ const (
 type UserStorage interface {
 	CreateUser(ctx context.Context, user *User) error
 	Users(ctx context.Context, req *GetUsersRequest) ([]*User, error)
+	CountUsers(ctx context.Context, req *GetUsersRequest) (int, error)
 	UpdateUser(ctx context.Context, user *User) error
 }
 

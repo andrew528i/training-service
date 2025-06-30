@@ -14,6 +14,7 @@ api_client_authentication.go
 api_client_training.go
 client.go
 configuration.go
+docs/ActivateLicenseRequest.md
 docs/AdminAnalyticsManagementAPI.md
 docs/AdminJournalManagementAPI.md
 docs/AdminLicenseManagementAPI.md
@@ -64,6 +65,7 @@ docs/UserSession.md
 docs/UserSignInRequest.md
 docs/UsersResponse.md
 git_push.sh
+model_activate_license_request.go
 model_client.go
 model_client_session.go
 model_client_sign_in_request.go

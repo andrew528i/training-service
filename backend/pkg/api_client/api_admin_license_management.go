@@ -26,11 +26,12 @@ type AdminLicenseManagementAPIService service
 type ApiApiV1AdminLicenseActivatePostRequest struct {
 	ctx context.Context
 	ApiService *AdminLicenseManagementAPIService
-	licenseId *string
+	request *ActivateLicenseRequest
 }
 
-func (r ApiApiV1AdminLicenseActivatePostRequest) LicenseId(licenseId string) ApiApiV1AdminLicenseActivatePostRequest {
-	r.licenseId = &licenseId
+// License to issue params, signature not needed here
+func (r ApiApiV1AdminLicenseActivatePostRequest) Request(request ActivateLicenseRequest) ApiApiV1AdminLicenseActivatePostRequest {
+	r.request = &request
 	return r
 }
 
@@ -73,9 +74,12 @@ func (a *AdminLicenseManagementAPIService) ApiV1AdminLicenseActivatePostExecute(
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
+	if r.request == nil {
+		return localVarReturnValue, nil, reportError("request is required and must be specified")
+	}
 
 	// to determine the Content-Type header
-	localVarHTTPContentTypes := []string{"multipart/form-data"}
+	localVarHTTPContentTypes := []string{"application/json"}
 
 	// set Content-Type header
 	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
@@ -91,9 +95,8 @@ func (a *AdminLicenseManagementAPIService) ApiV1AdminLicenseActivatePostExecute(
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	if r.licenseId != nil {
-		parameterAddToHeaderOrQuery(localVarFormParams, "license_id", r.licenseId, "", "")
-	}
+	// body params
+	localVarPostBody = r.request
 	if r.ctx != nil {
 		// API Key Authentication
 		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {

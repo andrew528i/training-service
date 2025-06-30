@@ -394,7 +394,7 @@ const docTemplate = `{
                 ],
                 "description": "Activate a new license",
                 "consumes": [
-                    "multipart/form-data"
+                    "application/json"
                 ],
                 "produces": [
                     "application/json"

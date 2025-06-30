@@ -5,6 +5,7 @@ import (
 
 	"github.com/gofiber/fiber/v3"
 	"github.com/google/uuid"
+	"github.com/rs/zerolog"
 
 	"aft/backend/internal/domain"
 	sharedDomain "aft/shared/pkg/domain"
@@ -43,10 +44,19 @@ func (s *clientHandler) clientSignIn(c fiber.Ctx) error {
 
 	activeLicense, _ := s.licenseAppService.ActiveLicense(c.Context())
 	if activeLicense != nil {
-		activeLicenseContainer, _ := s.licenseAppService.LicenseContainer(c.Context(), activeLicense)
-		_ = activeLicenseContainer.Invoke(func(anonymousUsersParams *sharedModule.AnonymousUserParams) {
-			params = anonymousUsersParams
-		})
+		err := s.licenseAppService.IsValidLicense(c.Context(), activeLicense)
+		if err == nil {
+			activeLicenseContainer, _ := s.licenseAppService.LicenseContainer(c.Context(), activeLicense)
+			_ = activeLicenseContainer.Invoke(func(anonymousUsersParams *sharedModule.AnonymousUserParams) {
+				params = anonymousUsersParams
+			})
+		} else {
+			zerolog.Ctx(c.Context()).
+				Error().
+				Err(err).
+				Str("module", "anonymous users").
+				Msg("cannot user license module")
+		}
 	}
 
 	if err := c.Bind().JSON(&req); err != nil {

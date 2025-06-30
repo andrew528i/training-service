@@ -1,7 +1,10 @@
 package tests
 
 import (
+	"crypto/ed25519"
+	"encoding/json"
 	"net"
+	"os"
 	"time"
 
 	"github.com/brianvoe/gofakeit"
@@ -13,6 +16,7 @@ import (
 	"aft/backend/internal/config"
 	"aft/backend/pkg/api_client"
 	"aft/shared"
+	"aft/shared/pkg/application"
 	"aft/shared/pkg/domain"
 )
 
@@ -42,6 +46,18 @@ func (s *ApiSuite) SetupSuite() {
 	s.App = bootstrap.NewApp()
 	s.App.Config = s.Config
 	s.Require().NoError(s.App.Initialize())
+	// generate both public and secret keys for test
+	publicKey, privateKey, err := ed25519.GenerateKey(nil)
+	s.Require().NoError(err)
+	s.App.LicenseAppService = application.NewLicenseAppService(
+		publicKey,
+		privateKey,
+		s.App.LicenseStorage,
+		s.App.SettingsStorage,
+		s.App.ModuleStorage,
+		s.App.UserStorage,
+		s.App.JournalStorage,
+	)
 
 	// TODO: validate config
 
@@ -119,6 +135,68 @@ func (s *ApiSuite) LdapUserApi() (*api_client.APIClient, *api_client.UserSession
 }
 
 func (s *ApiSuite) UserApi() (*api_client.APIClient, *api_client.UserSession) {
+	// create user
+	username := gofakeit.Username()
+	password := gofakeit.Password(true, true, true, true, true, 16)
+	email := gofakeit.Email()
+
+	_, err := s.App.UserAppService.CreateUser(s.Ctx, &domain.CreateUserRequest{
+		Username: username,
+		Password: password,
+		Email:    email,
+		LdapDn:   nil,
+	})
+	s.Require().NoError(err)
+
+	// authenticate user
+	api := s.NewApi()
+	userSession, resp, err := api.AdminUserAuthenticationAPI.ApiV1AdminUserSignInPost(s.Ctx).Request(api_client.UserSignInRequest{
+		Login:    username,
+		Password: password,
+	}).Execute()
+	s.Require().NoError(err)
+	s.Require().Equal(fiber.StatusOK, resp.StatusCode)
+	s.Require().NotNil(userSession)
+	api.GetConfig().AddDefaultHeader("Authorization", "Bearer "+*userSession.Token)
+
+	// issue license
+	license := new(domain.Factory).License()
+	s.Require().NoError(s.App.LicenseAppService.SignLicense(s.Ctx, license))
+
+	tmpFile, err := os.CreateTemp("", "license-*.json")
+	s.Require().NoError(err)
+	defer os.Remove(tmpFile.Name())
+	defer tmpFile.Close()
+
+	// write license as JSON to file
+	licenseData, err := json.Marshal(license)
+	s.Require().NoError(err)
+	_, err = tmpFile.Write(licenseData)
+	s.Require().NoError(err)
+	_, err = tmpFile.Seek(0, 0)
+	s.Require().NoError(err)
+
+	// upload license
+	uploadResult, resp, err := api.AdminLicenseManagementAPI.ApiV1AdminLicensePost(s.Ctx).
+		File(tmpFile).
+		Execute()
+	s.Require().NoError(err)
+	s.Require().Equal(fiber.StatusOK, resp.StatusCode)
+	s.Require().NotNil(uploadResult)
+
+	// activate license
+	licenseId := license.Id.String()
+	_, resp, err = api.AdminLicenseManagementAPI.ApiV1AdminLicenseActivatePost(s.Ctx).Request(api_client.ActivateLicenseRequest{
+		LicenseId: &licenseId,
+	}).Execute()
+	s.Require().NoError(err)
+	s.Require().Equal(fiber.StatusOK, resp.StatusCode)
+
+	return api, userSession
+}
+
+// TODO: use this for license middleware tests
+func (s *ApiSuite) UserApiNoLicense() (*api_client.APIClient, *api_client.UserSession) {
 	// create user
 	username := gofakeit.Username()
 	password := gofakeit.Password(true, true, true, true, true, 16)

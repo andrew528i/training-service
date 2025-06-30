@@ -92,7 +92,7 @@ func (s *licenseHandler) getLicenses(c fiber.Ctx) error {
 // @Summary Activate license
 // @Description Activate a new license
 // @Tags Admin - License Management
-// @Accept multipart/form-data
+// @Accept json
 // @Produce json
 // @Security BearerAuth
 // @Param request body ActivateLicenseRequest true "License to issue params, signature not needed here"

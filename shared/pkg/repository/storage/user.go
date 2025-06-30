@@ -136,3 +136,31 @@ func (s *userStorage) Users(ctx context.Context, req *domain.GetUsersRequest) ([
 
 	return users, nil
 }
+
+func (s *userStorage) CountUsers(ctx context.Context, req *domain.GetUsersRequest) (int, error) {
+	req.Validate()
+
+	query := s.psql.Select("COUNT(*)").
+		From(`"user"`)
+
+	if len(req.Ids) > 0 {
+		query = query.Where(sq.Eq{"id": req.Ids})
+	}
+
+	if req.Authenticator != "" {
+		query = query.Where(sq.Eq{"authenticator": req.Authenticator})
+	}
+
+	sql, args, err := query.ToSql()
+	if err != nil {
+		return 0, err
+	}
+
+	var count int
+	err = s.pool.QueryRow(ctx, sql, args...).Scan(&count)
+	if err != nil {
+		return 0, err
+	}
+
+	return count, nil
+}

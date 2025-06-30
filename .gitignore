@@ -6,3 +6,4 @@ docker/clickhouse-license
 docker/ldap
 docker/ldap-config
 config.yaml
+coverage.out

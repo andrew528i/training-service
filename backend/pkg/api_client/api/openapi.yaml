@@ -296,7 +296,7 @@ paths:
       description: Activate a new license
       requestBody:
         content:
-          multipart/form-data:
+          application/json:
             schema:
               $ref: '#/components/schemas/ActivateLicenseRequest'
         description: "License to issue params, signature not needed here"
@@ -1087,6 +1087,8 @@ paths:
 components:
   schemas:
     ActivateLicenseRequest:
+      example:
+        license_id: license_id
       properties:
         license_id:
           type: string

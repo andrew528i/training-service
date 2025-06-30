@@ -71,6 +71,7 @@ func New(
 	// admin routes
 	admin := v1.Group("/admin")
 	userMiddleware := sharedRest.AuthorizeMiddleware(userService)
+	licenseMiddleware := LicenseMiddleware(licenseAppService)
 
 	user := newUserHandler(userAppService)
 	admin.Group("/user").
@@ -80,6 +81,7 @@ func New(
 		Get("password/confirm", user.confirmUserPassword).
 		Use(userMiddleware).
 		Get("verify", user.verifyUserToken).
+		Use(licenseMiddleware).
 		Post("ldap", user.searchLdapUsers).
 		Get("", user.getUsers).
 		Get(":user_id", user.getUser).
@@ -89,20 +91,22 @@ func New(
 	template := newTemplateHandler(templateAppService)
 	admin.Group("template").
 		Use(userMiddleware).
-		Post("upload", template.uploadTemplates).
 		Get("", template.getTemplates).
+		Use(licenseMiddleware).
+		Post("upload", template.uploadTemplates).
 		Put(":template_id", template.updateTemplate)
 
 	settings := newSettingsHandler(settingsAppService)
 	admin.Group("settings").
 		Use(userMiddleware).
 		Get("smtp", settings.getSmtpSettings).
-		Put("smtp", settings.updateSmtpSettings).
 		Get("ldap", settings.getLdapSettings).
-		Put("ldap", settings.updateLdapSettings).
 		Get("system", settings.getSystemSettings).
-		Put("system", settings.updateSystemSettings).
 		Get("license", settings.getLicenseSettings).
+		Use(licenseMiddleware).
+		Put("smtp", settings.updateSmtpSettings).
+		Put("ldap", settings.updateLdapSettings).
+		Put("system", settings.updateSystemSettings).
 		Put("license", settings.updateLicenseSettings)
 
 	license := newLicenseHandler(licenseAppService, moduleAppService)
@@ -110,17 +114,19 @@ func New(
 		Use(userMiddleware).
 		Post("", license.uploadLicense).
 		Get("", license.getLicenses).
-		Get("activate", license.activateLicense)
+		Post("activate", license.activateLicense)
 
 	journal := newJournalHandler(journalAppService)
 	admin.Group("journal").
 		Use(userMiddleware).
 		Get("", journal.getJournalEntries).
+		Use(licenseMiddleware).
 		Get("download", journal.downloadJournalEntries)
 
 	analytics := newAnalyticsHandler(analyticsAppService)
 	admin.Group("analytics").
 		Use(userMiddleware).
+		Use(licenseMiddleware).
 		Get("metrics", analytics.getMetrics)
 
 	// client routes
@@ -133,6 +139,7 @@ func New(
 	v1.Group("training").
 		Use(clientMiddleware).
 		Get("", training.getTrainings).
+		Use(licenseMiddleware).
 		Post("", training.startTraining).
 		Put(":training_id", training.updateTraining)
 

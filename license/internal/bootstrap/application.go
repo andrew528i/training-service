@@ -3,6 +3,7 @@ package bootstrap
 import (
 	"context"
 	"crypto/ed25519"
+	_ "embed"
 	"os/signal"
 	"syscall"
 	"time"
@@ -23,6 +24,9 @@ import (
 	sharedStorage "aft/shared/pkg/repository/storage"
 	sharedService "aft/shared/pkg/service"
 )
+
+//go:embed secret_key.bin
+var secretKeyBytes []byte
 
 const (
 	EnvPrefix      = "AFT"
@@ -138,16 +142,16 @@ func (s *Application) Initialize() error {
 
 	s.SettingsAppService = sharedApplication.NewSettingsAppService(s.SettingsStorage, s.JournalStorage, s.Config.Service.StaticBaseUrl, "")
 
-	// TODO: Replace with proper key generation/loading from config
-	publicKey, privateKey, err := ed25519.GenerateKey(nil)
-	if err != nil {
-		return err
-	}
+	//publicKey, privateKey, err := ed25519.GenerateKey(nil)
+	secretKey := ed25519.NewKeyFromSeed(secretKeyBytes)
+	publicKey := secretKey.Public().(ed25519.PublicKey)
 	s.LicenseAppService = sharedApplication.NewLicenseAppService(
 		publicKey,
-		privateKey,
+		secretKey,
 		s.LicenseStorage,
 		s.SettingsStorage,
+		s.ModuleStorage,
+		s.UserStorage,
 		s.JournalStorage,
 	)
 	s.ModuleAppService = sharedApplication.NewModuleAppService(s.ModuleStorage)
