@@ -51,7 +51,7 @@ func (s *trainingService) Trainings(ctx context.Context, req *domain.GetTraining
 	}
 
 	// Get existing trainings from database
-	existingTrainings, err := s.trainingStorage.GetTrainings(ctx, &domain.GetTrainingsRequest{
+	existingTrainings, err := s.trainingStorage.Trainings(ctx, &domain.GetTrainingsRequest{
 		TemplateIds: activeTemplateIds,
 		UserIds:     req.UserIds,
 	})

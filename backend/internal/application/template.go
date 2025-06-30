@@ -3,6 +3,8 @@ package application
 import (
 	"context"
 
+	"github.com/google/uuid"
+
 	"aft/backend/internal/domain"
 	sharedDomain "aft/shared/pkg/domain"
 )
@@ -11,11 +13,13 @@ func NewTemplateAppService(
 	templateStorage domain.TemplateStorage,
 	journalStorage sharedDomain.JournalStorage,
 	templateArchiveService domain.TemplateArchiveService,
+	trainingStorage domain.TrainingStorage,
 ) domain.TemplateAppService {
 	return &templateAppService{
 		templateStorage:        templateStorage,
 		journalStorage:         journalStorage,
 		templateArchiveService: templateArchiveService,
+		trainingStorage:        trainingStorage,
 	}
 }
 
@@ -23,6 +27,7 @@ type templateAppService struct {
 	templateStorage        domain.TemplateStorage
 	journalStorage         sharedDomain.JournalStorage
 	templateArchiveService domain.TemplateArchiveService
+	trainingStorage        domain.TrainingStorage
 }
 
 func (s *templateAppService) UploadTemplates(ctx context.Context, files [][]byte) ([]*domain.Template, error) {
@@ -41,6 +46,12 @@ func (s *templateAppService) UploadTemplates(ctx context.Context, files [][]byte
 		templates = append(templates, template)
 	}
 
+	for i := range templates {
+		if err := s.enrichTemplateStatistics(ctx, templates[i]); err != nil {
+			return nil, err
+		}
+	}
+
 	userSession, err := sharedDomain.GetUserSession(ctx)
 	if err == nil {
 		for _, template := range templates {
@@ -57,6 +68,12 @@ func (s *templateAppService) Templates(ctx context.Context) ([]*domain.Template,
 	})
 	if err != nil {
 		return nil, err
+	}
+
+	for i := range templates {
+		if err := s.enrichTemplateStatistics(ctx, templates[i]); err != nil {
+			return nil, err
+		}
 	}
 
 	userSession, err := sharedDomain.GetUserSession(ctx)
@@ -86,5 +103,36 @@ func (s *templateAppService) UpdateTemplate(ctx context.Context, req *domain.Upd
 		_ = s.journalStorage.CreateJournalEntry(ctx, domain.NewTemplateUpdateJournalEntry(userSession, template))
 	}
 
+	if err = s.enrichTemplateStatistics(ctx, template); err != nil {
+		return nil, err
+	}
+
 	return template, nil
+}
+
+func (s *templateAppService) enrichTemplateStatistics(ctx context.Context, template *domain.Template) error {
+	if template.Statistics == nil {
+		template.Statistics = &domain.TemplateStatistics{}
+	}
+
+	// Calculate started count (new + pending)
+	startedCount, err := s.trainingStorage.CountTrainings(ctx, &domain.GetTrainingsRequest{
+		TemplateIds: []uuid.UUID{template.Id},
+		Statuses:    []domain.TrainingStatus{domain.TrainingStatusNew, domain.TrainingStatusPending},
+	})
+	if err != nil {
+		return err
+	}
+	template.Statistics.StartedCount = startedCount
+
+	// Calculate completed count
+	completedCount, err := s.trainingStorage.CountTrainings(ctx, &domain.GetTrainingsRequest{
+		TemplateIds: []uuid.UUID{template.Id},
+		Statuses:    []domain.TrainingStatus{domain.TrainingStatusCompleted},
+	})
+	if err != nil {
+		return err
+	}
+	template.Statistics.CompletedCount = completedCount
+	return nil
 }

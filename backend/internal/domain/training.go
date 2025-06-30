@@ -63,6 +63,7 @@ type GetTrainingsRequest struct {
 	Ids         []uuid.UUID
 	TemplateIds []uuid.UUID
 	UserIds     []uuid.UUID
+	Statuses    []TrainingStatus
 }
 
 func (s *GetTrainingsRequest) CacheKey() CacheKey {
@@ -95,13 +96,23 @@ func (s *GetTrainingsRequest) CacheKey() CacheKey {
 		buf = append(buf, id[:]...)
 	}
 
+	// statuses
+	buf = binary.BigEndian.AppendUint32(buf, uint32(len(s.Statuses)))
+	sort.Slice(s.Statuses, func(i, j int) bool {
+		return s.Statuses[i] < s.Statuses[j]
+	})
+	for _, status := range s.Statuses {
+		buf = append(buf, []byte(status)...)
+	}
+
 	return sha256.Sum256(buf)
 }
 
 type TrainingStorage interface {
 	CreateTraining(ctx context.Context, training *Training) error
 	UpdateTraining(ctx context.Context, req *UpdateTrainingRequest) error
-	GetTrainings(ctx context.Context, req *GetTrainingsRequest) ([]*Training, error)
+	Trainings(ctx context.Context, req *GetTrainingsRequest) ([]*Training, error)
+	CountTrainings(ctx context.Context, req *GetTrainingsRequest) (int, error)
 }
 
 type TrainingService interface {

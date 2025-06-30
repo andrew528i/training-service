@@ -58,7 +58,7 @@ func (s *trainingAppService) UpdateTraining(ctx context.Context, req *domain.Upd
 	}
 
 	// Get updated training
-	trainings, err := s.trainingStorage.GetTrainings(ctx, &domain.GetTrainingsRequest{
+	trainings, err := s.trainingStorage.Trainings(ctx, &domain.GetTrainingsRequest{
 		Ids: []uuid.UUID{req.Id},
 	})
 	if err != nil {
@@ -96,7 +96,7 @@ func (s *trainingAppService) StartTraining(ctx context.Context, templateId, user
 	}
 
 	// Check if training already exists
-	existingTrainings, err := s.trainingStorage.GetTrainings(ctx, &domain.GetTrainingsRequest{
+	existingTrainings, err := s.trainingStorage.Trainings(ctx, &domain.GetTrainingsRequest{
 		TemplateIds: []uuid.UUID{templateId},
 		UserIds:     []uuid.UUID{userId},
 	})

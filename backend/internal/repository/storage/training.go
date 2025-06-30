@@ -108,7 +108,7 @@ func (s *trainingStorage) UpdateTraining(ctx context.Context, req *domain.Update
 	return nil
 }
 
-func (s *trainingStorage) GetTrainings(ctx context.Context, req *domain.GetTrainingsRequest) ([]*domain.Training, error) {
+func (s *trainingStorage) Trainings(ctx context.Context, req *domain.GetTrainingsRequest) ([]*domain.Training, error) {
 	s.cache.DeleteExpired()
 	s.userCacheKeys.DeleteExpired()
 
@@ -199,4 +199,34 @@ func (s *trainingStorage) trackCacheKeyForUser(userId uuid.UUID, cacheKey domain
 
 	userKeys = append(userKeys, cacheKey)
 	s.userCacheKeys.Set(userId, userKeys, ttlcache.DefaultTTL)
+}
+
+func (s *trainingStorage) CountTrainings(ctx context.Context, req *domain.GetTrainingsRequest) (int, error) {
+	query := s.psql.Select("COUNT(*)").
+		From("training")
+
+	if len(req.TemplateIds) > 0 {
+		query = query.Where(sq.Eq{"template_id": req.TemplateIds})
+	}
+
+	if len(req.UserIds) > 0 {
+		query = query.Where(sq.Eq{"user_id": req.UserIds})
+	}
+
+	if len(req.Statuses) > 0 {
+		query = query.Where(sq.Eq{"status": req.Statuses})
+	}
+
+	sql, args, err := query.ToSql()
+	if err != nil {
+		return 0, err
+	}
+
+	var count int
+	err = s.pool.QueryRow(ctx, sql, args...).Scan(&count)
+	if err != nil {
+		return 0, err
+	}
+
+	return count, nil
 }

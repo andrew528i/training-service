@@ -114,10 +114,9 @@ func NewTemplate(domainTemplate *domain.Template) *Template {
 		}
 	}
 
-	// TODO: Add statistics when available
 	template.Statistics = &TemplateStatistics{
-		StartedCount:   0,
-		CompletedCount: 0,
+		StartedCount:   domainTemplate.Statistics.StartedCount,
+		CompletedCount: domainTemplate.Statistics.CompletedCount,
 	}
 
 	return template

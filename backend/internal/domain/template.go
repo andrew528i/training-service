@@ -31,10 +31,10 @@ type TemplateStatistics struct {
 }
 
 type Template struct {
-	Id       uuid.UUID
-	Metadata *TemplateMetadata
-	Content  *TemplateContent
-	//Statistics *TemplateStatistics
+	Id         uuid.UUID
+	Metadata   *TemplateMetadata
+	Content    *TemplateContent
+	Statistics *TemplateStatistics
 	ArchivedAt *time.Time
 }
 

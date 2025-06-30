@@ -195,6 +195,7 @@ func (s *Application) Initialize() error {
 		s.TemplateStorage,
 		s.JournalStorage,
 		s.TemplateArchiveService,
+		s.TrainingStorage,
 	)
 	s.TrainingAppService = internalApplication.NewTrainingAppService(
 		s.TrainingService,
