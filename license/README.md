@@ -6,7 +6,7 @@
 
 ## Описание
 
-**AFT License v2** — специализированный микросервис для управления лицензиями антифишинговой платформы AFT. Обеспечивает выпуск, проверку, валидацию и управление лицензиями системы. Предоставляет REST API для интеграции с другими компонентами платформы.
+**AFT License** — специализированный микросервис для управления лицензиями антифишинговой платформы AFT. Обеспечивает выпуск, проверку, валидацию и управление лицензиями системы. Предоставляет REST API для интеграции с другими компонентами платформы.
 
 ## Архитектура
 
@@ -85,30 +85,24 @@ resources:
 ### Развёрнутые окружения (targets)
 
 - **Production:** `https://xxx.aft.antph.local`
-- **Staging:** `https://xxx.aft.antph.local`
-- **Development:** Локальная среда с Docker Compose
+- **Development:** `https://xxx.aft.antph.local`
+- **Local** Локальная среда с Docker Compose
 
 ### Типовой pipeline сборки приложения
 
-1. Клонируйте репозиторий:
-   ```bash
-   git clone https://github.com/antiphish-team/antiphishing.git
-   cd antiphishing/v2
-   ```
-
-2. Запустите инфраструктуру:
+1. Запустите инфраструктуру:
    ```bash
    docker-compose up -d postgres-license clickhouse-license
    ```
 
-3. Настройте конфигурацию:
+2. Настройте конфигурацию:
    ```bash
    cd license
    cp config.local.yaml config.yaml
    # Отредактируйте config.yaml под ваше окружение
    ```
 
-4. Установите зависимости и запустите:
+3. Установите зависимости и запустите:
    ```bash
    go mod tidy
    go run ./cmd/main.go
@@ -117,7 +111,7 @@ resources:
 ### Типовой pipeline тестирования приложения
 
 ```bash
-cd v2/license
+cd license
 go test ./...
 
 # Запуск тестов с покрытием
@@ -128,7 +122,6 @@ go tool cover -html=coverage.out -o coverage.html
 ### Генерация API документации
 
 ```bash
-cd v2
 make swagger
 ```
 
@@ -204,7 +197,7 @@ make swagger
 ## Миграции базы данных
 
 ```bash
-cd v2/license
+cd license
 
 # PostgreSQL миграции
 goose -dir migration/postgres postgres "postgres://user:password@localhost:45432/aft" up
@@ -229,7 +222,6 @@ goose -dir migration/clickhouse clickhouse "clickhouse://localhost:49000/aft" up
 - Управление сроками действия лицензий
 - Аналитика использования лицензий
 - Интеграция с другими сервисами платформы
-
 
 ## Мониторинг и метрики
 
