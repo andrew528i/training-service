@@ -242,9 +242,3 @@ goose -dir migration/clickhouse clickhouse "clickhouse://localhost:59000/aft" up
 - SSL/TLS соединения с базами данных (настраивается)
 - LDAP интеграция для корпоративной аутентификации
 
-## Контакты
-
-- **Ответственное лицо:** Андрей Р.
-- **Email:** arybalko@secureducation.ru
-- **DevOps:** dshults@secureducation.ru
-- **Репозиторий:** https://github.com/antiphish-team/antiphishing 
